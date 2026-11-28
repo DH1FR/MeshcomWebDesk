@@ -1661,6 +1661,7 @@
     "Source: InfluxDB": "Source : InfluxDB",
     "Source: local history": "Source : historique local",
     "Chart": "Courbe",
-    "Large chart with time range and station comparison": "Grande courbe avec période et comparaison de stations"
+    "Large chart with time range and station comparison": "Grande courbe avec période et comparaison de stations",
+    "Pick at least one measurement.": "Choisissez au moins une mesure."
   }
 }

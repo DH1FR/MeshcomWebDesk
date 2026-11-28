@@ -5199,3 +5199,8 @@ html[data-display="compact"] .app-nav-qr { display: none !important; }
 .chart-foot { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; font-size: 12px; color: var(--text-dim); }
 .chart-stat b { color: var(--text); margin-right: 4px; }
 .chart-src { margin-left: auto; }
+
+.chart-title { font-size: 13px; font-weight: 600; margin: 14px 0 4px; }
+.chart-metric { background: var(--bg-elevated); color: var(--text-dim); border: 1px solid var(--border-strong); border-radius: 12px; padding: 3px 10px; font-size: 12px; cursor: pointer; }
+.chart-metric.on { color: var(--text); border-color: var(--link); background: var(--bg-hover); }
+.chart-tick { font-size: 12px; }
