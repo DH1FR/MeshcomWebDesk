@@ -283,6 +283,7 @@
             _source = results.Count > 0 ? results[0].Source : stations.Source;
             _warning = results.Select(r => r.Warning).FirstOrDefault(w => w is not null) ?? stations.Warning;
             _loading = false;
+            StateHasChanged();    // not called from an event handler on the first load (OnAfterRenderAsync)
         }
         catch (OperationCanceledException) { return; }
         catch (Exception ex)
@@ -290,6 +291,7 @@
             _data = [];
             _warning = ex.Message;
             _loading = false;
+            StateHasChanged();
         }
     }
 
