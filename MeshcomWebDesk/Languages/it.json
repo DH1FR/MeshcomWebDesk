@@ -1637,6 +1637,7 @@
     "Source: InfluxDB": "Fonte: InfluxDB",
     "Source: local history": "Fonte: storico locale",
     "Chart": "Grafico",
-    "Large chart with time range and station comparison": "Grafico grande con intervallo e confronto tra stazioni"
+    "Large chart with time range and station comparison": "Grafico grande con intervallo e confronto tra stazioni",
+    "Pick at least one measurement.": "Scegli almeno una misura."
   }
 }

@@ -5,6 +5,7 @@
 @inject TelemetryHistoryService History
 @inject LanguageService Loc
 @inject NavigationManager Nav
+@inject IJSRuntime JS
 @implements IDisposable
 
 <PageTitle>@Loc.T("Verläufe", "Charts")</PageTitle>
@@ -13,14 +14,6 @@
     <h2 class="chart-h">📈 @Loc.T("Verläufe", "Charts")</h2>
 
     <div class="chart-controls">
-        <label>@Loc.T("Messwert", "Measurement")
-            <select value="@_metric" @onchange="OnMetricChanged">
-                @foreach (var d in Defs)
-                {
-                    <option value="@d.M">@d.Icon @Loc.T(d.De, d.En) (@d.Unit)</option>
-                }
-            </select>
-        </label>
         <label>@Loc.T("Zeitraum", "Time range")
             <select value="@_hours" @onchange="OnRangeChanged">
                 @foreach (var r in Ranges)
@@ -39,6 +32,16 @@
                 }
             </datalist>
         </label>
+    </div>
+
+    <div class="chart-chips">
+        @foreach (var d in Defs)
+        {
+            var on = _metrics.Contains(d.M);
+            <button type="button" class="chart-metric @(on ? "on" : "")" aria-pressed="@(on ? "true" : "false")" @onclick="() => ToggleMetric(d.M)">
+                @d.Icon @Loc.T(d.De, d.En)
+            </button>
+        }
     </div>
 
     @if (_selected.Count > 0)
@@ -71,6 +74,10 @@
             </div>
         }
     }
+    else if (_metrics.Count == 0)
+    {
+        <div class="chart-empty">@Loc.T("Wähle mindestens einen Messwert.", "Pick at least one measurement.")</div>
+    }
     else if (_loading)
     {
         <div class="chart-empty">@Loc.T("Lade …", "Loading …")</div>
@@ -86,29 +93,35 @@
             <div class="chart-warn">ℹ️ @Loc.T("Der lokale Verlauf reicht nur 7 Tage zurück. Für längere Zeiträume eine Datenbank einrichten.",
                                               "The local history only goes back 7 days. Set up a database for longer ranges.")</div>
         }
-        @if (_series.All(s => s.Points.Count == 0))
+        @foreach (var d in Defs.Where(d => _metrics.Contains(d.M)))
         {
-            <div class="chart-empty">@Loc.T("Keine Daten im gewählten Zeitraum.", "No data in the selected time range.")</div>
+            var lines = _data.GetValueOrDefault(d.M) ?? [];
+            <div class="chart-title">@d.Icon @Loc.T(d.De, d.En) (@d.Unit)</div>
+            @if (lines.All(l => l.Points.Count == 0))
+            {
+                <div class="chart-empty">@Loc.T("Keine Daten im gewählten Zeitraum.", "No data in the selected time range.")</div>
+            }
+            else
+            {
+                <div class="chart-box">@((MarkupString)BuildSvg(d, lines))</div>
+                <div class="chart-foot">
+                    @for (var i = 0; i < lines.Count; i++)
+                    {
+                        var l = lines[i];
+                        <span class="chart-stat">
+                            <span class="chart-dot" style="background:@Palette[i % Palette.Length]"></span>
+                            <b>@l.Call</b>
+                            @if (l.Points.Count == 0) { <span>@Loc.T("keine Daten", "no data")</span> }
+                            else
+                            {
+                                <span>@Loc.T("zuletzt", "last") @Fmt(d, l.Points[^1].Value) · min @Fmt(d, l.Points.Min(p => p.Value)) · max @Fmt(d, l.Points.Max(p => p.Value))</span>
+                            }
+                        </span>
+                    }
+                </div>
+            }
         }
-        else
-        {
-            <div class="chart-box">@((MarkupString)BuildSvg())</div>
-            <div class="chart-foot">
-                @foreach (var (call, pts, i) in _series.Select((s, i) => (s.Call, s.Points, i)))
-                {
-                    <span class="chart-stat">
-                        <span class="chart-dot" style="background:@Palette[i % Palette.Length]"></span>
-                        <b>@call</b>
-                        @if (pts.Count == 0) { <span>@Loc.T("keine Daten", "no data")</span> }
-                        else
-                        {
-                            <span>@Loc.T("zuletzt", "last") @Fmt(pts[^1].Value) · min @Fmt(pts.Min(p => p.Value)) · max @Fmt(pts.Max(p => p.Value))</span>
-                        }
-                    </span>
-                }
-                <span class="chart-src">@SourceLabel()</span>
-            </div>
-        }
+        <div class="chart-foot"><span class="chart-src">@SourceLabel()</span></div>
     }
 </div>
 
@@ -116,16 +129,17 @@
     private sealed record Def(HistoryMetric M, string Icon, string De, string En, string Unit, string Fmt);
     private sealed record Range(int Hours, string De, string En);
     private sealed record Line(string Call, IReadOnlyList<SeriesPoint> Points);
+    private sealed class Prefs { public List<string> Metrics { get; set; } = []; public int Hours { get; set; } = 24; public List<string> Calls { get; set; } = []; }
 
     private static readonly Def[] Defs =
     [
-        new(HistoryMetric.Temp1,    "🌡️", "Temperatur",           "Temperature",   "°C",  "F1"),
-        new(HistoryMetric.Temp2,    "🌡️", "Temperatur 2",         "Temperature 2", "°C",  "F1"),
-        new(HistoryMetric.Humidity, "💧", "Luftfeuchte",          "Humidity",      "%",   "F0"),
-        new(HistoryMetric.Pressure, "🧭", "Luftdruck",            "Pressure",      "hPa", "F1"),
-        new(HistoryMetric.Battery,  "🔋", "Akku",                 "Battery",       "%",   "F0"),
-        new(HistoryMetric.Rssi,     "📶", "RSSI",                 "RSSI",          "dBm", "F0"),
-        new(HistoryMetric.Snr,      "📶", "SNR",                  "SNR",           "dB",  "F1"),
+        new(HistoryMetric.Temp1,    "🌡️", "Temperatur",   "Temperature",   "°C",  "F1"),
+        new(HistoryMetric.Temp2,    "🌡️", "Temperatur 2", "Temperature 2", "°C",  "F1"),
+        new(HistoryMetric.Humidity, "💧", "Luftfeuchte",  "Humidity",      "%",   "F0"),
+        new(HistoryMetric.Pressure, "🧭", "Luftdruck",    "Pressure",      "hPa", "F1"),
+        new(HistoryMetric.Battery,  "🔋", "Akku",         "Battery",       "%",   "F0"),
+        new(HistoryMetric.Rssi,     "📶", "RSSI",         "RSSI",          "dBm", "F0"),
+        new(HistoryMetric.Snr,      "📶", "SNR",          "SNR",           "dB",  "F1"),
     ];
 
     private static readonly Range[] Ranges =
@@ -140,37 +154,79 @@
     // Distinct on dark and light themes.
     private static readonly string[] Palette = ["#4da3ff", "#ff9f40", "#3fb97c", "#e5534b", "#b07cf0"];
     private const int MaxStations = 5;
+    private const string PrefsKey = "meshcom.charts";
 
-    private HistoryMetric _metric = HistoryMetric.Temp1;
+    private readonly HashSet<HistoryMetric> _metrics = [HistoryMetric.Temp1];
     private int _hours = 24;
     private string _input = "";
     private readonly List<string> _selected = [];
     private IReadOnlyList<StationInfo> _known = [];
-    private List<Line> _series = [];
+    private Dictionary<HistoryMetric, List<Line>> _data = [];
     private HistorySource _source;
     private string? _warning;
-    private bool _loading;
+    private bool _loading = true;
+    private bool _hasQuery;
     private DateTime _from, _to;
     private CancellationTokenSource? _cts;
 
-    protected override async Task OnInitializedAsync()
+    protected override void OnInitialized()
     {
-        // Optional deep link: /charts?call=DL1ABC,DL2XYZ&metric=Humidity&hours=168
+        // Optional deep link: /charts?call=DL1ABC,DL2XYZ&metric=Humidity,Battery&hours=168 (wins over the saved settings)
         var q = System.Web.HttpUtility.ParseQueryString(new Uri(Nav.Uri).Query);
-        if (Enum.TryParse<HistoryMetric>(q["metric"], true, out var m)) _metric = m;
+        _hasQuery = q.HasKeys();
+        if (!_hasQuery) return;
+        var ms = (q["metric"] ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(x => Enum.TryParse<HistoryMetric>(x, true, out var m) ? (HistoryMetric?)m : null).Where(m => m.HasValue).Select(m => m!.Value).ToList();
+        if (ms.Count > 0) { _metrics.Clear(); foreach (var m in ms) _metrics.Add(m); }
         if (int.TryParse(q["hours"], out var h) && Ranges.Any(r => r.Hours == h)) _hours = h;
         foreach (var c in (q["call"] ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-            if (IsValid(c) && _selected.Count < MaxStations && !_selected.Contains(c, StringComparer.OrdinalIgnoreCase))
-                _selected.Add(c.ToUpperInvariant());
+            AddCall(c);
+    }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        if (!_hasQuery)
+        {
+            try
+            {
+                var json = await JS.InvokeAsync<string?>("localStorage.getItem", PrefsKey);
+                var p = json is null ? null : System.Text.Json.JsonSerializer.Deserialize<Prefs>(json);
+                if (p is not null)
+                {
+                    var ms = p.Metrics.Select(x => Enum.TryParse<HistoryMetric>(x, out var m) ? (HistoryMetric?)m : null).Where(m => m.HasValue).Select(m => m!.Value).ToList();
+                    _metrics.Clear();
+                    foreach (var m in ms) _metrics.Add(m);
+                    if (Ranges.Any(r => r.Hours == p.Hours)) _hours = p.Hours;
+                    foreach (var c in p.Calls) AddCall(c);
+                }
+            }
+            catch { /* no storage – defaults */ }
+        }
         await ReloadAsync();
+    }
+
+    private void AddCall(string c)
+    {
+        c = c.Trim().ToUpperInvariant();
+        if (IsValid(c) && _selected.Count < MaxStations && !_selected.Contains(c)) _selected.Add(c);
     }
 
     private static bool IsValid(string s) => s.Length is > 0 and <= 32 && s.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '/');
 
-    private async Task OnMetricChanged(ChangeEventArgs e)
+    private async Task SavePrefsAsync()
     {
-        if (Enum.TryParse<HistoryMetric>(e.Value?.ToString(), out var m)) _metric = m;
+        try
+        {
+            var p = new Prefs { Metrics = _metrics.Select(m => m.ToString()).ToList(), Hours = _hours, Calls = [.. _selected] };
+            await JS.InvokeVoidAsync("localStorage.setItem", PrefsKey, System.Text.Json.JsonSerializer.Serialize(p));
+        }
+        catch { /* ignore */ }
+    }
+
+    private async Task ToggleMetric(HistoryMetric m)
+    {
+        if (!_metrics.Remove(m)) _metrics.Add(m);
         await ReloadAsync();
     }
 
@@ -209,28 +265,35 @@
         _to = DateTime.Now;
         _from = _to.AddHours(-_hours);
         StateHasChanged();
+        await SavePrefsAsync();
         try
         {
-            var stations = await History.GetStationsAsync(_metric, _from, 100, ct);
-            var results = await Task.WhenAll(_selected.Select(c => History.GetSeriesAsync(c, _metric, _from, _to, 240, ct)));
+            var metrics = Defs.Select(d => d.M).Where(_metrics.Contains).ToList();
+            var first = metrics.Count > 0 ? metrics[0] : HistoryMetric.Temp1;
+            var stationsTask = History.GetStationsAsync(first, _from, 100, ct);
+            var calls = _selected.ToList();
+            var jobs = metrics.SelectMany(m => calls.Select(c => (M: m, Call: c, Task: History.GetSeriesAsync(c, m, _from, _to, 240, ct)))).ToList();
+            await Task.WhenAll(jobs.Select(j => (Task)j.Task).Append(stationsTask));
             if (ct.IsCancellationRequested) return;
+
+            var stations = await stationsTask;
             _known = stations.Stations;
-            _series = _selected.Zip(results, (c, r) => new Line(c, r.Points)).ToList();
-            _source = results.Length > 0 ? results[0].Source : stations.Source;
+            _data = metrics.ToDictionary(m => m, m => calls.Select(c => new Line(c, jobs.First(j => j.M == m && j.Call == c).Task.Result.Points)).ToList());
+            var results = jobs.Select(j => j.Task.Result).ToList();
+            _source = results.Count > 0 ? results[0].Source : stations.Source;
             _warning = results.Select(r => r.Warning).FirstOrDefault(w => w is not null) ?? stations.Warning;
             _loading = false;
         }
         catch (OperationCanceledException) { return; }
         catch (Exception ex)
         {
-            _series = _selected.Select(c => new Line(c, [])).ToList();
+            _data = [];
             _warning = ex.Message;
             _loading = false;
         }
     }
 
-    private Def Cur => Defs.First(d => d.M == _metric);
-    private string Fmt(double v) => $"{v.ToString(Cur.Fmt, System.Globalization.CultureInfo.CurrentCulture)} {Cur.Unit}";
+    private static string Fmt(Def d, double v) => $"{v.ToString(d.Fmt, System.Globalization.CultureInfo.CurrentCulture)} {d.Unit}";
 
     private string SourceLabel() => _source switch
     {
@@ -240,12 +303,12 @@
     };
 
     // ── SVG ──────────────────────────────────────────────────────────────────
-    private string BuildSvg()
+    private string BuildSvg(Def def, List<Line> lines)
     {
-        const double W = 900, H = 380, L = 56, R = 16, T = 14, B = 34;
+        const double W = 720, H = 300, L = 50, R = 14, T = 12, B = 30;
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         string N(double v) => v.ToString("F1", inv);
-        var all = _series.SelectMany(s => s.Points).ToList();
+        var all = lines.SelectMany(s => s.Points).ToList();
         var min = all.Min(p => p.Value);
         var max = all.Max(p => p.Value);
         if (max - min < 1e-9) { min -= 1; max += 1; }
@@ -257,18 +320,16 @@
         double Y(double v) => T + (1 - (v - min) / (max - min)) * (H - T - B);
 
         var sb = new System.Text.StringBuilder();
-        sb.Append($"<svg class=\"chart-svg\" viewBox=\"0 0 {W} {H}\" role=\"img\" aria-label=\"{System.Net.WebUtility.HtmlEncode(Loc.T(Cur.De, Cur.En))}\">");
+        sb.Append($"<svg class=\"chart-svg\" viewBox=\"0 0 {W} {H}\" role=\"img\" aria-label=\"{System.Net.WebUtility.HtmlEncode(Loc.T(def.De, def.En))}\">");
 
-        // Y grid + labels
         for (var i = 0; i <= 5; i++)
         {
             var v = min + (max - min) * i / 5;
             var y = Y(v);
             sb.Append($"<line x1=\"{L}\" x2=\"{W - R}\" y1=\"{N(y)}\" y2=\"{N(y)}\" class=\"chart-grid\"/>");
-            sb.Append($"<text x=\"{L - 6}\" y=\"{N(y + 4)}\" text-anchor=\"end\" class=\"chart-tick\">{v.ToString(Cur.Fmt, System.Globalization.CultureInfo.CurrentCulture)}</text>");
+            sb.Append($"<text x=\"{L - 6}\" y=\"{N(y + 4)}\" text-anchor=\"end\" class=\"chart-tick\">{v.ToString(def.Fmt, System.Globalization.CultureInfo.CurrentCulture)}</text>");
         }
 
-        // X grid + labels
         var fmt = _hours <= 24 ? "HH:mm" : _hours <= 72 ? "ddd HH:mm" : "dd.MM.";
         for (var i = 0; i <= 6; i++)
         {
@@ -276,33 +337,41 @@
             var x = X(t);
             sb.Append($"<line x1=\"{N(x)}\" x2=\"{N(x)}\" y1=\"{T}\" y2=\"{H - B}\" class=\"chart-grid\"/>");
             var anchor = i == 0 ? "start" : i == 6 ? "end" : "middle";
-            sb.Append($"<text x=\"{N(x)}\" y=\"{H - 12}\" text-anchor=\"{anchor}\" class=\"chart-tick\">{t.ToString(fmt, System.Globalization.CultureInfo.CurrentCulture)}</text>");
+            sb.Append($"<text x=\"{N(x)}\" y=\"{H - 10}\" text-anchor=\"{anchor}\" class=\"chart-tick\">{t.ToString(fmt, System.Globalization.CultureInfo.CurrentCulture)}</text>");
         }
 
-        // Series (a gap of more than 3 buckets starts a new segment so missing data is not interpolated)
-        var bucket = Math.Max(60, spanT / 240);
-        for (var si = 0; si < _series.Count; si++)
+        for (var si = 0; si < lines.Count; si++)
         {
-            var pts = _series[si].Points;
+            var pts = lines[si].Points;
             if (pts.Count == 0) continue;
             var color = Palette[si % Palette.Length];
-            var seg = new List<string>();
+
+            // A gap much larger than the station's usual spacing starts a new segment (missing data is not interpolated).
+            var spacing = pts.Count > 1
+                ? pts.Zip(pts.Skip(1), (a, b) => (b.Time - a.Time).TotalSeconds).OrderBy(x => x).ElementAt((pts.Count - 1) / 2)
+                : 0;
+            var gap = Math.Max(Math.Max(60, spanT / 240) * 3, spacing * 3);
+
+            var seg = new List<SeriesPoint>();
             void Flush()
             {
-                if (seg.Count > 1) sb.Append($"<polyline points=\"{string.Join(' ', seg)}\" fill=\"none\" stroke=\"{color}\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>");
+                if (seg.Count > 1)
+                    sb.Append($"<polyline points=\"{string.Join(' ', seg.Select(p => $"{N(X(p.Time))},{N(Y(p.Value))}"))}\" fill=\"none\" stroke=\"{color}\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>");
+                else if (seg.Count == 1)      // isolated reading: a line would be invisible, so draw a dot
+                    sb.Append($"<circle cx=\"{N(X(seg[0].Time))}\" cy=\"{N(Y(seg[0].Value))}\" r=\"2.6\" fill=\"{color}\"/>");
                 seg.Clear();
             }
             for (var i = 0; i < pts.Count; i++)
             {
-                if (i > 0 && (pts[i].Time - pts[i - 1].Time).TotalSeconds > bucket * 3) Flush();
-                seg.Add($"{N(X(pts[i].Time))},{N(Y(pts[i].Value))}");
+                if (i > 0 && (pts[i].Time - pts[i - 1].Time).TotalSeconds > gap) Flush();
+                seg.Add(pts[i]);
             }
             Flush();
 
             var showDots = pts.Count <= 60;
             foreach (var p in pts)
             {
-                var tip = System.Net.WebUtility.HtmlEncode($"{_series[si].Call} · {p.Time.ToString("g", System.Globalization.CultureInfo.CurrentCulture)} · {Fmt(p.Value)}");
+                var tip = System.Net.WebUtility.HtmlEncode($"{lines[si].Call} · {p.Time.ToString("g", System.Globalization.CultureInfo.CurrentCulture)} · {Fmt(def, p.Value)}");
                 sb.Append($"<circle cx=\"{N(X(p.Time))}\" cy=\"{N(Y(p.Value))}\" r=\"{(showDots ? "2.6" : "5")}\" fill=\"{(showDots ? color : "transparent")}\" class=\"chart-pt\"><title>{tip}</title></circle>");
             }
         }
