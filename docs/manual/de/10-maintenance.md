@@ -74,6 +74,7 @@ Schau auf den **UDP-Indikator** in der Statusleiste und gehe die Liste im Kapite
 - Die **SSID** im Rufzeichen passt nicht zum Node (Warnung **⚠️ Rufzeichen?**)
 - Node und Rechner nicht im selben Netz
 - Ein zweites Programm belegt den Port (🔴 *Kein Socket*)
+- Direkt nach dem Hochfahren oder Aufwachen hat der Netzwerkadapter eventuell noch keine IP: WebDesk versucht dann alle 5 Sekunden erneut, den Socket zu öffnen, und wird von selbst grün, ein Neustart ist nicht nötig
 
 Der Knopf **🔍 Einstellungen prüfen** an der Node-Karte nennt konkrete Fehler.
 

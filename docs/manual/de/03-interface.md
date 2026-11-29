@@ -72,6 +72,12 @@ Beim Überfahren (am Handy: Antippen) eines Rufzeichens erscheint eine **Station
 **💬 Chat öffnen** und **🔗 aprs.fi**. Das Suchfeld 🔍 oben filtert nach Rufzeichen, Nachrichtentext oder Name.
 Ist die QRZ.com-Anbindung eingeschaltet, zeigt WebDesk zusätzlich Vorname und Wohnort des Funkamateurs.
 
+Die Karte (und das Hover-Popup eines Rufzeichens im Chat) zeigt außerdem kleine **Trendlinien der letzten 24 Stunden**: Temperatur 🌡️, Luftfeuchte 💧, Luftdruck 🧭, Akku 🔋, RSSI und SNR, jeweils mit dem letzten Wert. Zeilen ohne genug Daten werden weggelassen. Die Daten stammen aus der eingestellten Datenbank; ohne Datenbank nutzt WebDesk eine eingebaute lokale Historie (15-Minuten-Mittelwerte, 7 Tage).
+
+## Verläufe 📈
+
+Der Menüpunkt **📈 Verläufe** zeigt große Liniendiagramme. Wähle einen oder mehrere Messwerte (Temperatur, Luftfeuchte, Luftdruck, Akku, RSSI, SNR), suche bis zu fünf Stationen aus der Liste (sortiert nach neuesten Daten) und vergleiche sie in einem Diagramm. **➕ Weiteres Diagramm hinzufügen** ergänzt weitere Blöcke darunter, jeder mit eigenen Stationen und Messwerten; alle teilen sich den Zeitraum (24 Stunden bis 90 Tage). Beim Überfahren eines Punkts siehst du Wert und Zeit. Deine Auswahl merkt sich der Browser.
+
 ## Monitor
 
 Unter dem Chat zeigt der **Monitor** alles, was der Node meldet, mit dem neuesten Eintrag oben:

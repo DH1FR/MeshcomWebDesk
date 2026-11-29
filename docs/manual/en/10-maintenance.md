@@ -73,6 +73,7 @@ Look at the **UDP indicator** in the status bar and go through the list in the c
 - The **SSID** in the callsign does not match the node (warning **⚠️ Callsign?**)
 - Node and computer not in the same network
 - A second program occupies the port (🔴 *No socket*)
+- Right after booting or waking from standby the network adapter may not have its IP yet: WebDesk then retries opening the socket every 5 seconds and turns green by itself, no restart needed
 
 The button **🔍 Check settings** on the node card names concrete errors.
 

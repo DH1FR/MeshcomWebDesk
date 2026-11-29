@@ -33,7 +33,7 @@ Built with **.NET 10** and **Blazor Interactive Server**.
 
 ---
 
-## 🆕 What's New in v1.19.0 *(unreleased – `dev` branch)*
+## 🆕 What's New in v1.19.0
 
 ### ✨ Features
 - **User manual in the app (❓ Help)** – WebDesk now has a manual of its own, in **German and English**. **❓ Help** opens it inside the application (page `/help`: chapter list on the left, text on the right) instead of a page on GitHub. It works **without an internet connection** and always matches the installed version, because the Markdown files are built into the program. It consists of a welcome page and eleven chapters: *Quick start and installation*, *Connecting the node*, *The interface*, *Writing messages*, *Notifications*, *Automation*, *Map and range*, *Integrations*, *Security and access*, *Backup, maintenance and troubleshooting* and a *Reference* (ports, parameters, bot commands, settings at a glance). The language follows the interface language; the other languages show the English text with a note. The same files are on GitHub in `docs/manual`.
@@ -46,7 +46,7 @@ Built with **.NET 10** and **Blazor Interactive Server**.
 - **Support area easier to find** – the unlicensed hint in the header now shrinks to a 💛 icon on narrow windows instead of disappearing, and it jumps straight to the support section on the About page. On unlicensed installs that section is now shown first on the About page; the mail form is headed **E-mail template**.
 - **Warning for bot commands in groups** – a message that starts like a bot command (`--cmd` or `>cmd`) and is about to be sent into a group or broadcast tab now asks for confirmation first, because everybody there sees it and bots may answer in public. *Cancel* puts the text back into the input field.
 
-### 🐛 Bugfixes
+### 🔧 Bug Fixes
 - **UDP socket is retried after a failed start** – if the UDP socket could not be opened at startup (typically "The requested address is not valid in this context" because Wi-Fi/DHCP had no IP yet after boot or standby), WebDesk used to stay red until it was restarted. It now retries every 5 seconds with the current settings and turns green on its own as soon as the address is available.
 
 ---

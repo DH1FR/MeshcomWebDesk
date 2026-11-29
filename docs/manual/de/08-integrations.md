@@ -30,6 +30,8 @@ Einstellungen).
 Mit **MySQL** stehen zusätzlich der **Verlauf** und die **Suche** zur Verfügung: In jedem Direkt-Chat erscheint dann ein
 Knopf 🔎 mit dem **QSO-Dialog** (Verlauf mit Filter, Textsuche) und einem Knopf 📋 für die zuletzt kontaktierten Partner.
 
+**Daten aufbewahren:** Unter **Einstellungen → Datenbank → Daten aufbewahren** legst du fest, wie lange die Daten bleiben: *Unbegrenzt* (Standard), 30, 90, 180 oder 365 Tage. Bei MySQL / MariaDB löscht WebDesk ältere Monitor-Zeilen einmal täglich; bei InfluxDB setzt es die Aufbewahrungsregel des Buckets (der Token braucht Schreibrecht auf Buckets). **🧹 Bereinigung prüfen** zeigt, wie viele Einträge gelöscht würden, und fragt vor dem Löschen nach.
+
 ## KI
 
 Mit einem KI-Zugang (z. B. OpenAI oder Azure) und einer MySQL-Datenbank bekommt der QSO-Dialog zwei weitere Reiter:

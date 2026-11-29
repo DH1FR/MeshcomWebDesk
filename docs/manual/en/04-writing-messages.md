@@ -59,6 +59,7 @@ the last word when sending. This is on by default and can be switched off under
   This is handy when you want to address somebody in a group.
 - A click on a callsign opens that station's tab, so you do not have to search for it.
 - With **+** you open a tab for a callsign or a group, e.g. `OE1KBC`, `#group` or `*`.
+- If a message starts like a bot command (`--cmd` or `>cmd`) and is about to go into a **group or broadcast tab**, WebDesk asks for confirmation first, because everybody there sees it and bots may answer in public. *Cancel* puts the text back into the input field.
 
 ## Copying a message
 

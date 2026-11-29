@@ -29,6 +29,8 @@ you like, every successful write is noted in the log (a privacy notice is shown 
 With **MySQL** the **history** and the **search** are available as well: every direct chat then has a 🔎 button with the
 **QSO dialog** (history with filter, text search) and a 📋 button for the partners contacted most recently.
 
+**Keep data:** under **Settings → Database → Keep data** you choose how long the data is kept: *Unlimited* (default), 30, 90, 180 or 365 days. With MySQL / MariaDB WebDesk deletes older monitor rows once a day; with InfluxDB it sets the retention rule of the bucket (the token needs write access to buckets). **🧹 Check cleanup** shows how many entries would be deleted and asks before deleting anything.
+
 ## AI
 
 With an AI account (e.g. OpenAI or Azure OpenAI) and a MySQL database the QSO dialog gets two more tabs:

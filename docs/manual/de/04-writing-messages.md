@@ -60,6 +60,7 @@ Senden für das letzte Wort. Das ist standardmäßig an und lässt sich unter **
   Das ist praktisch, wenn du in einer Gruppe jemanden ansprechen willst.
 - Ein Klick auf ein Rufzeichen öffnet den Tab dieser Station, ohne dass du suchen musst.
 - Mit **+** öffnest du einen Tab für ein Rufzeichen oder eine Gruppe, z. B. `OE1KBC`, `#gruppe` oder `*`.
+- Beginnt eine Nachricht wie ein Bot-Befehl (`--cmd` oder `>cmd`) und soll in einen **Gruppen- oder Broadcast-Tab** gehen, fragt WebDesk vorher nach, weil dort alle mitlesen und Bots öffentlich antworten können. *Abbrechen* legt den Text zurück ins Eingabefeld.
 
 ## Nachricht kopieren
 
