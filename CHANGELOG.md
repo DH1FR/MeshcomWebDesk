@@ -11,6 +11,7 @@
 ### Improvements
 - **Variable picker `{}` in the send bar** – the list is now compact (at most 440 px wide, anchored above the button) instead of spanning the whole width of the window.
 - **Support area easier to find** – the unlicensed hint in the header now shrinks to a 💛 icon on narrow windows instead of disappearing, and it jumps straight to the support section on the About page. On unlicensed installs that section is now shown first on the About page; the mail form is headed **E-mail template**.
+- **Warning for bot commands in groups** – a message that starts like a bot command (`--cmd` or `>cmd`) and is about to be sent into a group or broadcast tab now asks for confirmation first, because everybody there sees it and bots may answer in public. *Cancel* puts the text back into the input field.
 
 ---
 
