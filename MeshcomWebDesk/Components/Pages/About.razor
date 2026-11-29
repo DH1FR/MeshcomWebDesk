@@ -2,6 +2,7 @@
 @rendermode InteractiveServer
 @using System.Reflection
 @inject MeshcomWebDesk.Services.LanguageService Loc
+@inject MeshcomWebDesk.Services.AppLicenseService AppLicense
 @implements IDisposable
 
 <PageTitle>@Loc.T("Über", "About") – MeshCom WebDesk</PageTitle>
@@ -15,6 +16,12 @@
         <p><a class="about-link" href="/update">🚀 @Loc.T("Aktualisieren / Sicherungen", "Update / backups")</a></p>
 
         <div class="about-divider"></div>
+
+        @if (!AppLicense.IsLicensed)
+        {
+            @SupportSection
+            <div class="about-divider"></div>
+        }
 
         <p class="about-copyright">
             &copy; by Ralf Altenbrand (DH1FR) &nbsp;
@@ -45,8 +52,17 @@
         </div>
 
         <div class="about-divider"></div>
+        @if (AppLicense.IsLicensed)
+        {
+            <div class="about-divider"></div>
+            @SupportSection
+        }
+    </div>
+</div>
 
-        <section class="about-support" aria-labelledby="about-support-title">
+@code {
+    private RenderFragment SupportSection => @<text>
+        <section id="support" class="about-support" aria-labelledby="about-support-title">
             <h2 id="about-support-title" class="about-support-title">
                 💛 @Loc.T("Gefällt dir meine Arbeit? Unterstütze mich.", "Do you like my work? Support me.")
             </h2>
@@ -59,7 +75,7 @@
             </div>
 
             <div class="about-support-block">
-                <h3 class="about-support-sub">✉️ @Loc.T("Sende mir eine E-Mail", "Send me an e-mail")</h3>
+                <h3 class="about-support-sub">✉️ @Loc.T("E-Mail-Vorlage", "E-mail template")</h3>
                 <p class="about-support-text">
                     @Loc.T(
                         "Lieber per Wero? Schreib mir eine kurze E-Mail – ich fordere den Betrag per Wero an (dafür bitte die Telefonnummer oder E-Mail deines Wero-Kontos nennen). Wenn du eine Lizenz möchtest, nenne bitte dein Rufzeichen.",
@@ -68,10 +84,7 @@
                 <DonationMailForm Version="@_version" />
             </div>
         </section>
-    </div>
-</div>
-
-@code {
+    </text>;
     private void OnLocChange() => _ = InvokeAsync(StateHasChanged);
 
     protected override void OnInitialized() => Loc.OnChange += OnLocChange;

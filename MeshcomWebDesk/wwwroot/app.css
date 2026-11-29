@@ -4469,7 +4469,8 @@ html[data-display="compact"] .app-header {
     height: 34px;
     padding: 0 6px;
 }
-html[data-display="compact"] .app-license-badge,
+html[data-display="compact"] .app-license-badge--licensed,
+html[data-display="compact"] .app-license-lbl,
 html[data-display="compact"] .nav-label {
     display: none;
 }
