@@ -12,7 +12,7 @@ The same files are on GitHub in [docs/manual](https://github.com/DH1FR/MeshcomWe
 | Welcome | This chapter |
 | [Quick start and installation](01-install.md) | Installing and starting WebDesk (Windows, Linux, Docker, macOS) |
 | [Connecting the node](02-connect-node.md) | How WebDesk talks to a MeshCom node, checking the connection |
-| [The interface](03-interface.md) | Chat, MH list, monitor and status bar |
+| [The interface](03-interface.md) | Chat, MH list, charts, web pages, monitor and status bar |
 | [Writing messages](04-writing-messages.md) | Length, variables, quick texts, emoticons |
 | [Notifications](05-notifications.md) | Sounds, watchlist, CQ, mentions, desktop notifications |
 | [Automation](06-automation.md) | Beacon, calendar beacon, auto-reply, bot, telemetry, weather |

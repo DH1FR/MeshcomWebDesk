@@ -7,6 +7,8 @@ The menu bar at the top takes you to every area of WebDesk:
 | **Chat** | Conversations (tabs) with the monitor below |
 | **MH** | List of the stations heard most recently |
 | **Map** | Live map of the stations |
+| **Charts** | Line charts of the measurements (see below) |
+| **Web** | Web pages of your choice shown inside WebDesk (only visible when at least one is set up, see below) |
 | **NET Console** | The node's command line in the browser (only visible when switched on in the settings, see [Maintenance](10-maintenance.md)) |
 | **Settings** | All settings in the browser |
 | **Clear** | Deletes all stored chats, monitor entries and the MH list (with a confirmation) |
@@ -75,6 +77,10 @@ The card (and the hover popup of a callsign in the chat) also shows small **tren
 ## Charts 📈
 
 The menu entry **📈 Charts** shows large line charts. Choose one or more measurements (temperature, humidity, pressure, battery, RSSI, SNR), pick up to five stations from the list (sorted by latest data) and compare them in one chart. **➕ Add another chart** adds further blocks below, each with its own stations and measurements; all share the time range (24 hours up to 90 days). Hover over a point for the exact value and time. Your selection is remembered in the browser.
+
+## Web pages 🌐
+
+Under **Settings → Chat & display → Web** you can add any web pages (e.g. a MeshMap or a weather page) with a name and an address (`http://` or `https://`). Each active entry appears in the **🌐 Web** tab next to the charts and is shown inside WebDesk. If a page stays blank, it forbids embedding – use **↗ Open in new tab** then.
 
 ## Monitor
 

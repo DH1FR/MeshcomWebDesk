@@ -64,7 +64,7 @@ gibt es zusätzlich `{srctype}` und `{srctype-label}`. Die Termin-Bake kennt `{t
 
 | Anzeige | Bedeutung |
 |---|---|
-| 🔴 Kein Socket | WebDesk kann den UDP-Port nicht öffnen |
+| 🔴 Kein Socket | WebDesk kann den UDP-Port nicht öffnen (versucht es alle 5 Sekunden erneut) |
 | 🟡 Warte auf Signal | Port offen, noch kein Paket vom Node |
 | 🟢 Empfang OK | Pakete kommen an |
 | ⚠️ Rufzeichen? | Das Rufzeichen (SSID) passt nicht zum Node |

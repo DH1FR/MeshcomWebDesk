@@ -76,7 +76,7 @@ Schau auf den **UDP-Indikator** in der Statusleiste und gehe die Liste im Kapite
 - Ein zweites Programm belegt den Port (🔴 *Kein Socket*)
 - Direkt nach dem Hochfahren oder Aufwachen hat der Netzwerkadapter eventuell noch keine IP: WebDesk versucht dann alle 5 Sekunden erneut, den Socket zu öffnen, und wird von selbst grün, ein Neustart ist nicht nötig
 
-Der Knopf **🔍 Einstellungen prüfen** an der Node-Karte nennt konkrete Fehler.
+Der Knopf **🔍 Prüfen** an der Node-Karte nennt konkrete Fehler.
 
 ### Ich komme vom Handy nicht auf WebDesk
 
