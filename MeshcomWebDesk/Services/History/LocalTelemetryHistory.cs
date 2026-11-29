@@ -109,7 +109,8 @@ public sealed class LocalTelemetryHistory : BackgroundService, ITelemetryHistory
         {
             result = _data
                 .Where(kv => kv.Key.EndsWith(suffix, StringComparison.Ordinal))
-                .Select(kv => new StationInfo(kv.Key[..^suffix.Length], kv.Value.Where(b => b.Start >= fromS).Sum(b => b.Count)))
+                .Select(kv => new StationInfo(kv.Key[..^suffix.Length], kv.Value.Where(b => b.Start >= fromS).Sum(b => b.Count),
+                    kv.Value.Count == 0 ? null : DateTimeOffset.FromUnixTimeSeconds(kv.Value.Max(b => b.Start)).LocalDateTime))
                 .Where(s => s.Samples > 0)
                 .OrderByDescending(s => s.Samples)
                 .Take(Math.Clamp(limit, 1, 500))

@@ -52,10 +52,10 @@ public sealed class MySqlTelemetryHistory : ITelemetryHistory
         var db  = _settings.CurrentValue.Database;
         var col = HistoryHelper.Column(metric);
         var sql = $"""
-            SELECT from_call, COUNT(*) AS n
+            SELECT from_call, COUNT(*) AS n, MAX(timestamp) AS last_seen
             FROM `{db.MySqlTableName.Replace("`", "")}`
             WHERE timestamp >= @from AND `{col}` IS NOT NULL
-            GROUP BY from_call ORDER BY n DESC LIMIT @limit
+            GROUP BY from_call ORDER BY last_seen DESC LIMIT @limit
             """;
 
         await using var conn = new MySqlConnection(db.MySqlConnectionString);
@@ -67,7 +67,8 @@ public sealed class MySqlTelemetryHistory : ITelemetryHistory
         var list = new List<StationInfo>();
         await using var r = await cmd.ExecuteReaderAsync(ct);
         while (await r.ReadAsync(ct))
-            list.Add(new StationInfo(r.GetString(0), Convert.ToInt32(r.GetValue(1), CultureInfo.InvariantCulture)));
+            list.Add(new StationInfo(r.GetString(0), Convert.ToInt32(r.GetValue(1), CultureInfo.InvariantCulture),
+                r.IsDBNull(2) ? null : Convert.ToDateTime(r.GetValue(2), CultureInfo.InvariantCulture)));
         return list;
     }
 }

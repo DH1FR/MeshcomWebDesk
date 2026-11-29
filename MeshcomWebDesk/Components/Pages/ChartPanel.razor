@@ -1,0 +1,364 @@
+@using MeshcomWebDesk.Services
+@using MeshcomWebDesk.Services.History
+@inject TelemetryHistoryService History
+@inject LanguageService Loc
+@implements IDisposable
+
+@* One chart block: its own stations and measurements, the time range comes from the page. *@
+<div class="chart-panel-block">
+    <div class="chart-controls">
+        <div class="chart-combo-wrap">
+            <span class="chart-combo-lbl">@Loc.T("Stationen", "Stations")</span>
+            <button type="button" class="chart-combo" aria-expanded="@(_open ? "true" : "false")" @onclick="() => _open = !_open">
+                @(State.Calls.Count == 0 ? Loc.T("Stationen wählen …", "Select stations …") : string.Join(", ", State.Calls)) ▾
+            </button>
+            @if (_open)
+            {
+                <div class="chart-backdrop" @onclick="() => _open = false"></div>
+                <div class="chart-panel">
+                    <input class="chart-filter" @bind="_input" @bind:event="oninput" @onkeydown="OnFilterKey"
+                           placeholder="@Loc.T("Filtern oder Rufzeichen eingeben + Enter", "Filter or type a callsign + Enter")" maxlength="32" autocomplete="off" />
+                    <div class="chart-list">
+                        @foreach (var k in FilteredStations())
+                        {
+                            var sel = State.Calls.Contains(k.Callsign, StringComparer.OrdinalIgnoreCase);
+                            var full = !sel && State.Calls.Count >= MaxStations;
+                            <label class="chart-opt @(full ? "off" : "")">
+                                <input type="checkbox" checked="@sel" disabled="@full" @onchange="() => Toggle(k.Callsign)" />
+                                <b>@k.Callsign</b>
+                                <small>@Ago(k.LastSeen) · @k.Samples</small>
+                            </label>
+                        }
+                        @if (!FilteredStations().Any())
+                        {
+                            <div class="chart-empty" style="padding:8px">@Loc.T("Keine Station mit Daten im Zeitraum.", "No station with data in this range.")</div>
+                        }
+                    </div>
+                    <div class="chart-panel-foot">@Loc.T("max. 5 Stationen", "max. 5 stations") · @Loc.T("sortiert nach letzten Daten", "sorted by latest data")</div>
+                </div>
+            }
+        </div>
+        @if (CanRemove)
+        {
+            <button type="button" class="chart-remove" title="@Loc.T("Diagramm entfernen", "Remove chart")" @onclick="OnRemove">🗑️ @Loc.T("Diagramm entfernen", "Remove chart")</button>
+        }
+    </div>
+
+    <div class="chart-chips">
+        @foreach (var d in Defs)
+        {
+            var on = State.Metrics.Contains(d.M);
+            <button type="button" class="chart-metric @(on ? "on" : "")" aria-pressed="@(on ? "true" : "false")" @onclick="() => ToggleMetric(d.M)">
+                @d.Icon @Loc.T(d.De, d.En)
+            </button>
+        }
+    </div>
+
+    @if (State.Calls.Count > 0)
+    {
+        <div class="chart-chips">
+            @for (var i = 0; i < State.Calls.Count; i++)
+            {
+                var call = State.Calls[i];
+                var color = Palette[i % Palette.Length];
+                <span class="chart-chip" style="border-color:@color">
+                    <span class="chart-dot" style="background:@color"></span>@call
+                    <button type="button" class="chart-x" title="@Loc.T("Entfernen", "Remove")" @onclick="() => Remove(call)">×</button>
+                </span>
+            }
+        </div>
+    }
+
+    @if (State.Calls.Count == 0)
+    {
+        <div class="chart-empty">@Loc.T("Wähle eine oder mehrere Stationen (bis zu 5), um die Verläufe zu vergleichen.",
+                                        "Pick one or more stations (up to 5) to compare their history.")</div>
+        @if (_known.Count > 0)
+        {
+            <div class="chart-suggest">
+                @Loc.T("Stationen mit Daten:", "Stations with data:")
+                @foreach (var s in FilteredStations().Take(12))
+                {
+                    <button type="button" class="chart-sug" @onclick="() => Toggle(s.Callsign)">@s.Callsign <small>(@s.Samples)</small></button>
+                }
+            </div>
+        }
+    }
+    else if (State.Metrics.Count == 0)
+    {
+        <div class="chart-empty">@Loc.T("Wähle mindestens einen Messwert.", "Pick at least one measurement.")</div>
+    }
+    else if (_loading)
+    {
+        <div class="chart-empty">@Loc.T("Lade …", "Loading …")</div>
+    }
+    else
+    {
+        @if (_warning is not null)
+        {
+            <div class="chart-warn">⚠️ @Loc.T("Datenbank nicht lesbar – verwende lokalen Verlauf: ", "Database not readable – using local history: ") @_warning</div>
+        }
+        @if (_source == HistorySource.Local && Hours > 168)
+        {
+            <div class="chart-warn">ℹ️ @Loc.T("Der lokale Verlauf reicht nur 7 Tage zurück. Für längere Zeiträume eine Datenbank einrichten.",
+                                              "The local history only goes back 7 days. Set up a database for longer ranges.")</div>
+        }
+        @foreach (var d in Defs.Where(d => State.Metrics.Contains(d.M)))
+        {
+            var lines = _data.GetValueOrDefault(d.M) ?? [];
+            <div class="chart-title">@d.Icon @Loc.T(d.De, d.En) (@d.Unit)</div>
+            @if (lines.All(l => l.Points.Count == 0))
+            {
+                <div class="chart-empty">@Loc.T("Keine Daten im gewählten Zeitraum.", "No data in the selected time range.")</div>
+            }
+            else
+            {
+                <div class="chart-box">@((MarkupString)BuildSvg(d, lines))</div>
+                <div class="chart-foot">
+                    @for (var i = 0; i < lines.Count; i++)
+                    {
+                        var l = lines[i];
+                        <span class="chart-stat">
+                            <span class="chart-dot" style="background:@Palette[i % Palette.Length]"></span>
+                            <b>@l.Call</b>
+                            @if (l.Points.Count == 0) { <span>@Loc.T("keine Daten", "no data")</span> }
+                            else
+                            {
+                                <span>@Loc.T("zuletzt", "last") @Fmt(d, l.Points[^1].Value) · min @Fmt(d, l.Points.Min(p => p.Value)) · max @Fmt(d, l.Points.Max(p => p.Value))</span>
+                            }
+                        </span>
+                    }
+                </div>
+            }
+        }
+        <div class="chart-foot"><span class="chart-src">@SourceLabel()</span></div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ChartPanelState State { get; set; } = default!;
+    [Parameter, EditorRequired] public int Hours { get; set; } = 24;
+    [Parameter] public bool CanRemove { get; set; }
+    /// <summary>Selection changed – the page saves the settings.</summary>
+    [Parameter] public EventCallback OnChanged { get; set; }
+    [Parameter] public EventCallback OnRemove { get; set; }
+
+    private sealed record Def(HistoryMetric M, string Icon, string De, string En, string Unit, string Fmt);
+    private sealed record Line(string Call, IReadOnlyList<SeriesPoint> Points);
+
+    private static readonly Def[] Defs =
+    [
+        new(HistoryMetric.Temp1,    "🌡️", "Temperatur",   "Temperature",   "°C",  "F1"),
+        new(HistoryMetric.Temp2,    "🌡️", "Temperatur 2", "Temperature 2", "°C",  "F1"),
+        new(HistoryMetric.Humidity, "💧", "Luftfeuchte",  "Humidity",      "%",   "F0"),
+        new(HistoryMetric.Pressure, "🧭", "Luftdruck",    "Pressure",      "hPa", "F1"),
+        new(HistoryMetric.Battery,  "🔋", "Akku",         "Battery",       "%",   "F0"),
+        new(HistoryMetric.Rssi,     "📶", "RSSI",         "RSSI",          "dBm", "F0"),
+        new(HistoryMetric.Snr,      "📶", "SNR",          "SNR",           "dB",  "F1"),
+    ];
+
+    // Distinct on dark and light themes.
+    private static readonly string[] Palette = ["#4da3ff", "#ff9f40", "#3fb97c", "#e5534b", "#b07cf0"];
+    private const int MaxStations = 5;
+
+    private string _input = "";
+    private bool _open;
+    private IReadOnlyList<StationInfo> _known = [];
+    private Dictionary<HistoryMetric, List<Line>> _data = [];
+    private HistorySource _source;
+    private string? _warning;
+    private bool _loading = true;
+    private int _loadedHours = -1;
+    private DateTime _from, _to;
+    private CancellationTokenSource? _cts;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loadedHours == Hours) return;
+        _loadedHours = Hours;
+        await ReloadAsync();
+    }
+
+    private static bool IsValid(string s) => s.Length is > 0 and <= 32 && s.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '/');
+
+    private async Task ToggleMetric(HistoryMetric m)
+    {
+        if (!State.Metrics.Remove(m)) State.Metrics.Add(m);
+        await ReloadAsync();
+    }
+
+    private IEnumerable<StationInfo> FilteredStations()
+    {
+        var f = _input.Trim();
+        return _known
+            .Where(k => f.Length == 0 || k.Callsign.Contains(f, StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(k => k.LastSeen ?? DateTime.MinValue).ThenByDescending(k => k.Samples);
+    }
+
+    private async Task OnFilterKey(KeyboardEventArgs e)
+    {
+        if (e.Key != "Enter") return;
+        var c = _input.Trim().ToUpperInvariant();
+        _input = "";
+        if (IsValid(c)) await Add(c);
+    }
+
+    private async Task Toggle(string call)
+    {
+        if (State.Calls.Contains(call, StringComparer.OrdinalIgnoreCase)) await Remove(call.ToUpperInvariant());
+        else await Add(call);
+    }
+
+    /// <summary>Language-neutral age ("&lt;1 min", "5 min", "3 h", "2 d").</summary>
+    private static string Ago(DateTime? t)
+    {
+        if (t is null) return "";
+        var d = DateTime.Now - t.Value;
+        if (d.TotalMinutes < 1) return "<1 min";
+        if (d.TotalHours < 1) return $"{(int)d.TotalMinutes} min";
+        if (d.TotalDays < 1) return $"{(int)d.TotalHours} h";
+        return $"{(int)d.TotalDays} d";
+    }
+
+    private async Task Add(string call)
+    {
+        if (State.Calls.Count >= MaxStations || State.Calls.Contains(call, StringComparer.OrdinalIgnoreCase)) return;
+        State.Calls.Add(call.ToUpperInvariant());
+        await ReloadAsync();
+    }
+
+    private async Task Remove(string call)
+    {
+        State.Calls.Remove(call);
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
+        _cts?.Cancel();
+        _cts = new CancellationTokenSource();
+        var ct = _cts.Token;
+        _loading = true;
+        _to = DateTime.Now;
+        _from = _to.AddHours(-Hours);
+        StateHasChanged();
+        await OnChanged.InvokeAsync();
+        try
+        {
+            var metrics = Defs.Select(d => d.M).Where(State.Metrics.Contains).ToList();
+            var stationJobs = (metrics.Count > 0 ? metrics : [HistoryMetric.Temp1]).Select(m => History.GetStationsAsync(m, _from, 150, ct)).ToList();
+            var stationsTask = Task.WhenAll(stationJobs);
+            var calls = State.Calls.ToList();
+            var jobs = metrics.SelectMany(m => calls.Select(c => (M: m, Call: c, Task: History.GetSeriesAsync(c, m, _from, _to, 240, ct)))).ToList();
+            await Task.WhenAll(jobs.Select(j => (Task)j.Task).Append(stationsTask));
+            if (ct.IsCancellationRequested) return;
+
+            var stationResults = await stationsTask;
+            _known = stationResults.SelectMany(r => r.Stations).GroupBy(k => k.Callsign, StringComparer.OrdinalIgnoreCase)
+                .Select(g => new StationInfo(g.Key, g.Sum(k => k.Samples), g.Max(k => k.LastSeen))).ToList();
+            _data = metrics.ToDictionary(m => m, m => calls.Select(c => new Line(c, jobs.First(j => j.M == m && j.Call == c).Task.Result.Points)).ToList());
+            var results = jobs.Select(j => j.Task.Result).ToList();
+            _source = results.Count > 0 ? results[0].Source : stationResults[0].Source;
+            _warning = results.Select(r => r.Warning).FirstOrDefault(w => w is not null) ?? stationResults.Select(r => r.Warning).FirstOrDefault(w => w is not null);
+            _loading = false;
+            StateHasChanged();
+        }
+        catch (OperationCanceledException) { return; }
+        catch (Exception ex)
+        {
+            _data = [];
+            _warning = ex.Message;
+            _loading = false;
+            StateHasChanged();
+        }
+    }
+
+    private static string Fmt(Def d, double v) => $"{v.ToString(d.Fmt, System.Globalization.CultureInfo.CurrentCulture)} {d.Unit}";
+
+    private string SourceLabel() => _source switch
+    {
+        HistorySource.MySql    => Loc.T("Quelle: MySQL", "Source: MySQL"),
+        HistorySource.InfluxDb => Loc.T("Quelle: InfluxDB", "Source: InfluxDB"),
+        _                      => Loc.T("Quelle: lokaler Verlauf", "Source: local history")
+    };
+
+    // ── SVG ──────────────────────────────────────────────────────────────────
+    private string BuildSvg(Def def, List<Line> lines)
+    {
+        const double W = 720, H = 300, L = 50, R = 14, T = 12, B = 30;
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        string N(double v) => v.ToString("F1", inv);
+        var all = lines.SelectMany(s => s.Points).ToList();
+        var min = all.Min(p => p.Value);
+        var max = all.Max(p => p.Value);
+        if (max - min < 1e-9) { min -= 1; max += 1; }
+        var padV = (max - min) * 0.08;
+        min -= padV; max += padV;
+        var spanT = Math.Max(1, (_to - _from).TotalSeconds);
+
+        double X(DateTime t) => L + Math.Clamp((t - _from).TotalSeconds / spanT, 0, 1) * (W - L - R);
+        double Y(double v) => T + (1 - (v - min) / (max - min)) * (H - T - B);
+
+        var sb = new System.Text.StringBuilder();
+        sb.Append($"<svg class=\"chart-svg\" viewBox=\"0 0 {W} {H}\" role=\"img\" aria-label=\"{System.Net.WebUtility.HtmlEncode(Loc.T(def.De, def.En))}\">");
+
+        for (var i = 0; i <= 5; i++)
+        {
+            var v = min + (max - min) * i / 5;
+            var y = Y(v);
+            sb.Append($"<line x1=\"{L}\" x2=\"{W - R}\" y1=\"{N(y)}\" y2=\"{N(y)}\" class=\"chart-grid\"/>");
+            sb.Append($"<text x=\"{L - 6}\" y=\"{N(y + 4)}\" text-anchor=\"end\" class=\"chart-tick\">{v.ToString(def.Fmt, System.Globalization.CultureInfo.CurrentCulture)}</text>");
+        }
+
+        var fmt = Hours <= 24 ? "HH:mm" : Hours <= 72 ? "ddd HH:mm" : "dd.MM.";
+        for (var i = 0; i <= 6; i++)
+        {
+            var t = _from.AddSeconds(spanT * i / 6);
+            var x = X(t);
+            sb.Append($"<line x1=\"{N(x)}\" x2=\"{N(x)}\" y1=\"{T}\" y2=\"{H - B}\" class=\"chart-grid\"/>");
+            var anchor = i == 0 ? "start" : i == 6 ? "end" : "middle";
+            sb.Append($"<text x=\"{N(x)}\" y=\"{H - 10}\" text-anchor=\"{anchor}\" class=\"chart-tick\">{t.ToString(fmt, System.Globalization.CultureInfo.CurrentCulture)}</text>");
+        }
+
+        for (var si = 0; si < lines.Count; si++)
+        {
+            var pts = lines[si].Points;
+            if (pts.Count == 0) continue;
+            var color = Palette[si % Palette.Length];
+
+            // A gap much larger than the station's usual spacing starts a new segment (missing data is not interpolated).
+            var spacing = pts.Count > 1
+                ? pts.Zip(pts.Skip(1), (a, b) => (b.Time - a.Time).TotalSeconds).OrderBy(x => x).ElementAt((pts.Count - 1) / 2)
+                : 0;
+            var gap = Math.Max(Math.Max(60, spanT / 240) * 3, spacing * 3);
+
+            var seg = new List<SeriesPoint>();
+            void Flush()
+            {
+                if (seg.Count > 1)
+                    sb.Append($"<polyline points=\"{string.Join(' ', seg.Select(p => $"{N(X(p.Time))},{N(Y(p.Value))}"))}\" fill=\"none\" stroke=\"{color}\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>");
+                else if (seg.Count == 1)      // isolated reading: a line would be invisible, so draw a dot
+                    sb.Append($"<circle cx=\"{N(X(seg[0].Time))}\" cy=\"{N(Y(seg[0].Value))}\" r=\"2.6\" fill=\"{color}\"/>");
+                seg.Clear();
+            }
+            for (var i = 0; i < pts.Count; i++)
+            {
+                if (i > 0 && (pts[i].Time - pts[i - 1].Time).TotalSeconds > gap) Flush();
+                seg.Add(pts[i]);
+            }
+            Flush();
+
+            var showDots = pts.Count <= 60;
+            foreach (var p in pts)
+            {
+                var tip = System.Net.WebUtility.HtmlEncode($"{lines[si].Call} · {p.Time.ToString("g", System.Globalization.CultureInfo.CurrentCulture)} · {Fmt(def, p.Value)}");
+                sb.Append($"<circle cx=\"{N(X(p.Time))}\" cy=\"{N(Y(p.Value))}\" r=\"{(showDots ? "2.6" : "5")}\" fill=\"{(showDots ? color : "transparent")}\" class=\"chart-pt\"><title>{tip}</title></circle>");
+            }
+        }
+
+        sb.Append("</svg>");
+        return sb.ToString();
+    }
+
+    public void Dispose() { _cts?.Cancel(); _cts?.Dispose(); }
+}

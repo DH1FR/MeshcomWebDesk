@@ -18,7 +18,7 @@ public enum HistoryMetric
 public readonly record struct SeriesPoint(DateTime Time, double Value);
 
 /// <summary>A station that has data for a metric in the requested window.</summary>
-public readonly record struct StationInfo(string Callsign, int Samples);
+public readonly record struct StationInfo(string Callsign, int Samples, DateTime? LastSeen = null);
 
 /// <summary>Where a result came from – lets the UI show "from database" / "local history".</summary>
 public enum HistorySource { Local, MySql, InfluxDb }
