@@ -1647,6 +1647,7 @@
     "sorted by latest data": "ordinate per dati più recenti",
     "Remove chart": "Rimuovi grafico",
     "Add another chart": "Aggiungi un altro grafico",
-    "E-mail template": "Modello e-mail"
+    "E-mail template": "Modello e-mail",
+    "Warning: this is a bot command (it starts with -- or >), but the active tab is a group or broadcast. Everybody there will see the command and bots may answer in public.\n\nSend anyway?": "Attenzione: questo è un comando bot (inizia con -- o >), ma la scheda attiva è un gruppo o un broadcast. Tutti vedranno il comando e i bot potrebbero rispondere in pubblico.\n\nInviare comunque?"
   }
 }
