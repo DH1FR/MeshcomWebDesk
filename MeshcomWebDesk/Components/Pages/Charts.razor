@@ -22,16 +22,37 @@
                 }
             </select>
         </label>
-        <label>@Loc.T("Station hinzufügen", "Add station")
-            <input list="chart-stations" @bind="_input" @bind:event="oninput" @onchange="AddFromInput"
-                   placeholder="@Loc.T("Rufzeichen", "Callsign")" maxlength="32" autocomplete="off" />
-            <datalist id="chart-stations">
-                @foreach (var s in _known.Where(k => !_selected.Contains(k.Callsign, StringComparer.OrdinalIgnoreCase)))
-                {
-                    <option value="@s.Callsign">@s.Samples</option>
-                }
-            </datalist>
-        </label>
+        <div class="chart-combo-wrap">
+            <span class="chart-combo-lbl">@Loc.T("Stationen", "Stations")</span>
+            <button type="button" class="chart-combo" aria-expanded="@(_open ? "true" : "false")" @onclick="() => _open = !_open">
+                @(_selected.Count == 0 ? Loc.T("Stationen wählen …", "Select stations …") : string.Join(", ", _selected)) ▾
+            </button>
+            @if (_open)
+            {
+                <div class="chart-backdrop" @onclick="() => _open = false"></div>
+                <div class="chart-panel">
+                    <input class="chart-filter" @bind="_input" @bind:event="oninput" @onkeydown="OnFilterKey"
+                           placeholder="@Loc.T("Filtern oder Rufzeichen eingeben + Enter", "Filter or type a callsign + Enter")" maxlength="32" autocomplete="off" />
+                    <div class="chart-list">
+                        @foreach (var k in FilteredStations())
+                        {
+                            var sel = _selected.Contains(k.Callsign, StringComparer.OrdinalIgnoreCase);
+                            var full = !sel && _selected.Count >= MaxStations;
+                            <label class="chart-opt @(full ? "off" : "")">
+                                <input type="checkbox" checked="@sel" disabled="@full" @onchange="() => Toggle(k.Callsign)" />
+                                <b>@k.Callsign</b>
+                                <small>@Ago(k.LastSeen) · @k.Samples</small>
+                            </label>
+                        }
+                        @if (!FilteredStations().Any())
+                        {
+                            <div class="chart-empty" style="padding:8px">@Loc.T("Keine Station mit Daten im Zeitraum.", "No station with data in this range.")</div>
+                        }
+                    </div>
+                    <div class="chart-panel-foot">@Loc.T("max. 5 Stationen", "max. 5 stations") · @Loc.T("sortiert nach letzten Daten", "sorted by latest data")</div>
+                </div>
+            }
+        </div>
     </div>
 
     <div class="chart-chips">
@@ -67,9 +88,9 @@
         {
             <div class="chart-suggest">
                 @Loc.T("Stationen mit Daten:", "Stations with data:")
-                @foreach (var s in _known.Take(12))
+                @foreach (var s in FilteredStations().Take(12))
                 {
-                    <button type="button" class="chart-sug" @onclick="() => Add(s.Callsign)">@s.Callsign <small>(@s.Samples)</small></button>
+                    <button type="button" class="chart-sug" @onclick="() => Toggle(s.Callsign)">@s.Callsign <small>(@s.Samples)</small></button>
                 }
             </div>
         }
@@ -159,6 +180,7 @@
     private readonly HashSet<HistoryMetric> _metrics = [HistoryMetric.Temp1];
     private int _hours = 24;
     private string _input = "";
+    private bool _open;
     private readonly List<string> _selected = [];
     private IReadOnlyList<StationInfo> _known = [];
     private Dictionary<HistoryMetric, List<Line>> _data = [];
@@ -236,11 +258,37 @@
         await ReloadAsync();
     }
 
-    private async Task AddFromInput()
+    private IEnumerable<StationInfo> FilteredStations()
     {
+        var f = _input.Trim();
+        return _known
+            .Where(k => f.Length == 0 || k.Callsign.Contains(f, StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(k => k.LastSeen ?? DateTime.MinValue).ThenByDescending(k => k.Samples);
+    }
+
+    private async Task OnFilterKey(KeyboardEventArgs e)
+    {
+        if (e.Key != "Enter") return;
         var c = _input.Trim().ToUpperInvariant();
         _input = "";
-        if (IsValid(c)) await Add(c);
+        if (IsValid(c) && !_selected.Contains(c)) await Add(c);
+    }
+
+    private async Task Toggle(string call)
+    {
+        if (_selected.Contains(call, StringComparer.OrdinalIgnoreCase)) await Remove(call.ToUpperInvariant());
+        else await Add(call);
+    }
+
+    /// <summary>Language-neutral age ("<1 min", "5 min", "3 h", "2 d").</summary>
+    private static string Ago(DateTime? t)
+    {
+        if (t is null) return "";
+        var d = DateTime.Now - t.Value;
+        if (d.TotalMinutes < 1) return "<1 min";
+        if (d.TotalHours < 1) return $"{(int)d.TotalMinutes} min";
+        if (d.TotalDays < 1) return $"{(int)d.TotalHours} h";
+        return $"{(int)d.TotalDays} d";
     }
 
     private async Task Add(string call)
@@ -269,19 +317,21 @@
         try
         {
             var metrics = Defs.Select(d => d.M).Where(_metrics.Contains).ToList();
-            var first = metrics.Count > 0 ? metrics[0] : HistoryMetric.Temp1;
-            var stationsTask = History.GetStationsAsync(first, _from, 100, ct);
+            var stationJobs = (metrics.Count > 0 ? metrics : [HistoryMetric.Temp1]).Select(m => History.GetStationsAsync(m, _from, 150, ct)).ToList();
+            var stationsTask = Task.WhenAll(stationJobs);
             var calls = _selected.ToList();
             var jobs = metrics.SelectMany(m => calls.Select(c => (M: m, Call: c, Task: History.GetSeriesAsync(c, m, _from, _to, 240, ct)))).ToList();
             await Task.WhenAll(jobs.Select(j => (Task)j.Task).Append(stationsTask));
             if (ct.IsCancellationRequested) return;
 
-            var stations = await stationsTask;
-            _known = stations.Stations;
+            var stationResults = await stationsTask;
+            var stations = stationResults[0];
+            _known = stationResults.SelectMany(r => r.Stations).GroupBy(k => k.Callsign, StringComparer.OrdinalIgnoreCase)
+                .Select(g => new StationInfo(g.Key, g.Sum(k => k.Samples), g.Max(k => k.LastSeen))).ToList();
             _data = metrics.ToDictionary(m => m, m => calls.Select(c => new Line(c, jobs.First(j => j.M == m && j.Call == c).Task.Result.Points)).ToList());
             var results = jobs.Select(j => j.Task.Result).ToList();
             _source = results.Count > 0 ? results[0].Source : stations.Source;
-            _warning = results.Select(r => r.Warning).FirstOrDefault(w => w is not null) ?? stations.Warning;
+            _warning = results.Select(r => r.Warning).FirstOrDefault(w => w is not null) ?? stationResults.Select(r => r.Warning).FirstOrDefault(w => w is not null);
             _loading = false;
             StateHasChanged();    // not called from an event handler on the first load (OnAfterRenderAsync)
         }

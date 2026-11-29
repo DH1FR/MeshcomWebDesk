@@ -1638,6 +1638,12 @@
     "Source: local history": "Fuente: historial local",
     "Chart": "Gráfico",
     "Large chart with time range and station comparison": "Gráfico grande con intervalo y comparación de estaciones",
-    "Pick at least one measurement.": "Elige al menos una medición."
+    "Pick at least one measurement.": "Elige al menos una medición.",
+    "Stations": "Estaciones",
+    "Select stations …": "Elegir estaciones …",
+    "Filter or type a callsign + Enter": "Filtrar o escribir un indicativo + Intro",
+    "No station with data in this range.": "Ninguna estación con datos en este intervalo.",
+    "max. 5 stations": "máx. 5 estaciones",
+    "sorted by latest data": "ordenadas por datos más recientes"
   }
 }
