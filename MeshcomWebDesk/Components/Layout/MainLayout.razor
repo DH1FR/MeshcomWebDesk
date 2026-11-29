@@ -16,7 +16,7 @@
                 }
                 else
                 {
-                    <a class="app-license-badge app-license-badge--unlicensed" href="/about" title="@Loc.T("Lizenz erhalten: PayPal-Spende → Rufzeichen-Lizenzschlüssel", "Get a license: PayPal donation → callsign license key")">💛 @Loc.T("Kostenlos – Per PayPal lizenzieren?", "Free – License via PayPal?")</a>
+                    <a class="app-license-badge app-license-badge--unlicensed" href="/about#support" title="@Loc.T("Lizenz erhalten: PayPal-Spende → Rufzeichen-Lizenzschlüssel", "Get a license: PayPal donation → callsign license key")">💛<span class="app-license-lbl"> @Loc.T("Kostenlos – Per PayPal lizenzieren?", "Free – License via PayPal?")</span></a>
                 }
             </span>
         </div>
@@ -34,6 +34,7 @@
             <NavLink class="app-nav-link" href="/" Match="NavLinkMatch.All">💬 <span class="nav-label">@Loc.T("Chat", "Chat")</span></NavLink>
             <NavLink class="app-nav-link" href="/mh">📻 <span class="nav-label">MH</span></NavLink>
             <NavLink class="app-nav-link" href="/map">🗺️ <span class="nav-label">@Loc.T("Karte", "Map")</span></NavLink>
+            <NavLink class="app-nav-link" href="/charts">📈 <span class="nav-label">@Loc.T("Verläufe", "Charts")</span></NavLink>
             @if (SettingsMon.CurrentValue.WebLinks.Any(w => w.Enabled))
             {
                 <NavLink class="app-nav-link" href="/web">🌐 <span class="nav-label">Web</span></NavLink>
@@ -46,9 +47,7 @@
             <NavLink class="app-nav-link" href="/clear">🗑️ <span class="nav-label">@Loc.T("Löschen", "Clear")</span></NavLink>
             <NavLink class="app-nav-link" href="/about">ℹ️ <span class="nav-label">@Loc.T("Über", "About")</span></NavLink>
             <RemoteAccessNav />
-            <a class="app-nav-link" href="@($"https://github.com/DH1FR/MeshcomWebDesk/blob/master/docs/node-connection-{Loc.DocsLanguage}.md")" target="_blank" rel="noopener">
-                ❓ <span class="nav-label">@Loc.T("Hilfe", "Help")</span>
-            </a>
+            <NavLink class="app-nav-link" href="/help">❓ <span class="nav-label">@Loc.T("Hilfe", "Help")</span></NavLink>
         </nav>
     </header>
 

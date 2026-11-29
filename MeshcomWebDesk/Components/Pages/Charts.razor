@@ -1,0 +1,157 @@
+@page "/charts"
+@rendermode InteractiveServer
+@using MeshcomWebDesk.Services
+@using MeshcomWebDesk.Services.History
+@inject LanguageService Loc
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<PageTitle>@Loc.T("Verläufe", "Charts")</PageTitle>
+
+<div class="chart-page">
+    <h2 class="chart-h">📈 @Loc.T("Verläufe", "Charts")</h2>
+
+    <div class="chart-controls">
+        <label>@Loc.T("Zeitraum", "Time range")
+            <select value="@_hours" @onchange="OnRangeChanged">
+                @foreach (var r in Ranges)
+                {
+                    <option value="@r.Hours">@Loc.T(r.De, r.En)</option>
+                }
+            </select>
+        </label>
+    </div>
+
+    @if (!_ready)
+    {
+        <div class="chart-empty">@Loc.T("Lade …", "Loading …")</div>
+    }
+    else
+    {
+        @foreach (var p in _panels)
+        {
+            <ChartPanel @key="p.Id" State="p" Hours="_hours" CanRemove="@(_panels.Count > 1)"
+                        OnChanged="SavePrefsAsync" OnRemove="() => RemovePanel(p)" />
+        }
+        @if (_panels.Count < MaxPanels)
+        {
+            <button type="button" class="chart-add" @onclick="AddPanel">➕ @Loc.T("Weiteres Diagramm hinzufügen", "Add another chart")</button>
+        }
+    }
+</div>
+
+@code {
+    private sealed record Range(int Hours, string De, string En);
+    private sealed class PanelPrefs { public List<string> Metrics { get; set; } = []; public List<string> Calls { get; set; } = []; }
+    private sealed class Prefs
+    {
+        public int Hours { get; set; } = 24;
+        public List<PanelPrefs> Panels { get; set; } = [];
+        // before v1.19.0 charts had a single block
+        public List<string> Metrics { get; set; } = [];
+        public List<string> Calls { get; set; } = [];
+    }
+
+    private static readonly Range[] Ranges =
+    [
+        new(24,   "Letzte 24 Stunden", "Last 24 hours"),
+        new(72,   "Letzte 3 Tage",     "Last 3 days"),
+        new(168,  "Letzte 7 Tage",     "Last 7 days"),
+        new(720,  "Letzte 30 Tage",    "Last 30 days"),
+        new(2160, "Letzte 90 Tage",    "Last 90 days"),
+    ];
+
+    private const int MaxPanels = 8;
+    private const string PrefsKey = "meshcom.charts";
+
+    private int _hours = 24;
+    private bool _ready;
+    private bool _hasQuery;
+    private readonly List<ChartPanelState> _panels = [];
+
+    protected override void OnInitialized()
+    {
+        // Optional deep link: /charts?call=DL1ABC,DL2XYZ&metric=Humidity,Battery&hours=168 (wins over the saved settings)
+        var q = System.Web.HttpUtility.ParseQueryString(new Uri(Nav.Uri).Query);
+        _hasQuery = q.HasKeys();
+        if (!_hasQuery) return;
+        var panel = new ChartPanelState();
+        var ms = ParseMetrics((q["metric"] ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+        if (ms.Count > 0) { panel.Metrics.Clear(); foreach (var m in ms) panel.Metrics.Add(m); }
+        foreach (var c in (q["call"] ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            AddCall(panel, c);
+        if (int.TryParse(q["hours"], out var h) && Ranges.Any(r => r.Hours == h)) _hours = h;
+        _panels.Add(panel);
+        _ready = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || _hasQuery) return;
+        try
+        {
+            var json = await JS.InvokeAsync<string?>("localStorage.getItem", PrefsKey);
+            var p = json is null ? null : System.Text.Json.JsonSerializer.Deserialize<Prefs>(json);
+            if (p is not null)
+            {
+                if (Ranges.Any(r => r.Hours == p.Hours)) _hours = p.Hours;
+                var list = p.Panels.Count > 0 ? p.Panels : (p.Calls.Count > 0 || p.Metrics.Count > 0 ? [new PanelPrefs { Metrics = p.Metrics, Calls = p.Calls }] : []);
+                foreach (var pp in list.Take(MaxPanels))
+                {
+                    var panel = new ChartPanelState();
+                    var ms = ParseMetrics(pp.Metrics);
+                    panel.Metrics.Clear();
+                    foreach (var m in ms) panel.Metrics.Add(m);
+                    foreach (var c in pp.Calls) AddCall(panel, c);
+                    _panels.Add(panel);
+                }
+            }
+        }
+        catch { /* no storage – defaults */ }
+        if (_panels.Count == 0) _panels.Add(new ChartPanelState());
+        _ready = true;
+        StateHasChanged();
+    }
+
+    private static List<HistoryMetric> ParseMetrics(IEnumerable<string> names) =>
+        names.Select(x => Enum.TryParse<HistoryMetric>(x, true, out var m) ? (HistoryMetric?)m : null).Where(m => m.HasValue).Select(m => m!.Value).ToList();
+
+    private static void AddCall(ChartPanelState panel, string c)
+    {
+        c = c.Trim().ToUpperInvariant();
+        if (c.Length is > 0 and <= 32 && c.All(ch => char.IsAsciiLetterOrDigit(ch) || ch is '-' or '/') && panel.Calls.Count < 5 && !panel.Calls.Contains(c))
+            panel.Calls.Add(c);
+    }
+
+    private async Task SavePrefsAsync()
+    {
+        try
+        {
+            var p = new Prefs
+            {
+                Hours = _hours,
+                Panels = _panels.Select(s => new PanelPrefs { Metrics = s.Metrics.Select(m => m.ToString()).ToList(), Calls = [.. s.Calls] }).ToList()
+            };
+            await JS.InvokeVoidAsync("localStorage.setItem", PrefsKey, System.Text.Json.JsonSerializer.Serialize(p));
+        }
+        catch { /* ignore */ }
+    }
+
+    private async Task OnRangeChanged(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var h)) _hours = h;
+        await SavePrefsAsync();     // the panels reload themselves because the Hours parameter changed
+    }
+
+    private async Task AddPanel()
+    {
+        _panels.Add(new ChartPanelState());
+        await SavePrefsAsync();
+    }
+
+    private async Task RemovePanel(ChartPanelState p)
+    {
+        if (_panels.Count > 1) _panels.Remove(p);
+        await SavePrefsAsync();
+    }
+}

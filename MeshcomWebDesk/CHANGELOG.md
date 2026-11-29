@@ -1,5 +1,23 @@
 ﻿# Changelog
 
+## [1.19.0] – released
+
+### Features
+- **User manual in the app (❓ Help)** – WebDesk now has a manual of its own, in **German and English**. **❓ Help** opens it inside the application (page `/help`: chapter list on the left, text on the right) instead of a page on GitHub. It works **without an internet connection** and always matches the installed version, because the Markdown files are built into the program. It consists of a welcome page and eleven chapters: *Quick start and installation*, *Connecting the node*, *The interface*, *Writing messages*, *Notifications*, *Automation*, *Map and range*, *Integrations*, *Security and access*, *Backup, maintenance and troubleshooting* and a *Reference* (ports, parameters, bot commands, settings at a glance). The language follows the interface language; the other languages show the English text with a note. The same files are on GitHub in `docs/manual`.
+- **Trend sparklines (last 24 h)** – the station card in the **MH list** and the hover popup of a callsign in the chat now show small trend lines for the last 24 hours: temperature 🌡️, humidity 💧, pressure 🧭, battery 🔋, RSSI and SNR, each with the latest value (min/max in the tooltip). They are loaded when you hover, cached for a minute, and rows without enough data are simply left out. The data comes from the configured database; without a database (or if it is unreachable) WebDesk uses a **built-in local history** instead: 15-minute averages per station, kept for 7 days in `telemetry-history.json` in the data folder (so it also survives restarts and updates in Docker).
+- **Database: how long to keep the data** – **Settings → Database → Keep data**: *Unlimited* (default, nothing changes for existing installations), 30, 90, 180 or 365 days. **MySQL / MariaDB:** WebDesk deletes older rows of the monitor table once a day (in small batches, never touching other tables). **InfluxDB:** the retention rule of the bucket is set to the chosen period (the token needs write access to buckets); *Unlimited* never changes an existing rule. The minimum is 7 days. **🧹 Check cleanup** shows how many entries would be deleted and asks before deleting anything.
+- **Charts page (📈)** – a new menu entry with large line charts: choose one or more measurements (temperature, humidity, pressure, battery, RSSI, SNR), pick up to five stations from a list (sorted by latest data, with the age of the last value) and compare them in one chart. **➕ Add another chart** adds further blocks below, each with its own stations and measurements; all share the time range (24 hours up to 90 days). Your selection is remembered in the browser. Hover a point for the exact value and time; gaps in the data stay visible. Reachable from the new 📈 link in the sparkline box of a station card. The history comes from the configured database (MySQL / InfluxDB) or from the built-in local history (7 days).
+
+### Improvements
+- **Variable picker `{}` in the send bar** – the list is now compact (at most 440 px wide, anchored above the button) instead of spanning the whole width of the window.
+- **Support area easier to find** – the unlicensed hint in the header now shrinks to a 💛 icon on narrow windows instead of disappearing, and it jumps straight to the support section on the About page. On unlicensed installs that section is now shown first on the About page; the mail form is headed **E-mail template**.
+- **Warning for bot commands in groups** – a message that starts like a bot command (`--cmd` or `>cmd`) and is about to be sent into a group or broadcast tab now asks for confirmation first, because everybody there sees it and bots may answer in public. *Cancel* puts the text back into the input field.
+
+### Bugfixes
+- **UDP socket is retried after a failed start** – if the UDP socket could not be opened at startup (typically "The requested address is not valid in this context" because Wi-Fi/DHCP had no IP yet after boot or standby), WebDesk used to stay red until it was restarted. It now retries every 5 seconds with the current settings and turns green on its own as soon as the address is available.
+
+---
+
 ## [1.18.4] – 2026-11-28
 
 ### Features

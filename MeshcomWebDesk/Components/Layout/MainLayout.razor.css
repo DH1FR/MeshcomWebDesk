@@ -98,8 +98,8 @@
    and below 700px show just "WebDesk" with the version small underneath. A licensed install keeps a green tint on the title. */
 @media (max-width: 900px) {
     .app-license-text,
-    .app-license-badge--unlicensed {
-        display: none;
+    .app-license-lbl {
+        display: none;      /* the unlicensed hint shrinks to the 💛 icon */
     }
     /* The name never wraps; the version sits small underneath (two lines in total, fits the header) */
     .app-title {

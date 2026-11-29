@@ -241,8 +241,16 @@ builder.Services.AddSingleton<MeshcomUdpService>();
 builder.Services.AddSingleton<DataPersistenceService>();
 builder.Services.AddSingleton<SettingsService>();
 builder.Services.AddSingleton<LanguageService>();
+builder.Services.AddSingleton<ManualService>();
 builder.Services.AddSingleton<MySqlMonitorSink>();
 builder.Services.AddSingleton<InfluxDbMonitorSink>();
+builder.Services.AddSingleton<MeshcomWebDesk.Services.History.LocalTelemetryHistory>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<MeshcomWebDesk.Services.History.LocalTelemetryHistory>());
+builder.Services.AddSingleton<MeshcomWebDesk.Services.History.MySqlTelemetryHistory>();
+builder.Services.AddSingleton<MeshcomWebDesk.Services.History.InfluxTelemetryHistory>();
+builder.Services.AddSingleton<MeshcomWebDesk.Services.History.TelemetryHistoryService>();
+builder.Services.AddSingleton<DatabaseRetentionService>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<DatabaseRetentionService>());
 builder.Services.AddSingleton<MonitorSinkService>();
 builder.Services.AddSingleton<IMonitorDataSink>(sp => sp.GetRequiredService<MonitorSinkService>());
 builder.Services.AddSingleton<DatabaseSetupService>();
@@ -346,6 +354,11 @@ app.UseAntiforgery();
 app.MapStaticAssets();
 MeshcomWebDesk.Services.Access.AccessEndpoints.MapAccessEndpoints(app);
 MeshcomWebDesk.Services.Update.UpdateEndpoints.MapUpdateEndpoints(app);
+// Images of the manual (embedded in the assembly, see ManualService)
+app.MapGet("/help-img/{name}", (string name, ManualService manual) =>
+    manual.OpenImage(name) is { } img
+        ? Results.Stream(img.Stream, img.ContentType)
+        : Results.NotFound());
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
