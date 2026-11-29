@@ -1644,6 +1644,8 @@
     "Filter or type a callsign + Enter": "Filtrar o escribir un indicativo + Intro",
     "No station with data in this range.": "Ninguna estación con datos en este intervalo.",
     "max. 5 stations": "máx. 5 estaciones",
-    "sorted by latest data": "ordenadas por datos más recientes"
+    "sorted by latest data": "ordenadas por datos más recientes",
+    "Remove chart": "Quitar gráfico",
+    "Add another chart": "Añadir otro gráfico"
   }
 }

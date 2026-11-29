@@ -5219,3 +5219,12 @@ html[data-display="compact"] .app-nav-qr { display: none !important; }
 .chart-opt.off { opacity: .45; cursor: not-allowed; }
 .chart-opt small { margin-left: auto; color: var(--text-dim); }
 .chart-panel-foot { font-size: 10px; color: var(--text-dim); margin-top: 6px; }
+
+/* Charts: several blocks */
+.chart-panel-block { border-top: 1px solid var(--border-strong); margin-top: 14px; padding-top: 12px; }
+.chart-controls + .chart-panel-block { margin-top: 6px; }
+.chart-panel-block .chart-controls { align-items: flex-end; }
+.chart-remove { margin-left: auto; background: none; border: 1px solid var(--border-strong); color: var(--text-dim); border-radius: 4px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+.chart-remove:hover { color: var(--text); }
+.chart-add { margin: 16px 0 24px; background: var(--bg-elevated); color: var(--text); border: 1px dashed var(--border-strong); border-radius: 6px; padding: 8px 14px; font-size: 13px; cursor: pointer; }
+.chart-add:hover { border-color: var(--link); }
