@@ -5,8 +5,8 @@ aktualisiert sich laufend, sobald neue Positionspakete eintreffen.
 
 ## Marker
 
-- Jede Station ist ein **Punkt mit Rufzeichen**. Die Farbe zeigt die Signalstärke: 🟢 besser als −90 dBm, 🟡 besser als
-  −105 dBm, 🔴 schwächer.
+- Jede Station ist ein **Punkt mit Rufzeichen**. Die Farbe zeigt die Signalstärke: 🟢 besser als −105 dBm, 🟡 besser als
+  −115 dBm, 🔴 schwächer. Auch der SNR zählt (🟢 über 0 dB, 🟡 über −10 dB); der **schlechtere** der beiden Werte entscheidet.
 - **Gateways** erscheinen auf der Karte und in der MH-Liste mit einem 🌐-Symbol und eigener Farbe. WebDesk holt die Liste der
   Gateways alle 15 Minuten von den MeshCom-Dashboards (OE, DL, IT, HB, SP). An- und ausschalten und die Quelle wählen
   kannst du unter **Einstellungen → Chat & Anzeige → Chat & Monitor** (**Gateway-Hervorhebung**, **Gateway-Quelle**).
@@ -20,7 +20,7 @@ aktualisiert sich laufend, sobald neue Positionspakete eintreffen.
 
 - Das Suchfeld 🔍 springt zu einer Station und öffnet ihr Fenster. Bei mehreren Treffern erscheint eine Auswahl, bei keinem
   Treffer eine Meldung.
-- Beim **ersten Öffnen** zoomt die Karte auf einen Umkreis von **50 km** um deine Station, sobald deine Position bekannt ist.
+- Beim **ersten Öffnen** zoomt die Karte auf einen Umkreis von **50 km** um deine Station, sobald deine Position bekannt ist. Der Knopf **📍 50 km** in der Leiste der Karte macht das jederzeit.
 - Position und Zoom der Karte merkt sich dein Browser und stellt sie beim nächsten Besuch wieder her.
 - Eine kompakte Zeile unten zeigt die Zahl der Stationen und dein Rufzeichen.
 
