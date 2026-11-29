@@ -2042,6 +2042,20 @@
             return;
         }
 
+        // A bot command ("--cmd" / ">cmd") in a group or in broadcast is read by everybody and bots there may answer it.
+        // Usually that is a mistake (wrong tab), so ask first; on "Cancel" the text goes back into the input.
+        if ((isBroadcast || isGroup) && MeshcomWebDesk.Services.Bot.BotCommandService.IsCommand(text))
+        {
+            var send = await JS.InvokeAsync<bool>("confirm", Loc.T(
+                "Achtung: Das ist ein Bot-Befehl (beginnt mit -- oder >), aber der aktive Tab ist eine Gruppe bzw. Broadcast. Alle Teilnehmer sehen den Befehl und Bots antworten dort möglicherweise öffentlich.\n\nTrotzdem senden?",
+                "Warning: this is a bot command (it starts with -- or >), but the active tab is a group or broadcast. Everybody there will see the command and bots may answer in public.\n\nSend anyway?"));
+            if (!send)
+            {
+                await JS.InvokeVoidAsync("meshcomChat.setSendBarValue", "send-bar-input", text);
+                return;
+            }
+        }
+
         var destination = isBroadcast ? "*" : _activeTab.Key.TrimStart('#');
         var tabKey = isBroadcast ? "*" : _activeTab.Key;
         await UdpService.SendMessageAsync(destination, text, tabKey, sourceNodeId: _activeNodeId);
