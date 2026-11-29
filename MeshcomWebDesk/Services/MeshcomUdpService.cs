@@ -262,27 +262,39 @@ public partial class MeshcomUdpService : BackgroundService, IMeshcomSender, IMes
             "MeshCom UDP service starting – listening on {Ip}:{Port}, device at {DevIp}:{DevPort}",
             _settings.ListenIp, _settings.ListenPort, _settings.DeviceIp, _settings.DevicePort);
 
-        try
+        // Retry until the socket can be bound: right after boot / resume from standby the
+        // network adapter (Wi-Fi, DHCP) often has no IP yet, so the first attempt fails with
+        // "address not valid in this context". Settings are re-read on every attempt.
+        var firstAttempt = true;
+        while (_udpClient is null && !stoppingToken.IsCancellationRequested)
         {
-            var localEp = new IPEndPoint(IPAddress.Parse(_settings.ListenIp), _settings.ListenPort);
-            _udpClient = new UdpClient(localEp);
-            Status.LastBindError = null;
-            Status.BoundListenEndpoint = $"{_settings.ListenIp}:{_settings.ListenPort}";
-            // Disable IPv4-mapped IPv6 (dual-stack) so RemoteEndPoint always returns plain IPv4 addresses.
-            // This ensures ResolveNodeByIp can match NodeProfile.DeviceIp entries reliably.
-            if (_udpClient.Client.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6)
-                _udpClient.Client.DualMode = false;
+            try
+            {
+                var localEp = new IPEndPoint(IPAddress.Parse(_settings.ListenIp), _settings.ListenPort);
+                _udpClient = new UdpClient(localEp);
+                Status.LastBindError = null;
+                Status.BoundListenEndpoint = $"{_settings.ListenIp}:{_settings.ListenPort}";
+                // Disable IPv4-mapped IPv6 (dual-stack) so RemoteEndPoint always returns plain IPv4 addresses.
+                // This ensures ResolveNodeByIp can match NodeProfile.DeviceIp entries reliably.
+                if (_udpClient.Client.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6)
+                    _udpClient.Client.DualMode = false;
+            }
+            catch (Exception ex)
+            {
+                _udpClient = null;
+                if (firstAttempt)
+                    _logger.LogCritical(ex, "Failed to bind UDP socket on {Ip}:{Port} – retrying every 5 s", _settings.ListenIp, _settings.ListenPort);
+                firstAttempt = false;
+                // Surface the reason in the UI (status bar badge + connection check) – the user
+                // would otherwise only see a red badge without any explanation.
+                Status.LastBindError = ex.Message;
+                Status.BoundListenEndpoint = string.Empty;
+                NotifyStatusChange();
+                try { await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken); }
+                catch (OperationCanceledException) { return; }
+            }
         }
-        catch (Exception ex)
-        {
-            _logger.LogCritical(ex, "Failed to bind UDP socket on {Ip}:{Port}", _settings.ListenIp, _settings.ListenPort);
-            // Surface the reason in the UI (status bar badge + connection check) – the user
-            // would otherwise only see a red badge without any explanation.
-            Status.LastBindError = ex.Message;
-            Status.BoundListenEndpoint = string.Empty;
-            NotifyStatusChange();
-            return;
-        }
+        if (_udpClient is null) return;
 
         Status.IsListening = true;
         NotifyStatusChange();
