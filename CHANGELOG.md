@@ -13,6 +13,9 @@
 - **Support area easier to find** – the unlicensed hint in the header now shrinks to a 💛 icon on narrow windows instead of disappearing, and it jumps straight to the support section on the About page. On unlicensed installs that section is now shown first on the About page; the mail form is headed **E-mail template**.
 - **Warning for bot commands in groups** – a message that starts like a bot command (`--cmd` or `>cmd`) and is about to be sent into a group or broadcast tab now asks for confirmation first, because everybody there sees it and bots may answer in public. *Cancel* puts the text back into the input field.
 
+### Bugfixes
+- **UDP socket is retried after a failed start** – if the UDP socket could not be opened at startup (typically "The requested address is not valid in this context" because Wi-Fi/DHCP had no IP yet after boot or standby), WebDesk used to stay red until it was restarted. It now retries every 5 seconds with the current settings and turns green on its own as soon as the address is available.
+
 ---
 
 ## [1.18.4] – 2026-11-28
