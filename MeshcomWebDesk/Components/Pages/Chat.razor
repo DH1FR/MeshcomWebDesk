@@ -83,6 +83,8 @@
     <div class="upper-pane">
         <div class="tab-bar">
             <div class="tab-new-wrap">
+                <button class="tab-button tab-mode-btn" @onclick="CycleTabModeAsync"
+                        title="@TabModeTitle()">@(_tabMode == "one" ? "⇄ 1" : _tabMode == "wrap" ? "☰" : "⇄ A")</button>
                 @if (QsoSummaryService.IsDbReady)
                 {
                     <button class="tab-button tab-recent-btn @(_showRecentPartners ? "active" : "")"
@@ -1493,6 +1495,12 @@
             _dotNetRef ??= DotNetObjectReference.Create(this);
             try { await JS.InvokeVoidAsync("meshcomChat.initTabDrag", _dotNetRef); }
             catch (JSException) { }
+            try
+            {
+                var tm = await JS.InvokeAsync<string>("meshcomChat.getTabMode");
+                if (tm != _tabMode) { _tabMode = tm; needsRender = true; }
+            }
+            catch (JSException) { }
             try { await JS.InvokeVoidAsync("chatScroll.init", _dotNetRef); }
             catch (JSException) { }
 
@@ -1949,6 +1957,23 @@
             _ = JS.InvokeVoidAsync("meshcomChat.setActiveTab", (object?)null).AsTask();
         }
         RefreshData();
+    }
+
+    // Tab bar layout, remembered per browser (chat.js): auto → one row → wrapped → auto
+    private string _tabMode = "auto";
+
+    private string TabModeTitle() => _tabMode switch
+    {
+        "one"  => Loc.T("Tab-Leiste: immer eine Zeile (zum Wechseln klicken)", "Tab bar: always one row (click to change)"),
+        "wrap" => Loc.T("Tab-Leiste: immer mehrzeilig (zum Wechseln klicken)", "Tab bar: always wrapped (click to change)"),
+        _      => Loc.T("Tab-Leiste: automatisch – eine Zeile nur bei vielen Tabs (zum Wechseln klicken)", "Tab bar: automatic – one row only with many tabs (click to change)")
+    };
+
+    private async Task CycleTabModeAsync()
+    {
+        var next = _tabMode switch { "auto" => "one", "one" => "wrap", _ => "auto" };
+        try { _tabMode = await JS.InvokeAsync<string>("meshcomChat.setTabMode", next); }
+        catch (JSException) { _tabMode = next; }
     }
 
     private void ShowNewTabDialog()

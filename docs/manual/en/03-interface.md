@@ -30,7 +30,7 @@ Every conversation has its **own tab**:
 - **All** – messages to everybody (`*` or `CQCQCQ`)
 
 With **+** you open a new tab, and you can reorder the tabs by **drag & drop** (on a phone by a long press). The order is
-kept in your browser. If very many tabs are open, the bar switches to a one-row view that you swipe sideways – on a PC use the **mouse wheel** over the tab bar.
+kept in your browser. If very many tabs are open, the bar switches to a one-row view that you swipe sideways – on a PC use the **mouse wheel** over the tab bar. The button next to **+** chooses how the bar behaves: **⇄ A** automatic, **⇄ 1** always one row, **☰** always wrapped (remembered per browser).
 
 A click on a **callsign** in a message or in the monitor opens that station's tab. When you hover over it, a small **@**
 button appears that inserts `@CALLSIGN` into the input field – handy for replies in groups.

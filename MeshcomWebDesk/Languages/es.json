@@ -1648,6 +1648,9 @@
     "Remove chart": "Quitar gráfico",
     "Add another chart": "Añadir otro gráfico",
     "E-mail template": "Plantilla de correo",
-    "Warning: this is a bot command (it starts with -- or >), but the active tab is a group or broadcast. Everybody there will see the command and bots may answer in public.\n\nSend anyway?": "Atención: esto es un comando de bot (empieza por -- o >), pero la pestaña activa es un grupo o broadcast. Todos verán el comando y los bots pueden responder en público.\n\n¿Enviar de todos modos?"
+    "Warning: this is a bot command (it starts with -- or >), but the active tab is a group or broadcast. Everybody there will see the command and bots may answer in public.\n\nSend anyway?": "Atención: esto es un comando de bot (empieza por -- o >), pero la pestaña activa es un grupo o broadcast. Todos verán el comando y los bots pueden responder en público.\n\n¿Enviar de todos modos?",
+    "Tab bar: always one row (click to change)": "Barra de pestañas: siempre una fila (clic para cambiar)",
+    "Tab bar: always wrapped (click to change)": "Barra de pestañas: siempre en varias filas (clic para cambiar)",
+    "Tab bar: automatic – one row only with many tabs (click to change)": "Barra de pestañas: automática – una fila solo con muchas pestañas (clic para cambiar)"
   }
 }
