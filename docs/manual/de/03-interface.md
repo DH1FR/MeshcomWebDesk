@@ -32,7 +32,7 @@ Jede Unterhaltung hat einen **eigenen Tab**:
 
 Mit **+** öffnest du einen neuen Tab, die Tabs lassen sich per **Drag & Drop** umsortieren (am Handy durch langes
 Drücken). Die Reihenfolge bleibt in deinem Browser gespeichert. Sind sehr viele Tabs offen, schaltet die Leiste auf eine
-einzeilige Ansicht, die du seitlich wischst – am PC mit dem **Mausrad** über der Tab-Leiste. Mit dem Knopf neben **+**
+einzeilige Ansicht, die du seitlich wischst – am PC mit dem **Mausrad** über der Tab-Leiste. Mit dem Knopf ganz links in der Tab-Leiste
 wählst du, wie die Leiste sich verhält: **⇄ A** automatisch, **⇄ 1** immer eine Zeile, **☰** immer mehrzeilig (pro
 Browser gespeichert).
 
