@@ -99,7 +99,7 @@
 @media (max-width: 900px) {
     .app-license-text,
     .app-license-lbl {
-        display: none;      /* the unlicensed hint shrinks to the 💛 icon */
+        display: none;      /* the unlicensed hint shrinks to the ☕ icon */
     }
     /* The name never wraps; the version sits small underneath (two lines in total, fits the header) */
     .app-title {
