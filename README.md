@@ -39,7 +39,7 @@ Built with **.NET 10** and **Blazor Interactive Server**.
 - **Live view on the map (⚡ Live)** – when a packet arrives (message, position, telemetry, ACK), the map highlights its path for a few seconds: from the sender over the relays to your node, with a label such as `DL1AAA-1 → * · MSG` and a dot running along the line. Colour by type: blue message, green position, purple telemetry, gold ACK. Only hops whose position is known are drawn. The animation uses a fixed duration and is **only a visual aid** – WebDesk knows when the packet arrived, not how long it spent on each hop. The **⚡ Live** button in the map's bar switches it off (remembered in the browser); it works only while the map page is open, shows at most 20 paths at a time, is skipped in a hidden tab and respects the system setting *reduce motion*.
 
 ### 🔧 Improvements
-- **Clearer hint for the free version** – the header now says **☕ Free version** instead of "Free – License via PayPal?", which could be misread as a limitation. The ☕ icon stays when the window is narrow; a click still leads to the support section, and the tooltip explains how to get a license.
+- **Clearer license hint** – the header now says **☕ License with callsign?** instead of "Free – License via PayPal?", which could be misread as a limitation. The ☕ icon stays when the window is narrow; a click still leads to the support section, and the tooltip explains how to get a license.
 - **User manual completed and corrected** – new: *Charts*, *Web pages*, reading and correcting the node settings over the net console, data retention and the UDP retry. Corrected: the signal colours on the map (green better than −105 dBm, yellow better than −115 dBm; SNR counts too) and the name of the 🔍 *Check* button.
 
 ---
