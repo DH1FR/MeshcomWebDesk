@@ -5,8 +5,8 @@ position packets arrive.
 
 ## Markers
 
-- Each station is a **dot with its callsign**. The colour shows the signal strength: 🟢 better than −90 dBm, 🟡 better than
-  −105 dBm, 🔴 weaker.
+- Each station is a **dot with its callsign**. The colour shows the signal strength: 🟢 better than −105 dBm, 🟡 better than
+  −115 dBm, 🔴 weaker. The SNR counts as well (🟢 above 0 dB, 🟡 above −10 dB); the **worse** of the two values decides.
 - **Gateways** appear on the map and in the MH list with a 🌐 symbol and their own colour. WebDesk fetches the list of
   gateways every 15 minutes from the MeshCom dashboards (OE, DL, IT, HB, SP). You switch this on and off and choose the source
   under **Settings → Chat & display → Chat & Monitor** (**Gateway Highlight**, **Gateway Source**).
@@ -19,9 +19,17 @@ position packets arrive.
 ## Searching and remembering
 
 - The search field 🔍 jumps to a station and opens its window. With several hits a list appears, with none a message.
-- On the **first visit** the map zooms to a radius of **50 km** around your station as soon as your position is known.
+- On the **first visit** the map zooms to a radius of **50 km** around your station as soon as your position is known. The buttons **📍 100 km**, **📍 50 km** and **📍 25 km** in the map's bar do the same at any time with the radius shown.
 - Your browser remembers the map's position and zoom and restores them on your next visit.
 - A compact line at the bottom shows the number of stations and your callsign.
+
+## Live view ⚡
+
+With the **⚡ Live** button in the map's bar you see **from where to where** a packet went: as soon as a message, position, telemetry or acknowledgement arrives, its path is highlighted for a few seconds – from the sender over the relays to your node – with a label such as `DL1AAA-1 → * · MSG`, and a dot runs along the line. The colour shows the type: blue message, green position, purple telemetry, gold acknowledgement.
+
+> ℹ️ The dot moves for a **fixed time** and is only a visual aid. WebDesk knows when a packet arrived at your node, not how long it needed on each hop. Only packets that reach **your** node are shown, and only hops whose position is known are drawn.
+
+The button switches the view off again (your browser remembers it). It works only while the map page is open and shows at most 20 paths at a time.
 
 ## Range 📶
 

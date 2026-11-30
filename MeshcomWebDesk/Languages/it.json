@@ -17,6 +17,7 @@
     "0 = unlimited (never refresh)": "0 = illimitato (non aggiornare mai)",
     "1 relay hop": "1 hop di relay",
     "2+ relay hops": "2+ hop di relay",
+    "100 km radius around own position": "Raggio di 100 km attorno alla posizione propria",
     "25 km radius around own position": "Raggio di 25 km attorno alla posizione propria",
     "50 km radius around own position": "Raggio di 50 km attorno alla posizione propria",
     "= frequency": "= frequenza",
@@ -355,7 +356,7 @@
     "Fixed: 1799 (device-fixed)": "Fisso: 1799 (fisso del dispositivo)",
     "Flow direction, faded = old": "Direzione del flusso, sbiadito = vecchio",
     "Free unlicensed version": "Versione gratuita non licenziata",
-    "Free – License via PayPal?": "Gratuito – Licenza via PayPal?",
+    "License with callsign?": "Licenza con nominativo?",
     "Free-space path loss, terrain not accounted for": "Perdita nello spazio libero, terreno non considerato",
     "Free-space range (km)": "Portata spazio libero (km)",
     "Frequency": "Frequenza",
@@ -482,8 +483,6 @@
     "Left-aligned": "Allineati a sinistra",
     "Legend": "Legenda",
     "License": "Licenza",
-    "License required – beacon will not execute": "Licenza richiesta – il beacon non verrà eseguito",
-    "License required – command will not execute": "Licenza richiesta – il comando non verrà eseguito",
     "License Token": "Token di licenza",
     "Licensed": "Licenziato",
     "Licensed for": "Licenziato per",
@@ -857,6 +856,7 @@
     "Show Monitor": "Mostra monitor",
     "Show on map": "Mostra sulla mappa",
     "Show only paths used more than once": "Mostra solo i percorsi usati più di una volta",
+    "Show incoming packets live on the map: from where to where (animation is only a visual aid, not the real transit time)": "Mostra in diretta i pacchetti ricevuti sulla mappa: da dove a dove (l'animazione è solo un aiuto visivo, non il tempo di transito reale)",
     "Show own position": "Mostra posizione propria",
     "Show UDP diagnostics": "Mostra diagnostica UDP",
     "Show Variables": "Mostra variabili",
@@ -1648,6 +1648,9 @@
     "Remove chart": "Rimuovi grafico",
     "Add another chart": "Aggiungi un altro grafico",
     "E-mail template": "Modello e-mail",
-    "Warning: this is a bot command (it starts with -- or >), but the active tab is a group or broadcast. Everybody there will see the command and bots may answer in public.\n\nSend anyway?": "Attenzione: questo è un comando bot (inizia con -- o >), ma la scheda attiva è un gruppo o un broadcast. Tutti vedranno il comando e i bot potrebbero rispondere in pubblico.\n\nInviare comunque?"
+    "Warning: this is a bot command (it starts with -- or >), but the active tab is a group or broadcast. Everybody there will see the command and bots may answer in public.\n\nSend anyway?": "Attenzione: questo è un comando bot (inizia con -- o >), ma la scheda attiva è un gruppo o un broadcast. Tutti vedranno il comando e i bot potrebbero rispondere in pubblico.\n\nInviare comunque?",
+    "Tab bar: always one row (click to change)": "Barra delle schede: sempre una riga (clic per cambiare)",
+    "Tab bar: always wrapped (click to change)": "Barra delle schede: sempre su più righe (clic per cambiare)",
+    "Tab bar: automatic – one row only with many tabs (click to change)": "Barra delle schede: automatica – una riga solo con molte schede (clic per cambiare)"
   }
 }

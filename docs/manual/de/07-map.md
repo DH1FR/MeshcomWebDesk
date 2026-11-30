@@ -5,8 +5,8 @@ aktualisiert sich laufend, sobald neue Positionspakete eintreffen.
 
 ## Marker
 
-- Jede Station ist ein **Punkt mit Rufzeichen**. Die Farbe zeigt die Signalstärke: 🟢 besser als −90 dBm, 🟡 besser als
-  −105 dBm, 🔴 schwächer.
+- Jede Station ist ein **Punkt mit Rufzeichen**. Die Farbe zeigt die Signalstärke: 🟢 besser als −105 dBm, 🟡 besser als
+  −115 dBm, 🔴 schwächer. Auch der SNR zählt (🟢 über 0 dB, 🟡 über −10 dB); der **schlechtere** der beiden Werte entscheidet.
 - **Gateways** erscheinen auf der Karte und in der MH-Liste mit einem 🌐-Symbol und eigener Farbe. WebDesk holt die Liste der
   Gateways alle 15 Minuten von den MeshCom-Dashboards (OE, DL, IT, HB, SP). An- und ausschalten und die Quelle wählen
   kannst du unter **Einstellungen → Chat & Anzeige → Chat & Monitor** (**Gateway-Hervorhebung**, **Gateway-Quelle**).
@@ -20,9 +20,17 @@ aktualisiert sich laufend, sobald neue Positionspakete eintreffen.
 
 - Das Suchfeld 🔍 springt zu einer Station und öffnet ihr Fenster. Bei mehreren Treffern erscheint eine Auswahl, bei keinem
   Treffer eine Meldung.
-- Beim **ersten Öffnen** zoomt die Karte auf einen Umkreis von **50 km** um deine Station, sobald deine Position bekannt ist.
+- Beim **ersten Öffnen** zoomt die Karte auf einen Umkreis von **50 km** um deine Station, sobald deine Position bekannt ist. Die Knöpfe **📍 100 km**, **📍 50 km** und **📍 25 km** in der Leiste der Karte machen das jederzeit mit dem jeweiligen Radius.
 - Position und Zoom der Karte merkt sich dein Browser und stellt sie beim nächsten Besuch wieder her.
 - Eine kompakte Zeile unten zeigt die Zahl der Stationen und dein Rufzeichen.
+
+## Live-Ansicht ⚡
+
+Mit dem Knopf **⚡ Live** in der Leiste der Karte siehst du, **von wo nach wo** ein Paket lief: Sobald eine Nachricht, Position, Telemetrie oder Bestätigung ankommt, wird ihr Pfad einige Sekunden hervorgehoben – vom Absender über die Relays bis zu deinem Node – mit einem Etikett wie `DL1AAA-1 → * · MSG`, und ein Punkt läuft die Linie entlang. Die Farbe zeigt die Art: blau Nachricht, grün Position, violett Telemetrie, gold Bestätigung.
+
+> ℹ️ Der Punkt bewegt sich in **fester Zeit** und ist nur eine Orientierungshilfe. WebDesk weiß, wann ein Paket bei deinem Node ankam, nicht wie lange es pro Hop brauchte. Gezeigt werden nur Pakete, die **deinen** Node erreichen, und nur Hops mit bekannter Position.
+
+Der Knopf schaltet die Ansicht wieder aus (der Browser merkt es sich). Sie arbeitet nur, solange die Kartenseite offen ist, und zeigt höchstens 20 Pfade gleichzeitig.
 
 ## Reichweite 📶
 

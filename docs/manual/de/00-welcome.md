@@ -12,7 +12,7 @@ Dieselben Dateien liegen auf GitHub unter [docs/manual](https://github.com/DH1FR
 | Willkommen | Dieses Kapitel |
 | [Schnellstart und Installation](01-install.md) | WebDesk installieren und starten (Windows, Linux, Docker, macOS) |
 | [Node verbinden](02-connect-node.md) | Wie WebDesk mit einem MeshCom-Node spricht, Verbindung prüfen |
-| [Die Oberfläche](03-interface.md) | Chat, MH-Liste, Monitor und Statusleiste |
+| [Die Oberfläche](03-interface.md) | Chat, MH-Liste, Verläufe, Web-Seiten, Monitor und Statusleiste |
 | [Nachrichten schreiben](04-writing-messages.md) | Länge, Variablen, Schnelltexte, Emoticons |
 | [Benachrichtigungen](05-notifications.md) | Töne, Watchlist, CQ, Erwähnungen, Desktop-Meldungen |
 | [Automatik](06-automation.md) | Bake, Termin-Bake, Auto-Reply, Bot, Telemetrie, Wetter |

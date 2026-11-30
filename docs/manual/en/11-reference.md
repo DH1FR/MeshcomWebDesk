@@ -63,7 +63,7 @@ The complete table of variables (`{mycall}`, `{callsign}`, `{date}`, `{time}`, `
 
 | Display | Meaning |
 |---|---|
-| 🔴 No socket | WebDesk cannot open the UDP port |
+| 🔴 No socket | WebDesk cannot open the UDP port (it retries every 5 seconds) |
 | 🟡 Waiting for signal | Port open, no packet from the node yet |
 | 🟢 Receiving | Packets are arriving |
 | ⚠️ Callsign? | The callsign (SSID) does not match the node |

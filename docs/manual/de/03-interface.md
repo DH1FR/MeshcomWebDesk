@@ -7,6 +7,8 @@ Oben in der Menüleiste erreichst du alle Bereiche von WebDesk:
 | **Chat** | Unterhaltungen (Tabs) mit dem Monitor darunter |
 | **MH** | Liste der zuletzt gehörten Stationen |
 | **Karte** | Live-Karte der Stationen |
+| **Verläufe** | Liniendiagramme der Messwerte (siehe unten) |
+| **Web** | Web-Seiten deiner Wahl, eingebettet in WebDesk (nur sichtbar, wenn mindestens eine eingerichtet ist, siehe unten) |
 | **NET Console** | Kommandozeile des Nodes im Browser (nur sichtbar, wenn in den Einstellungen eingeschaltet, siehe [Wartung](10-maintenance.md)) |
 | **Einstellungen** | Alle Einstellungen im Browser |
 | **Löschen** | Löscht alle gespeicherten Chats, Monitor-Einträge und die MH-Liste (mit Rückfrage) |
@@ -30,7 +32,9 @@ Jede Unterhaltung hat einen **eigenen Tab**:
 
 Mit **+** öffnest du einen neuen Tab, die Tabs lassen sich per **Drag & Drop** umsortieren (am Handy durch langes
 Drücken). Die Reihenfolge bleibt in deinem Browser gespeichert. Sind sehr viele Tabs offen, schaltet die Leiste auf eine
-einzeilige Ansicht, die du seitlich wischst.
+einzeilige Ansicht, die du seitlich wischst – am PC mit dem **Mausrad** über der Tab-Leiste. Mit dem Knopf ganz links in der Tab-Leiste
+wählst du, wie die Leiste sich verhält: **⇄ A** automatisch, **⇄ 1** immer eine Zeile, **☰** immer mehrzeilig (pro
+Browser gespeichert).
 
 Ein Klick auf ein **Rufzeichen** in einer Nachricht oder im Monitor öffnet den Tab dieser Station. Beim Überfahren
 erscheint ein kleiner **@**-Knopf, der `@RUFZEICHEN` in das Eingabefeld einfügt, praktisch für Antworten in Gruppen.
@@ -77,6 +81,10 @@ Die Karte (und das Hover-Popup eines Rufzeichens im Chat) zeigt außerdem kleine
 ## Verläufe 📈
 
 Der Menüpunkt **📈 Verläufe** zeigt große Liniendiagramme. Wähle einen oder mehrere Messwerte (Temperatur, Luftfeuchte, Luftdruck, Akku, RSSI, SNR), suche bis zu fünf Stationen aus der Liste (sortiert nach neuesten Daten) und vergleiche sie in einem Diagramm. **➕ Weiteres Diagramm hinzufügen** ergänzt weitere Blöcke darunter, jeder mit eigenen Stationen und Messwerten; alle teilen sich den Zeitraum (24 Stunden bis 90 Tage). Beim Überfahren eines Punkts siehst du Wert und Zeit. Deine Auswahl merkt sich der Browser.
+
+## Web-Seiten 🌐
+
+Unter **Einstellungen → Chat & Anzeige → Web** kannst du beliebige Web-Seiten (z. B. eine MeshMap oder eine Wetterseite) mit Name und Adresse (`http://` oder `https://`) eintragen. Jeder aktive Eintrag erscheint im Tab **🌐 Web** neben den Verläufen und wird in WebDesk angezeigt. Bleibt eine Seite leer, verbietet sie das Einbetten – nimm dann **↗ In neuem Tab öffnen**.
 
 ## Monitor
 

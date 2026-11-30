@@ -75,7 +75,7 @@ Look at the **UDP indicator** in the status bar and go through the list in the c
 - A second program occupies the port (🔴 *No socket*)
 - Right after booting or waking from standby the network adapter may not have its IP yet: WebDesk then retries opening the socket every 5 seconds and turns green by itself, no restart needed
 
-The button **🔍 Check settings** on the node card names concrete errors.
+The button **🔍 Check** on the node card names concrete errors.
 
 ### I cannot reach WebDesk from my phone
 

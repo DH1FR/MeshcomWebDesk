@@ -75,12 +75,12 @@ Unten in der **Statusleiste** zeigt ein Indikator den Zustand der UDP-Verbindung
 
 | Anzeige | Bedeutung |
 |---|---|
-| 🔴 **Kein Socket** | WebDesk konnte den Port nicht öffnen (z. B. belegt oder falsche Listen IP) |
+| 🔴 **Kein Socket** | WebDesk konnte den Port nicht öffnen (z. B. belegt oder falsche Listen IP). WebDesk versucht es alle 5 Sekunden erneut; direkt nach dem Hochfahren oder Aufwachen ist das Netz oft noch nicht bereit, dann wird die Anzeige von selbst grün |
 | 🟡 **Warte auf Signal** | Der Port ist offen, es ist aber noch kein Paket vom Node angekommen |
 | 🟢 **Empfang OK** | Es kommen Pakete vom Node an |
 
 Ein Klick auf den Indikator öffnet die Verbindungsprüfung. Jede Node-Karte hat außerdem den Knopf
-**🔍 Einstellungen prüfen**: Er vergleicht deine Eingaben (auch ungespeicherte) und sagt, was nicht passt, zum Beispiel
+**🔍 Prüfen**: Er vergleicht deine Eingaben (auch ungespeicherte) und sagt, was nicht passt, zum Beispiel
 das Format von IP-Adressen und Ports oder ob die **Listen IP** zu diesem Rechner gehört.
 
 **Typische Ursachen, wenn nichts ankommt:**
@@ -90,6 +90,16 @@ das Format von IP-Adressen und Ports oder ob die **Listen IP** zu diesem Rechner
 - Die **SSID** im Rufzeichen stimmt nicht mit dem Node überein. Dann kommen Pakete an, der Status bleibt aber gelb, und
   in der Statusleiste erscheint **⚠️ Rufzeichen?**. Ein Klick darauf öffnet die Prüfung.
 - Node und Rechner sind nicht im selben Netz
+
+## Node-Einstellungen lesen und korrigieren (Net-Console)
+
+Die **Verbindungsprüfung** (Knopf **🔍 Prüfen** auf der Node-Karte) vergleicht zuerst deine Eingaben mit diesem Rechner: Gehört die Listen IP zu diesem PC, liegt der Node im selben Netz, antwortet er auf Ping, lässt sich der UDP-Socket öffnen. Unter der Liste steht der Kasten **Node-Einstellungen über die Net-Console**:
+
+1. Schalte in der Weboberfläche des Nodes (oder mit `--netconsole on`) die **Net-Console** ein (Port 2323). Hast du am Node ein Passwort gesetzt (`--passwd`), trage es im Feld **Node-Passwort** ein; ohne Passwort lässt du das Feld leer.
+2. Klicke auf **Vom Node lesen**. WebDesk liest Rufzeichen, EXTUDP ein/aus, EXTUDP-Ziel-IP, die IP des Nodes und die KISS-Schalter und zeigt sie neben den Werten, die WebDesk erwartet.
+3. Eine grüne Zeile sagt, dass alles passt. Weicht etwas ab, kannst du das Rufzeichen des Nodes in WebDesk übernehmen oder auf **Am Node korrigieren …** klicken. WebDesk zeigt dann die genauen Befehle und sendet sie **erst nach deiner Bestätigung**; geändert werden nur EXTUDP, die Ziel-IP und die KISS-Schalter. Danach startet der Node eventuell neu – lies die Werte nach ein paar Sekunden erneut.
+
+Typische Meldungen: *Anmeldung fehlgeschlagen* – das Node-Passwort stimmt nicht. *Keine Verbindung zur Net-Console* – sie ist am Node ausgeschaltet. *Die Konsole von WebDesk ist gerade verbunden* – trenne sie zuerst unter **Einstellungen → Console**.
 
 ## Mehrere Nodes
 

@@ -17,6 +17,7 @@
     "0 = unlimited (never refresh)": "0 = ilimitado (nunca actualizar)",
     "1 relay hop": "1 salto de relé",
     "2+ relay hops": "2+ saltos de relé",
+    "100 km radius around own position": "Radio de 100 km alrededor de la posición propia",
     "25 km radius around own position": "Radio de 25 km alrededor de la posición propia",
     "50 km radius around own position": "Radio de 50 km alrededor de la posición propia",
     "= frequency": "= frecuencia",
@@ -355,7 +356,7 @@
     "Fixed: 1799 (device-fixed)": "Fijo: 1799 (fijo del dispositivo)",
     "Flow direction, faded = old": "Dirección del flujo, atenuado = antiguo",
     "Free unlicensed version": "Versión gratuita sin licencia",
-    "Free – License via PayPal?": "Gratuito – ¿Licencia vía PayPal?",
+    "License with callsign?": "¿Licencia con indicativo?",
     "Free-space path loss, terrain not accounted for": "Pérdida en espacio libre, sin tener en cuenta el terreno",
     "Free-space range (km)": "Alcance espacio libre (km)",
     "Frequency": "Frecuencia",
@@ -482,8 +483,6 @@
     "Left-aligned": "Alineados a la izquierda",
     "Legend": "Leyenda",
     "License": "Licencia",
-    "License required – beacon will not execute": "Se requiere licencia: la baliza no se ejecutará",
-    "License required – command will not execute": "Se requiere licencia: el comando no se ejecutará",
     "License Token": "Token de licencia",
     "Licensed": "Licenciado",
     "Licensed for": "Licenciado para",
@@ -857,6 +856,7 @@
     "Show Monitor": "Mostrar monitor",
     "Show on map": "Mostrar en el mapa",
     "Show only paths used more than once": "Mostrar solo las rutas usadas más de una vez",
+    "Show incoming packets live on the map: from where to where (animation is only a visual aid, not the real transit time)": "Mostrar en directo los paquetes recibidos en el mapa: de dónde a dónde (la animación es solo una ayuda visual, no el tiempo de tránsito real)",
     "Show own position": "Mostrar posición propia",
     "Show UDP diagnostics": "Mostrar diagnóstico UDP",
     "Show Variables": "Mostrar variables",
@@ -1648,6 +1648,9 @@
     "Remove chart": "Quitar gráfico",
     "Add another chart": "Añadir otro gráfico",
     "E-mail template": "Plantilla de correo",
-    "Warning: this is a bot command (it starts with -- or >), but the active tab is a group or broadcast. Everybody there will see the command and bots may answer in public.\n\nSend anyway?": "Atención: esto es un comando de bot (empieza por -- o >), pero la pestaña activa es un grupo o broadcast. Todos verán el comando y los bots pueden responder en público.\n\n¿Enviar de todos modos?"
+    "Warning: this is a bot command (it starts with -- or >), but the active tab is a group or broadcast. Everybody there will see the command and bots may answer in public.\n\nSend anyway?": "Atención: esto es un comando de bot (empieza por -- o >), pero la pestaña activa es un grupo o broadcast. Todos verán el comando y los bots pueden responder en público.\n\n¿Enviar de todos modos?",
+    "Tab bar: always one row (click to change)": "Barra de pestañas: siempre una fila (clic para cambiar)",
+    "Tab bar: always wrapped (click to change)": "Barra de pestañas: siempre en varias filas (clic para cambiar)",
+    "Tab bar: automatic – one row only with many tabs (click to change)": "Barra de pestañas: automática – una fila solo con muchas pestañas (clic para cambiar)"
   }
 }

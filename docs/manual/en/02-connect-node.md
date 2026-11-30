@@ -74,11 +74,11 @@ An indicator in the **status bar** at the bottom shows the state of the UDP conn
 
 | Display | Meaning |
 |---|---|
-| 🔴 **No socket** | WebDesk could not open the port (e.g. it is in use, or the Listen IP is wrong) |
+| 🔴 **No socket** | WebDesk could not open the port (e.g. it is in use, or the Listen IP is wrong). WebDesk tries again every 5 seconds; right after booting or waking from standby the network may simply not be ready yet, and the display turns green by itself |
 | 🟡 **Waiting for signal** | The port is open, but no packet from the node has arrived yet |
 | 🟢 **Receiving** | Packets from the node are arriving |
 
-A click on the indicator opens the connection check. Each node card also has a **🔍 Check settings** button: it compares
+A click on the indicator opens the connection check. Each node card also has a **🔍 Check** button: it compares
 your entries (unsaved ones too) and tells you what does not fit, for example the format of IP addresses and ports or
 whether the **Listen IP** belongs to this computer.
 
@@ -89,6 +89,16 @@ whether the **Listen IP** belongs to this computer.
 - The **SSID** in the callsign does not match the node. Packets still arrive, but the status stays yellow and the status
   bar shows **⚠️ Callsign?**. A click on it opens the check.
 - Node and computer are not in the same network
+
+## Reading and correcting the node settings (net console)
+
+The **connection check** (button **🔍 Check** on the node card) first compares your entries with this computer: does the Listen IP belong to this PC, is the node in the same network, does it answer a ping, can the UDP socket be opened. Below the list you find the box **Node settings via the net console**:
+
+1. In the node's web interface (or with `--netconsole on`) switch on the **net console** (port 2323). If you set a password on the node (`--passwd`), enter it in the field **Node password**; leave it empty if there is none.
+2. Click **Read from node**. WebDesk reads callsign, EXTUDP on/off, EXTUDP target IP, the node's own IP and the KISS switches and shows them next to the values WebDesk expects.
+3. A green line says everything matches. If something differs, you can take the node's callsign over into WebDesk or click **Correct on the node …**. WebDesk then shows the exact commands and sends them **only after your confirmation**; only EXTUDP, the target IP and the KISS switches are changed. The node may restart afterwards – read the values again after a few seconds.
+
+Typical messages: *Login failed* – the node password is wrong. *No connection to the net console* – it is switched off on the node. *The console of WebDesk is currently connected* – disconnect it first under **Settings → Console**.
 
 ## Several nodes
 

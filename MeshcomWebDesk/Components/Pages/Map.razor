@@ -26,6 +26,11 @@
         <button class="map-ctrl-btn" @onclick='() => JS.InvokeVoidAsync("meshcomMap.fitEurope")'>
             🌍 @Loc.T("Europa", "Europe")
         </button>
+        <button class="map-ctrl-btn" @onclick="FitOwn100Async"
+                disabled="@(!UdpService.Status.OwnLatitude.HasValue)"
+                title="@Loc.T("100 km Radius um eigene Position", "100 km radius around own position")">
+            📍 100 km
+        </button>
         <button class="map-ctrl-btn" @onclick="FitOwnAsync"
                 disabled="@(!UdpService.Status.OwnLatitude.HasValue)"
                 title="@Loc.T("50 km Radius um eigene Position", "50 km radius around own position")">
@@ -40,6 +45,11 @@
                 @onclick="ToggleRelayLines"
                 title="@Loc.T("Weiterleitungspfade ein/ausblenden", "Toggle relay paths")">
             🔗 @Loc.T("Pfade", "Paths")
+        </button>
+        <button class="map-ctrl-btn @(_liveEnabled ? "map-ctrl-active" : "")"
+                @onclick="ToggleLiveAsync"
+                title="@Loc.T("Eintreffende Pakete live auf der Karte zeigen: von wo nach wo (Animation nur zur Orientierung, keine echte Laufzeit)", "Show incoming packets live on the map: from where to where (animation is only a visual aid, not the real transit time)")">
+            ⚡ Live
         </button>
         <select class="map-ctrl-select" value="@_timeFilterMins" @onchange="OnTimeFilterChangedAsync"
                 disabled="@(!_showRelayLines)"
@@ -225,6 +235,7 @@
     private bool _showRelayLines   = true;
     private bool _showLegend;
     private bool _showCoverage;
+    private bool _liveEnabled = true;     // live packet animation, remembered in the browser
     private int  _timeFilterMins;          // 0 = no age filter
     private bool _minCountFilter;          // true = hide paths seen only once
     private string       _searchCallsign    = "";
@@ -242,6 +253,7 @@
         Loc.OnChange              += OnLocChange;
         ChatService.OnMhChange    += OnMhDataChanged;
         UdpService.OnStatusChange += OnMhDataChanged;
+        ChatService.OnPacketHeard += OnPacketHeard;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -313,6 +325,7 @@
                         fsplNote      = Loc.T("Freiraumdämpfung, ohne Geländeberücksichtigung", "Free-space path loss, terrain not accounted for")
                     });
                 _mapInitialized = true;
+                try { _liveEnabled = await JS.InvokeAsync<bool>("meshcomMap.getLive"); } catch { }
                 await UpdateMarkersAsync();
                 await ShowLocatorAsync(LocatorQuery);
                 StateHasChanged();
@@ -668,6 +681,17 @@
         catch (Exception) { }
     }
 
+    private async Task FitOwn100Async()
+    {
+        try
+        {
+            var status = UdpService.Status;
+            if (status.OwnLatitude.HasValue && status.OwnLongitude.HasValue)
+                await JS.InvokeVoidAsync("meshcomMap.fitOwn",
+                    status.OwnLatitude.Value, status.OwnLongitude.Value, 100);
+        }
+        catch (Exception) { }
+    }
     private async Task FitOwn25Async()
     {
         try
@@ -741,6 +765,63 @@
 
     private void OnLocChange() => _ = InvokeAsync(StateHasChanged);
 
+    private async Task ToggleLiveAsync()
+    {
+        _liveEnabled = !_liveEnabled;
+        try { await JS.InvokeVoidAsync("meshcomMap.setLive", _liveEnabled); } catch { }
+    }
+
+    /// <summary>
+    /// A packet arrived at the primary node: show its path (origin, relays, own node) on the
+    /// map for a few seconds. Only hops with a known position are drawn; the animation uses a
+    /// fixed duration and says nothing about the real transit time.
+    /// </summary>
+    private void OnPacketHeard(MeshcomMessage m)
+    {
+        if (_disposed || !_mapInitialized || !_liveEnabled) return;
+        _ = InvokeAsync(async () =>
+        {
+            try { await PushLivePacketAsync(m); } catch { /* circuit gone or map not ready */ }
+        });
+    }
+
+    private async Task PushLivePacketAsync(MeshcomMessage m)
+    {
+        var ownCall = SettingsMonitor.CurrentValue.MyCallsign;
+        var status  = UdpService.Status;
+        if (string.Equals(m.From, ownCall, StringComparison.OrdinalIgnoreCase)) return;
+
+        var hops = (string.IsNullOrWhiteSpace(m.RelayPath) ? m.From : m.RelayPath!)
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+        if (hops.Count == 0) return;
+        hops.Add(ownCall);
+
+        var mh = ChatService.MhList;
+        var points = new List<double[]>();
+        for (var i = 0; i < hops.Count; i++)
+        {
+            double[]? p = null;
+            if (i == hops.Count - 1)
+            {
+                if (status.OwnLatitude.HasValue && status.OwnLongitude.HasValue)
+                    p = [status.OwnLatitude.Value, status.OwnLongitude.Value];
+            }
+            else if (i == 0 && m.Latitude.HasValue && m.Longitude.HasValue)
+                p = [m.Latitude.Value, m.Longitude.Value];                     // position beacon: freshest origin
+            else if (mh.FirstOrDefault(x => string.Equals(x.Callsign, hops[i], StringComparison.OrdinalIgnoreCase)) is { Latitude: not null, Longitude: not null } s)
+                p = [s.Latitude!.Value, s.Longitude!.Value];
+
+            if (p is not null && (points.Count == 0 || points[^1][0] != p[0] || points[^1][1] != p[1]))
+                points.Add(p);
+        }
+        if (points.Count < 2) return;
+
+        var kind = m.IsAck ? "ack" : m.IsPositionBeacon ? "pos" : m.IsTelemetry ? "tel" : "msg";
+        var to   = string.IsNullOrEmpty(m.To) || m.IsBroadcast ? "*" : m.To;
+        var label = $"{hops[0]} → {(m.IsPositionBeacon || m.IsTelemetry ? ownCall : to)} · {kind.ToUpperInvariant()}";
+        await JS.InvokeVoidAsync("meshcomMap.livePacket", points, kind, label);
+    }
+
     public void Dispose()
     {
         _disposed = true;
@@ -749,6 +830,7 @@
         Loc.OnChange              -= OnLocChange;
         ChatService.OnMhChange    -= OnMhDataChanged;
         UdpService.OnStatusChange -= OnMhDataChanged;
+        ChatService.OnPacketHeard -= OnPacketHeard;
     }
 
     [JSInvokable]
