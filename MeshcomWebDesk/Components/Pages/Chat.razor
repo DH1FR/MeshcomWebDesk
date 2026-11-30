@@ -83,6 +83,8 @@
     <div class="upper-pane">
         <div class="tab-bar">
             <div class="tab-new-wrap">
+                <button class="tab-button tab-mode-btn" @onclick="CycleTabModeAsync"
+                        title="@TabModeTitle()">@(_tabMode == "one" ? "⇄ 1" : _tabMode == "wrap" ? "☰" : "⇄ A")</button>
                 @if (QsoSummaryService.IsDbReady)
                 {
                     <button class="tab-button tab-recent-btn @(_showRecentPartners ? "active" : "")"
@@ -139,8 +141,6 @@
                 </button>
             }
             <div class="tab-new-wrap">
-                <button class="tab-button tab-mode-btn" @onclick="CycleTabModeAsync"
-                        title="@TabModeTitle()">@(_tabMode == "one" ? "⇄ 1" : _tabMode == "wrap" ? "☰" : "⇄ A")</button>
                 <button class="tab-button tab-new" @onclick="ShowNewTabDialog" title="@Loc.T("Neuen Tab öffnen", "Open new tab")">+</button>
             </div>
         </div>
