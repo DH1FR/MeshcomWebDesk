@@ -19,7 +19,7 @@ position packets arrive.
 ## Searching and remembering
 
 - The search field 🔍 jumps to a station and opens its window. With several hits a list appears, with none a message.
-- On the **first visit** the map zooms to a radius of **50 km** around your station as soon as your position is known. The button **📍 50 km** in the map's bar does the same at any time.
+- On the **first visit** the map zooms to a radius of **50 km** around your station as soon as your position is known. The buttons **📍 100 km**, **📍 50 km** and **📍 25 km** in the map's bar do the same at any time with the radius shown.
 - Your browser remembers the map's position and zoom and restores them on your next visit.
 - A compact line at the bottom shows the number of stations and your callsign.
 

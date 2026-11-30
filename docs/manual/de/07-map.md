@@ -20,7 +20,7 @@ aktualisiert sich laufend, sobald neue Positionspakete eintreffen.
 
 - Das Suchfeld 🔍 springt zu einer Station und öffnet ihr Fenster. Bei mehreren Treffern erscheint eine Auswahl, bei keinem
   Treffer eine Meldung.
-- Beim **ersten Öffnen** zoomt die Karte auf einen Umkreis von **50 km** um deine Station, sobald deine Position bekannt ist. Der Knopf **📍 50 km** in der Leiste der Karte macht das jederzeit.
+- Beim **ersten Öffnen** zoomt die Karte auf einen Umkreis von **50 km** um deine Station, sobald deine Position bekannt ist. Die Knöpfe **📍 100 km**, **📍 50 km** und **📍 25 km** in der Leiste der Karte machen das jederzeit mit dem jeweiligen Radius.
 - Position und Zoom der Karte merkt sich dein Browser und stellt sie beim nächsten Besuch wieder her.
 - Eine kompakte Zeile unten zeigt die Zahl der Stationen und dein Rufzeichen.
 

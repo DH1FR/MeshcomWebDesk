@@ -26,6 +26,11 @@
         <button class="map-ctrl-btn" @onclick='() => JS.InvokeVoidAsync("meshcomMap.fitEurope")'>
             🌍 @Loc.T("Europa", "Europe")
         </button>
+        <button class="map-ctrl-btn" @onclick="FitOwn100Async"
+                disabled="@(!UdpService.Status.OwnLatitude.HasValue)"
+                title="@Loc.T("100 km Radius um eigene Position", "100 km radius around own position")">
+            📍 100 km
+        </button>
         <button class="map-ctrl-btn" @onclick="FitOwnAsync"
                 disabled="@(!UdpService.Status.OwnLatitude.HasValue)"
                 title="@Loc.T("50 km Radius um eigene Position", "50 km radius around own position")">
@@ -676,6 +681,17 @@
         catch (Exception) { }
     }
 
+    private async Task FitOwn100Async()
+    {
+        try
+        {
+            var status = UdpService.Status;
+            if (status.OwnLatitude.HasValue && status.OwnLongitude.HasValue)
+                await JS.InvokeVoidAsync("meshcomMap.fitOwn",
+                    status.OwnLatitude.Value, status.OwnLongitude.Value, 100);
+        }
+        catch (Exception) { }
+    }
     private async Task FitOwn25Async()
     {
         try
