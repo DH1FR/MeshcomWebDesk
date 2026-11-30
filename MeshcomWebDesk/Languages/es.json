@@ -17,6 +17,7 @@
     "0 = unlimited (never refresh)": "0 = ilimitado (nunca actualizar)",
     "1 relay hop": "1 salto de relé",
     "2+ relay hops": "2+ saltos de relé",
+    "100 km radius around own position": "Radio de 100 km alrededor de la posición propia",
     "25 km radius around own position": "Radio de 25 km alrededor de la posición propia",
     "50 km radius around own position": "Radio de 50 km alrededor de la posición propia",
     "= frequency": "= frecuencia",
