@@ -5242,3 +5242,26 @@ html[data-display="compact"] .app-nav-qr { display: none !important; }
 .chart-remove:hover { color: var(--text); }
 .chart-add { margin: 16px 0 24px; background: var(--bg-elevated); color: var(--text); border: 1px dashed var(--border-strong); border-radius: 6px; padding: 8px 14px; font-size: 13px; cursor: pointer; }
 .chart-add:hover { border-color: var(--link); }
+
+/* ===== Tab bar mode "wrapped" (chat.js fitTabs sets .tabs-wrap): tabs wrap onto several rows on every screen,
+   overriding the phone / compact / low-screen one-row rules above. ===== */
+html .tab-bar.tabs-wrap {
+    flex-wrap: wrap;
+    padding: 4px 8px;
+    scrollbar-width: auto;
+}
+html .tab-bar.tabs-wrap::-webkit-scrollbar {
+    display: initial;
+}
+html .tab-bar.tabs-wrap .tab-button {
+    flex-shrink: 1;
+}
+html .tab-bar.tabs-wrap .tab-label-wrap {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+}
+html .tab-bar.tabs-wrap > .tab-new-wrap:first-child,
+html .tab-bar.tabs-wrap > .tab-new-wrap:last-child {
+    position: static;
+}

@@ -131,6 +131,20 @@ window.meshcomChat = (function () {
         divider.addEventListener('touchstart', onDown, { passive: false });
     }
 
+    // Tab bar layout, per browser: 'auto' (one row only when many tabs would eat the chat area), 'one' (always one
+    // swipeable row) or 'wrap' (always wrapped onto several rows, even on phones). fitTabs applies it.
+    var tabFitFn = null;
+    function getTabMode() {
+        var v = lsGet('meshcom-tab-mode');
+        return v === 'one' || v === 'wrap' ? v : 'auto';
+    }
+    function setTabMode(mode) {
+        if (mode === 'one' || mode === 'wrap') lsSet('meshcom-tab-mode', mode);
+        else lsRemove('meshcom-tab-mode');
+        if (tabFitFn) tabFitFn();
+        return getTabMode();
+    }
+
     function initTabDrag(dotNetRef) {
         var tabBar = document.querySelector('.tab-bar');
         if (!tabBar || tabBar.dataset.dragInit) return;
@@ -144,14 +158,22 @@ window.meshcomChat = (function () {
             fitQueued = false;
             var pane = tabBar.closest('.upper-pane');
             if (!pane) return;
+            var mode = getTabMode();
+            tabBar.classList.toggle('tabs-wrap', mode === 'wrap');
             var had = tabBar.classList.contains('tabs-scroll');
             if (had) tabBar.classList.remove('tabs-scroll');
-            var barH  = tabBar.offsetHeight;
-            var paneH = pane.clientHeight;
-            var scroll = barH > 40 && (paneH - barH < 220 || barH > paneH * 0.3);
+            var scroll;
+            if (mode === 'one') scroll = true;
+            else if (mode === 'wrap') scroll = false;
+            else {
+                var barH  = tabBar.offsetHeight;
+                var paneH = pane.clientHeight;
+                scroll = barH > 40 && (paneH - barH < 220 || barH > paneH * 0.3);
+            }
             if (scroll) tabBar.classList.add('tabs-scroll');
             if (scroll !== had && scroll && window.meshcomChat) window.meshcomChat.revealActiveTab();
         }
+        tabFitFn = fitTabs;
         function queueFit() {
             if (fitQueued) return;
             fitQueued = true;
@@ -512,6 +534,8 @@ window.meshcomChat = (function () {
     return {
         initResizer,
         initTabDrag,
+        getTabMode,
+        setTabMode,
         setTabBadge,
         getNotificationPermission,
         requestNotificationPermission,
