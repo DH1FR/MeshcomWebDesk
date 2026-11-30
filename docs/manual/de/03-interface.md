@@ -74,7 +74,9 @@ Die Seite **MH** listet alle Stationen, die der Node gehört hat, mit
 
 Beim Überfahren (am Handy: Antippen) eines Rufzeichens erscheint eine **Stationskarte** mit den Details und den Knöpfen
 **💬 Chat öffnen** und **🔗 aprs.fi**. Das Suchfeld 🔍 oben filtert nach Rufzeichen, Nachrichtentext oder Name.
-Ist die QRZ.com-Anbindung eingeschaltet, zeigt WebDesk zusätzlich Vorname und Wohnort des Funkamateurs.
+Die Spalte **Name / Ort** zeigt den Vornamen aus den **Gateway-Seiten des MeshCom-Netzes** (Feld *Operator* des Nodes, ohne
+QRZ.com-Konto; nur Einträge, die wie ein Vorname aussehen). Ist die QRZ.com-Anbindung eingeschaltet, kommt der Wohnort dazu,
+und fehlt ein Name im Netz, springt der QRZ.com-Vorname ein.
 
 Die Karte (und das Hover-Popup eines Rufzeichens im Chat) zeigt außerdem kleine **Trendlinien der letzten 24 Stunden**: Temperatur 🌡️, Luftfeuchte 💧, Luftdruck 🧭, Akku 🔋, RSSI und SNR, jeweils mit dem letzten Wert. Zeilen ohne genug Daten werden weggelassen. Die Daten stammen aus der eingestellten Datenbank; ohne Datenbank nutzt WebDesk eine eingebaute lokale Historie (15-Minuten-Mittelwerte, 7 Tage).
 

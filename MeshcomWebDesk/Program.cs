@@ -284,6 +284,7 @@ builder.Services.AddSingleton<MeshcomWebDesk.Services.AppLicenseService>();
 builder.Services.AddSingleton<MeshcomWebDesk.Services.WeatherApiPollingService>();
 builder.Services.AddSingleton<GatewayService>();
 builder.Services.AddSingleton<NodePresenceService>();
+builder.Services.AddSingleton<OperatorNameService>();
 builder.Services.AddSingleton<NodeManager>();
 builder.Services.AddSingleton<NodeDiscoveryService>();
 builder.Services.AddSingleton<RemoteAccessService>();

@@ -69,8 +69,10 @@ The **MH** page lists all stations the node has heard, with
 - firmware and hardware (as a hint when you hover over the callsign)
 
 Hovering over a callsign (on a phone: tapping it) shows a **station card** with the details and the buttons
-**💬 Open chat** and **🔗 aprs.fi**. The search field 🔍 at the top filters by callsign, message text or name. With the
-QRZ.com integration switched on, WebDesk also shows the first name and home location of the operator.
+**💬 Open chat** and **🔗 aprs.fi**. The search field 🔍 at the top filters by callsign, message text or name. The
+**Name / Location** column shows the first name from the **MeshCom gateway pages** (the node's *Operator* field, no QRZ.com
+account needed; only entries that look like a first name). With the QRZ.com integration switched on the home location is
+added, and where the network has no name the QRZ.com first name fills in.
 
 The card (and the hover popup of a callsign in the chat) also shows small **trend lines for the last 24 hours**: temperature 🌡️, humidity 💧, pressure 🧭, battery 🔋, RSSI and SNR, each with the latest value. Rows without enough data are left out. The data comes from the configured database; without a database WebDesk uses a built-in local history (15-minute averages, kept for 7 days).
 
