@@ -857,6 +857,7 @@
     "Show Monitor": "Mostrar monitor",
     "Show on map": "Mostrar en el mapa",
     "Show only paths used more than once": "Mostrar solo las rutas usadas más de una vez",
+    "Show incoming packets live on the map: from where to where (animation is only a visual aid, not the real transit time)": "Mostrar en directo los paquetes recibidos en el mapa: de dónde a dónde (la animación es solo una ayuda visual, no el tiempo de tránsito real)",
     "Show own position": "Mostrar posición propia",
     "Show UDP diagnostics": "Mostrar diagnóstico UDP",
     "Show Variables": "Mostrar variables",

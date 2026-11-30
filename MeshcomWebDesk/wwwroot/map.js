@@ -6,6 +6,8 @@ window.meshcomMap = (function () {
     var _stationLayer    = null;
     var _ownLayer        = null;
     var _relayLayer      = null;
+    var _liveLayer       = null;   // transient live-packet overlay
+    var _liveActive      = 0;
     var _coverageLayer   = null;
     var _fsplLayer       = null;
     var _lastBounds      = null;
@@ -287,7 +289,93 @@ window.meshcomMap = (function () {
         });
     }
 
+    // ── Live packet view ────────────────────────────────────────────────
+    // Shows from where to where a received packet travelled: the path is highlighted and a
+    // dot runs along it with a FIXED duration per hop. This is a visual aid only – WebDesk
+    // knows when the packet arrived, not when it passed the intermediate relays.
+    var LIVE_COLORS = { msg: '#58a6ff', pos: '#3fb950', tel: '#bc8cff', ack: '#d4a72c' };
+    var LIVE_MAX    = 20;      // packets animated at the same time (burst protection)
+    var LIVE_HOLD   = 4000;    // ms the finished path stays visible
+    var LIVE_FADE   = 1500;    // ms fade-out
+
+    function liveEnabled() {
+        try { return localStorage.getItem('meshcomMapLive') !== '0'; } catch (e) { return true; }
+    }
+
+    function livePacket(pts, kind, label) {
+        if (!_map || !_liveLayer || !pts || pts.length < 2 || document.hidden || !liveEnabled()) return;
+        if (_liveActive >= LIVE_MAX) return;
+        _liveActive++;
+
+        var color  = LIVE_COLORS[kind] || LIVE_COLORS.msg;
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var ll     = pts.map(function (p) { return L.latLng(p[0], p[1]); });
+
+        var halo = L.polyline(ll, { color: 'rgba(0,0,0,0.7)', weight: 8, opacity: 0.85, interactive: false, pane: 'livePane' }).addTo(_liveLayer);
+        var line = L.polyline(ll, { color: color, weight: 4, opacity: 0.95, interactive: false, pane: 'livePane' }).addTo(_liveLayer);
+        var tag  = L.marker(ll[0], { opacity: 0, interactive: false, keyboard: false })
+            .bindTooltip(esc(label), { permanent: true, direction: 'top', className: 'live-tip', offset: [0, -4] })
+            .addTo(_liveLayer);
+        var dot  = L.circleMarker(ll[0], { radius: 7, color: '#fff', weight: 2, fillColor: color, fillOpacity: 1, interactive: false, pane: 'livePane' })
+            .addTo(_liveLayer);
+        var ring = null;
+
+        var hops    = ll.length - 1;
+        var perHop  = Math.max(350, Math.min(900, 2400 / hops));   // fixed, not the real transit time
+        var total   = reduce ? 0 : perHop * hops;
+        var started = null;
+        var done    = false;
+
+        function cleanup() {
+            if (done) return;
+            done = true;
+            [halo, line, tag, dot, ring].forEach(function (l) { if (l) _liveLayer.removeLayer(l); });
+            _liveActive = Math.max(0, _liveActive - 1);
+        }
+
+        function frame(ts) {
+            if (done) return;
+            if (started === null) started = ts;
+            var t = ts - started;
+
+            if (t <= total) {
+                var pos = (t / perHop);
+                var i   = Math.min(Math.floor(pos), hops - 1);
+                var f   = pos - i;
+                dot.setLatLng([ll[i].lat + (ll[i + 1].lat - ll[i].lat) * f,
+                               ll[i].lng + (ll[i + 1].lng - ll[i].lng) * f]);
+            } else {
+                dot.setLatLng(ll[hops]);
+                var held = t - total;
+                // arrival pulse at the receiving end
+                if (held < 700) {
+                    if (!ring) ring = L.circleMarker(ll[hops], { radius: 7, color: color, weight: 2, fill: false, interactive: false, pane: 'livePane' }).addTo(_liveLayer);
+                    ring.setRadius(7 + held / 700 * 16);
+                    ring.setStyle({ opacity: 1 - held / 700 });
+                } else if (ring) { _liveLayer.removeLayer(ring); ring = null; }
+
+                if (held > LIVE_HOLD) {
+                    var k = Math.min((held - LIVE_HOLD) / LIVE_FADE, 1);
+                    halo.setStyle({ opacity: 0.85 * (1 - k) });
+                    line.setStyle({ opacity: 0.95 * (1 - k) });
+                    dot.setStyle({ opacity: 1 - k, fillOpacity: 1 - k });
+                    var el = tag.getTooltip() && tag.getTooltip().getElement();
+                    if (el) el.style.opacity = String(1 - k);
+                    if (k >= 1) { cleanup(); return; }
+                }
+            }
+            requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+    }
+
     return {
+        livePacket: livePacket,
+        getLive: liveEnabled,
+        setLive: function (on) {
+            try { localStorage.setItem('meshcomMapLive', on ? '1' : '0'); } catch (e) { }
+            if (!on && _liveLayer) { _liveLayer.clearLayers(); _liveActive = 0; }
+        },
         init: function (elementId, ownLat, ownLon, dotNetRef, sigThresholds, i18n) {
             if (_map) { _map.remove(); _map = null; }
             _lastBounds     = null;
@@ -320,6 +408,9 @@ window.meshcomMap = (function () {
             _relayLayer    = L.layerGroup().addTo(_map);
             _stationLayer  = L.layerGroup().addTo(_map);
             _ownLayer      = L.layerGroup().addTo(_map);
+            _map.createPane('livePane').style.zIndex = 450;      // above relay lines (overlayPane 400)
+            _liveLayer     = L.layerGroup().addTo(_map);
+            _liveActive    = 0;
 
             if (saved) {
                 _initialFitDone = true;

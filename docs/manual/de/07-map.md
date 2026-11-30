@@ -24,6 +24,14 @@ aktualisiert sich laufend, sobald neue Positionspakete eintreffen.
 - Position und Zoom der Karte merkt sich dein Browser und stellt sie beim nächsten Besuch wieder her.
 - Eine kompakte Zeile unten zeigt die Zahl der Stationen und dein Rufzeichen.
 
+## Live-Ansicht ⚡
+
+Mit dem Knopf **⚡ Live** in der Leiste der Karte siehst du, **von wo nach wo** ein Paket lief: Sobald eine Nachricht, Position, Telemetrie oder Bestätigung ankommt, wird ihr Pfad einige Sekunden hervorgehoben – vom Absender über die Relays bis zu deinem Node – mit einem Etikett wie `DL1AAA-1 → * · MSG`, und ein Punkt läuft die Linie entlang. Die Farbe zeigt die Art: blau Nachricht, grün Position, violett Telemetrie, gold Bestätigung.
+
+> ℹ️ Der Punkt bewegt sich in **fester Zeit** und ist nur eine Orientierungshilfe. WebDesk weiß, wann ein Paket bei deinem Node ankam, nicht wie lange es pro Hop brauchte. Gezeigt werden nur Pakete, die **deinen** Node erreichen, und nur Hops mit bekannter Position.
+
+Der Knopf schaltet die Ansicht wieder aus (der Browser merkt es sich). Sie arbeitet nur, solange die Kartenseite offen ist, und zeigt höchstens 20 Pfade gleichzeitig.
+
 ## Reichweite 📶
 
 Mit dem Knopf **📶** in der Leiste der Karte blendest du die **Reichweite** ein:
