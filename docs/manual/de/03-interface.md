@@ -32,7 +32,7 @@ Jede Unterhaltung hat einen **eigenen Tab**:
 
 Mit **+** öffnest du einen neuen Tab, die Tabs lassen sich per **Drag & Drop** umsortieren (am Handy durch langes
 Drücken). Die Reihenfolge bleibt in deinem Browser gespeichert. Sind sehr viele Tabs offen, schaltet die Leiste auf eine
-einzeilige Ansicht, die du seitlich wischst.
+einzeilige Ansicht, die du seitlich wischst – am PC mit dem **Mausrad** über der Tab-Leiste.
 
 Ein Klick auf ein **Rufzeichen** in einer Nachricht oder im Monitor öffnet den Tab dieser Station. Beim Überfahren
 erscheint ein kleiner **@**-Knopf, der `@RUFZEICHEN` in das Eingabefeld einfügt, praktisch für Antworten in Gruppen.

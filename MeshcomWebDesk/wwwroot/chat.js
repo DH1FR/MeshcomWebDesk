@@ -171,6 +171,16 @@ window.meshcomChat = (function () {
             tabBar.scrollTo({ left: btn.offsetLeft - (tabBar.clientWidth - btn.offsetWidth) / 2, behavior: 'smooth' });
         });
 
+        // One-row layout without a scrollbar: let the mouse wheel scroll the tabs sideways (no touch display needed).
+        // Trackpads that already scroll horizontally (|deltaX| > |deltaY|) are left alone.
+        tabBar.addEventListener('wheel', function (e) {
+            if (!tabBar.classList.contains('tabs-scroll') || tabBar.scrollWidth <= tabBar.clientWidth + 1) return;
+            if (e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+            var px = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * tabBar.clientWidth : e.deltaY;
+            tabBar.scrollLeft += px;
+            e.preventDefault();
+        }, { passive: false });
+
         var dragKey  = null;
         var hoverBtn = null;
 
