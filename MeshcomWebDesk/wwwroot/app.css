@@ -3078,6 +3078,19 @@ html.mon-animate .lower-pane {
     border-width: 2.5px;
 }
 
+/* Live packet view on the map: label at the sender */
+.leaflet-tooltip.live-tip {
+    background: rgba(13, 17, 23, 0.92);
+    color: #eceff4;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 11px;
+    font-weight: 600;
+    box-shadow: none;
+}
+.leaflet-tooltip.live-tip::before { display: none; }
+
 /* Direction arrow at relay segment midpoints */
 .relay-arrow {
     width: 16px;

@@ -23,6 +23,14 @@ position packets arrive.
 - Your browser remembers the map's position and zoom and restores them on your next visit.
 - A compact line at the bottom shows the number of stations and your callsign.
 
+## Live view ⚡
+
+With the **⚡ Live** button in the map's bar you see **from where to where** a packet went: as soon as a message, position, telemetry or acknowledgement arrives, its path is highlighted for a few seconds – from the sender over the relays to your node – with a label such as `DL1AAA-1 → * · MSG`, and a dot runs along the line. The colour shows the type: blue message, green position, purple telemetry, gold acknowledgement.
+
+> ℹ️ The dot moves for a **fixed time** and is only a visual aid. WebDesk knows when a packet arrived at your node, not how long it needed on each hop. Only packets that reach **your** node are shown, and only hops whose position is known are drawn.
+
+The button switches the view off again (your browser remembers it). It works only while the map page is open and shows at most 20 paths at a time.
+
 ## Range 📶
 
 With the **📶** button in the map's bar you show the **range**:

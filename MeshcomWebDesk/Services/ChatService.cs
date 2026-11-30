@@ -184,6 +184,12 @@ public class ChatService
     public event Action? OnMhChange;
 
     /// <summary>
+    /// Raised for every received packet of the primary node (message, position, telemetry, ACK)
+    /// right after it was parsed – used by the map's live view to show who sent to whom.
+    /// </summary>
+    public event Action<MeshcomMessage>? OnPacketHeard;
+
+    /// <summary>
     /// Raised when a brand-new direct (1:1) tab is created by an incoming message.
     /// The argument is the remote callsign. Not raised for broadcast (*) or group (#) tabs,
     /// and not raised when tabs are restored from a snapshot or opened manually.
@@ -1553,6 +1559,7 @@ public class ChatService
     {
         if (string.IsNullOrEmpty(message.From)) return false;
         RecordRelaySightings(message);
+        try { OnPacketHeard?.Invoke(message); } catch { /* a faulty subscriber must not break packet handling */ }
         bool mhChanged = false;
         state.MhList.AddOrUpdate(
             message.From,
