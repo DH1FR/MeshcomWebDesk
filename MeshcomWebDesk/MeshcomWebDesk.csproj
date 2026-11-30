@@ -10,7 +10,7 @@
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
     <AssemblyVersion>1.19.1.0</AssemblyVersion>
     <FileVersion>1.19.1.0</FileVersion>
-    <InformationalVersion>1.19.1-dev</InformationalVersion>
+    <InformationalVersion>1.19.1</InformationalVersion>
   </PropertyGroup>
 
   <ItemGroup>

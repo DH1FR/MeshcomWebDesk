@@ -33,7 +33,7 @@ Built with **.NET 10** and **Blazor Interactive Server**.
 
 ---
 
-## 🆕 What's New in v1.19.1 *(unreleased – `dev` branch)*
+## 🆕 What's New in v1.19.1
 
 ### ✨ Features
 - **Live view on the map (⚡ Live)** – when a packet arrives (message, position, telemetry, ACK), the map highlights its path for a few seconds: from the sender over the relays to your node, with a label such as `DL1AAA-1 → * · MSG` and a dot running along the line. Colour by type: blue message, green position, purple telemetry, gold ACK. Only hops whose position is known are drawn. The animation uses a fixed duration and is **only a visual aid** – WebDesk knows when the packet arrived, not how long it spent on each hop. The **⚡ Live** button in the map's bar switches it off (remembered in the browser); it works only while the map page is open, shows at most 20 paths at a time, is skipped in a hidden tab and respects the system setting *reduce motion*.
