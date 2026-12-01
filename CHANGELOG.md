@@ -1,5 +1,12 @@
 ﻿# Changelog
 
+## [1.19.2] – unreleased
+
+### Improvements
+- **👤 Names in the MH list without QRZ.com** – the *Name / Location* column now shows the first name that operators enter on their node (field *Operator* of the MeshCom gateway pages), so a QRZ.com account is no longer needed. Only entries that look like a first name are used (no places, locators, frequencies or device texts, none from club / relay callsigns such as DB0xxx); the lowest SSID wins. With QRZ.com on, the home location is added and QRZ.com fills in where the network has no name. The names are loaded on demand (every 30 minutes at most) and kept in memory only.
+
+---
+
 ## [1.19.1] – 2026-11-30
 
 ### Features

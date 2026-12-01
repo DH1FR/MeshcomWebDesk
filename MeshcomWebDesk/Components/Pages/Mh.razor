@@ -10,6 +10,7 @@
 @inject IOptions<MeshcomSettings> SettingsOptions
 @inject LanguageService Loc
 @inject QrzService QrzService
+@inject OperatorNameService OperatorNames
 @inject NavigationManager Nav
 @inject GatewayService GatewayService
 
@@ -85,7 +86,7 @@
                 <thead>
                     <tr>
                         <th class="mh-th-sort" @onclick='() => SortBy("Callsign")'>@Loc.T("Rufzeichen", "Callsign")@SortIcon("Callsign")</th>
-                        @if (SettingsOptions.Value.Qrz.Enabled)
+                        @if (ShowNameColumn)
                         {
                             <th class="mh-th-sort" @onclick='() => SortBy("QrzName")'>@Loc.T("Name / Ort", "Name / Location")@SortIcon("QrzName")</th>
                         }
@@ -136,11 +137,11 @@
                                                 <span class="mh-hw-badge">@MeshcomLookup.HwIcon(s.HwId)@MeshcomLookup.HwName(s.HwId)</span>
                                             }
                                         </div>
-                                        @if (qrzCard is not null)
+                                        @if (qrzCard is not null || NameOf(s) is not null)
                                         {
                                             <div class="mh-sc-qrz">
-                                                @if (!string.IsNullOrEmpty(qrzCard.FirstName)) { <span>@qrzCard.FirstName</span> }
-                                                @if (!string.IsNullOrEmpty(qrzCard.Location))  { <span class="mh-sc-loc">@qrzCard.Location</span> }
+                                                @if (!string.IsNullOrEmpty(NameOf(s))) { <span>@NameOf(s)</span> }
+                                                @if (!string.IsNullOrEmpty(qrzCard?.Location))  { <span class="mh-sc-loc">@qrzCard!.Location</span> }
                                             </div>
                                         }
                                         <div class="mh-sc-grid">
@@ -228,19 +229,20 @@
                                     </div>
                                 </div>
                             </td>
-                            @if (SettingsOptions.Value.Qrz.Enabled)
+                            @if (ShowNameColumn)
                             {
                                 var qrzInfo = _qrzData.GetValueOrDefault(s.Callsign);
+                                var shownName = NameOf(s);
                                 <td class="mh-qrz">
-                                    @if (qrzInfo is not null)
+                                    @if (qrzInfo is not null || shownName is not null)
                                     {
-                                        @if (!string.IsNullOrEmpty(qrzInfo.FirstName))
+                                        @if (!string.IsNullOrEmpty(shownName))
                                         {
-                                            <span class="mh-qrz-name">@qrzInfo.FirstName</span>
+                                            <span class="mh-qrz-name">@shownName</span>
                                         }
-                                        @if (!string.IsNullOrEmpty(qrzInfo.Location))
+                                        @if (!string.IsNullOrEmpty(qrzInfo?.Location))
                                         {
-                                            <span class="mh-qrz-loc">@qrzInfo.Location</span>
+                                            <span class="mh-qrz-loc">@qrzInfo!.Location</span>
                                         }
                                     }
                                     else
@@ -373,8 +375,20 @@
 
     private string QrzSortKey(HeardStation s) =>
         _qrzData.TryGetValue(s.Callsign, out var q) && q is not null
-            ? $"{q.FirstName} {q.Location}".Trim()
-            : string.Empty;
+            ? $"{NameOf(s)} {q.Location}".Trim()
+            : NameOf(s) ?? string.Empty;
+
+    /// <summary>Show the name column with QRZ, or as soon as operator names from the dashboards are known.</summary>
+    private bool ShowNameColumn => SettingsOptions.Value.Qrz.Enabled || OperatorNames.HasData;
+
+    /// <summary>Name for the list: the dashboard's operator name first (if it looks like a first name), else QRZ.</summary>
+    private string? NameOf(HeardStation s)
+    {
+        var n = OperatorNames.GetName(s.Callsign);
+        if (!string.IsNullOrEmpty(n)) return n;
+        var fn = _qrzData.GetValueOrDefault(s.Callsign)?.FirstName;
+        return string.IsNullOrEmpty(fn) ? null : fn;
+    }
 
     private void SortBy(string column)
     {
@@ -438,6 +452,7 @@
         var q = _searchText.Trim();
         if (s.Callsign.Contains(q, StringComparison.OrdinalIgnoreCase))    return true;
         if (s.LastMessage.Contains(q, StringComparison.OrdinalIgnoreCase)) return true;
+        if (OperatorNames.GetName(s.Callsign) is { } opName && opName.Contains(q, StringComparison.OrdinalIgnoreCase)) return true;
         if (SettingsOptions.Value.Qrz.Enabled &&
             _qrzData.TryGetValue(s.Callsign, out var qrz) && qrz is not null)
         {
@@ -461,6 +476,8 @@
         RebuildSearchCache();
         ChatService.OnMhChange    += OnChanged;
         UdpService.OnStatusChange += OnStatusChanged;
+        OperatorNames.Changed     += OnNamesChanged;
+        OperatorNames.EnsureFresh();
 
         // Pre-fill QRZ data synchronously from the persistent in-memory cache so the
         // first render already shows names/locations without a round-trip to OnAfterRenderAsync.
@@ -474,6 +491,17 @@
     {
         if (firstRender && await LoadQrzDataAsync(_stations))
             StateHasChanged();
+    }
+
+    private void OnNamesChanged()
+    {
+        if (_disposed) return;
+        _ = InvokeAsync(() =>
+        {
+            if (_disposed) return;
+            RebuildSearchCache();
+            StateHasChanged();
+        });
     }
 
     private async void OnChanged()
@@ -609,5 +637,6 @@
         Loc.OnChange              -= OnLocChange;
         ChatService.OnMhChange    -= OnChanged;
         UdpService.OnStatusChange -= OnStatusChanged;
+        OperatorNames.Changed     -= OnNamesChanged;
     }
 }

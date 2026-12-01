@@ -94,6 +94,25 @@
     border-bottom-color: #ffd166;
 }
 
+/* Wide screens, normal display mode: the unlicensed hint sits on its own line underneath "WebDesk"
+   instead of wrapping awkwardly behind the version. */
+@media (min-width: 901px) {
+    html:not([data-display="compact"]) .app-header-brand {
+        flex-shrink: 0;
+        margin-right: 14px;
+    }
+    html:not([data-display="compact"]) .app-title {
+        line-height: 1.15;
+        white-space: nowrap;   /* name + version stay on one line, the hint is the second line */
+    }
+    html:not([data-display="compact"]) .app-license-badge--unlicensed {
+        display: block;
+        width: fit-content;
+        margin-left: 0;
+        line-height: 1.2;
+    }
+}
+
 /* Not enough room next to the nav links (the header is only 40-44px high): leave the license/donation hint out,
    and below 700px show just "WebDesk" with the version small underneath. A licensed install keeps a green tint on the title. */
 @media (max-width: 900px) {
