@@ -362,8 +362,12 @@ h1:focus {
     background: var(--bg-panel);
     border: 1px solid var(--accent);
     border-top: none;
-    max-height: 320px;
+    border-bottom-right-radius: 6px;
+    width: min(440px, 100%);   /* compact, like the {} variable picker – not full width */
+    box-sizing: border-box;
+    max-height: min(240px, 40vh);
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     box-shadow: 0 6px 16px rgba(0,0,0,0.5);
     z-index: 200;
 }
@@ -372,11 +376,11 @@ h1:focus {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 7px 12px;
+    padding: 3px 10px;
     font-size: 12px;
-    font-weight: 600;
-    color: var(--link-hover);
-    background: var(--accent);
+    color: var(--text-muted);
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border-strong);
     position: sticky;
     top: 0;
 }
@@ -404,10 +408,10 @@ h1:focus {
     justify-content: space-between;
     align-items: center;
     width: 100%;
-    padding: 7px 12px;
+    padding: 5px 10px;
     background: none;
     border: none;
-    border-bottom: 1px solid #1e2d45;
+    border-bottom: 1px solid var(--border-strong);
     color: var(--text);
     cursor: pointer;
     text-align: left;
