@@ -1,11 +1,13 @@
 ﻿# Changelog
 
-## [1.19.2] – unreleased
+## [1.19.2] – released
 
-### Improvements
+### Features
 - **😀 Emoji picker in the send bar** – for computers without an emoji keyboard (remote desktop, Windows Server, Linux, Raspberry Pi): the **😀** button next to **{}** opens a picker with more than 200 emoji in eight groups – including a **Ham radio** group (📡 📻 🗼 🎙️ 🌐 🌌 🚨 📬 ⛰️ ⛺ …) – plus a *recently used* tab (remembered in the browser). A click inserts the emoji at the cursor; the picker stays open for several in a row. The tooltip shows the `:shortcode:` and what the emoji costs in the packet (usually 12 bytes). Only simple emoji (no skin tones, nothing newer than Unicode Emoji 11), so Windows 10 and older Linux fonts draw them. Hidden on phones and tablets, which have an emoji keyboard of their own. No external library, works offline.
 - **`:shortcodes:` become emoji** – with *Convert emoticons to emoji* switched on, texts such as `:heart:`, `:coffee:`, `:73:`, `:88:`, `:qsl:`, `:sota:` or `:mast:` are converted as well (like `;-)`), while typing and when sending.
 - **Emoji font fallback** – the page now names *Segoe UI Emoji*, *Apple Color Emoji* and *Noto Color Emoji*, so emoji come out in colour instead of as monochrome symbols. The manual explains what to install on Linux (`fonts-noto-color-emoji`) if boxes appear.
+
+### Improvements
 - **👤 Names in the MH list without QRZ.com** – the *Name / Location* column now shows the first name that operators enter on their node (field *Operator* of the MeshCom gateway pages), so a QRZ.com account is no longer needed. Only entries that look like a first name are used (no places, locators, frequencies or device texts, none from club / relay callsigns such as DB0xxx); the lowest SSID wins. With QRZ.com on, the home location is added and QRZ.com fills in where the network has no name. The names are loaded on demand (every 30 minutes at most) and kept in memory only.
 
 ### Bugfixes
