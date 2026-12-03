@@ -688,7 +688,7 @@
     "Own QTH Locator": "Mon localisateur QTH",
     "Own sent messages are displayed on the left instead of the right": "Les messages envoyés sont affichés à gauche au lieu de la droite",
     "Convert emoticons to emoji": "Convertir les émoticônes en emojis",
-    "While typing, e.g. ;-) becomes 😉 after the space, :-) becomes 🙂, <3 becomes ❤️. The last word of a message is converted when it is sent.": "Pendant la saisie, p. ex. ;-) devient 😉 après l'espace, :-) devient 🙂, <3 devient ❤️. Le dernier mot du message est converti à l'envoi.",
+    "While typing, e.g. ;-) becomes 😉 after the space, :-) becomes 🙂, <3 becomes ❤️. The shortcodes of the emoji picker work too (:heart:, :73:, :coffee: – the tooltip of an emoji shows its code). The last word of a message is converted when it is sent.": "Pendant la saisie, p. ex. ;-) devient 😉 après l'espace, :-) devient 🙂, <3 devient ❤️. Les codes courts du sélecteur d'emojis fonctionnent aussi (:heart:, :73:, :coffee: – l'info-bulle d'un emoji affiche son code). Le dernier mot du message est converti à l'envoi.",
     "Own station antenna gain": "Gain antenne propre station",
     "Own station antenna height": "Hauteur antenne propre station",
     "Own station antenna type": "Type antenne propre station",
@@ -1675,6 +1675,16 @@
     "Warning: this is a bot command (it starts with -- or >), but the active tab is a group or broadcast. Everybody there will see the command and bots may answer in public.\n\nSend anyway?": "Attention : ceci est une commande de bot (elle commence par -- ou >), mais l’onglet actif est un groupe ou un broadcast. Tout le monde verra la commande et des bots peuvent répondre publiquement.\n\nEnvoyer quand même ?",
     "Tab bar: always one row (click to change)": "Barre d'onglets : toujours une ligne (cliquer pour changer)",
     "Tab bar: always wrapped (click to change)": "Barre d'onglets : toujours sur plusieurs lignes (cliquer pour changer)",
-    "Tab bar: automatic – one row only with many tabs (click to change)": "Barre d'onglets : automatique – une ligne seulement avec beaucoup d'onglets (cliquer pour changer)"
+    "Tab bar: automatic – one row only with many tabs (click to change)": "Barre d'onglets : automatique – une ligne seulement avec beaucoup d'onglets (cliquer pour changer)",
+    "Insert emoji": "Insérer un emoji",
+    "Recently used": "Utilisés récemment",
+    "Faces": "Visages",
+    "Gestures": "Gestes",
+    "Tech": "Technique",
+    "Ham radio": "Radioamateur",
+    "Weather & nature": "Météo et nature",
+    "Travel & places": "Voyages et lieux",
+    "Food & drink": "Nourriture et boissons",
+    "Symbols": "Symboles"
   }
 }

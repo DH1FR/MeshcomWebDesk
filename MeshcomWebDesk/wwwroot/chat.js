@@ -700,6 +700,31 @@ window.meshcomChat = (function () {
             if (counter) updateSendCounter(counter, el.value);
         },
 
+        // ── SendBar: Emoji-Picker. Zuletzt benutzte Emojis liegen im Browser (localStorage), neueste zuerst ──
+        getRecentEmojis: () => {
+            try {
+                var a = JSON.parse(lsGet('meshcom-emoji-recent') || '[]');
+                return Array.isArray(a) ? a.filter(function (s) { return typeof s === 'string'; }).slice(0, 16) : [];
+            } catch (e) { return []; }
+        },
+
+        // Fügt ein Emoji an der Cursorposition ein. Passt es nicht mehr in 149 Zeichen, passiert nichts
+        // (insertAtCursor würde mitten im Surrogatpaar abschneiden und ein kaputtes Zeichen hinterlassen).
+        insertEmoji: (id, emoji, maxLength) => {
+            var el = document.getElementById(id);
+            if (!el) return;
+            if (maxLength && el.value.length - (el.selectionEnd - el.selectionStart) + emoji.length > maxLength) {
+                el.focus();
+                return;
+            }
+            window.meshcomChat.insertAtCursor(id, emoji, maxLength);
+            try {
+                var list = window.meshcomChat.getRecentEmojis().filter(function (s) { return s !== emoji; });
+                list.unshift(emoji);
+                lsSet('meshcom-emoji-recent', JSON.stringify(list.slice(0, 16)));
+            } catch (e) { }
+        },
+
         // ── SendBar: fügt einen QuickText an der Cursorposition ein (mit Leerzeichen davor/danach, falls nötig) ──
         insertQuickTextAtCursor: (id, text, maxLength) => {
             var el = document.getElementById(id);

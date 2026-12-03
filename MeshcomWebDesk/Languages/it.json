@@ -670,7 +670,7 @@
     "Own QTH Locator": "Proprio locator QTH",
     "Own sent messages are displayed on the left instead of the right": "I messaggi inviati da te vengono mostrati a sinistra invece che a destra",
     "Convert emoticons to emoji": "Converti le emoticon in emoji",
-    "While typing, e.g. ;-) becomes 😉 after the space, :-) becomes 🙂, <3 becomes ❤️. The last word of a message is converted when it is sent.": "Durante la digitazione, ad es. ;-) diventa 😉 dopo lo spazio, :-) diventa 🙂, <3 diventa ❤️. L'ultima parola del messaggio viene convertita all'invio.",
+    "While typing, e.g. ;-) becomes 😉 after the space, :-) becomes 🙂, <3 becomes ❤️. The shortcodes of the emoji picker work too (:heart:, :73:, :coffee: – the tooltip of an emoji shows its code). The last word of a message is converted when it is sent.": "Durante la digitazione, ad es. ;-) diventa 😉 dopo lo spazio, :-) diventa 🙂, <3 diventa ❤️. Funzionano anche i codici brevi del selettore di emoji (:heart:, :73:, :coffee: – il tooltip di un'emoji mostra il suo codice). L'ultima parola del messaggio viene convertita all'invio.",
     "Own station antenna gain": "Guadagno dell'antenna della propria stazione",
     "Own station antenna height": "Altezza dell'antenna della propria stazione",
     "Own station antenna type": "Tipo di antenna della propria stazione",
@@ -1651,6 +1651,16 @@
     "Warning: this is a bot command (it starts with -- or >), but the active tab is a group or broadcast. Everybody there will see the command and bots may answer in public.\n\nSend anyway?": "Attenzione: questo è un comando bot (inizia con -- o >), ma la scheda attiva è un gruppo o un broadcast. Tutti vedranno il comando e i bot potrebbero rispondere in pubblico.\n\nInviare comunque?",
     "Tab bar: always one row (click to change)": "Barra delle schede: sempre una riga (clic per cambiare)",
     "Tab bar: always wrapped (click to change)": "Barra delle schede: sempre su più righe (clic per cambiare)",
-    "Tab bar: automatic – one row only with many tabs (click to change)": "Barra delle schede: automatica – una riga solo con molte schede (clic per cambiare)"
+    "Tab bar: automatic – one row only with many tabs (click to change)": "Barra delle schede: automatica – una riga solo con molte schede (clic per cambiare)",
+    "Insert emoji": "Inserisci emoji",
+    "Recently used": "Usate di recente",
+    "Faces": "Volti",
+    "Gestures": "Gesti",
+    "Tech": "Tecnica",
+    "Ham radio": "Radioamatori",
+    "Weather & nature": "Meteo e natura",
+    "Travel & places": "Viaggi e luoghi",
+    "Food & drink": "Cibo e bevande",
+    "Symbols": "Simboli"
   }
 }
