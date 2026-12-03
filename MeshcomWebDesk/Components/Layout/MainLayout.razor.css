@@ -207,4 +207,58 @@
     ::deep .app-nav-link {
         padding: 6px 8px;
     }
+    /* every pixel counts: with all links the bar needs ~380px, so the side margins and gaps shrink
+       (375px wide phones then fit without scrolling) */
+    .app-header {
+        padding-left: 6px;
+        padding-right: 6px;
+    }
+    .app-nav {
+        gap: 2px;
+    }
+}
+
+/* ── Top navigation: never cut off ─────────────────────────────────────────────────────────────────────────────
+   chat.js (navigation block at the end) hides the labels (data-icons) when they do not fit. If even the icons do not
+   fit, the bar scrolls sideways instead of being clipped; data-more-start / data-more-end fade the edge that still
+   has links. The name on the left keeps its width, the bar gives way. */
+.app-header-brand {
+    flex-shrink: 0;
+}
+
+.app-nav {
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+}
+
+.app-nav::-webkit-scrollbar {
+    display: none;
+}
+
+::deep .app-nav-link {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.app-nav[data-icons] ::deep .nav-label {
+    display: none;
+}
+
+.app-nav[data-more-end] {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+}
+
+.app-nav[data-more-start] {
+    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(to left, #000 calc(100% - 24px), transparent);
+}
+
+.app-nav[data-more-start][data-more-end] {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
 }

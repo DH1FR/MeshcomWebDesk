@@ -8,6 +8,9 @@
 - **Emoji font fallback** – the page now names *Segoe UI Emoji*, *Apple Color Emoji* and *Noto Color Emoji*, so emoji come out in colour instead of as monochrome symbols. The manual explains what to install on Linux (`fonts-noto-color-emoji`) if boxes appear.
 - **👤 Names in the MH list without QRZ.com** – the *Name / Location* column now shows the first name that operators enter on their node (field *Operator* of the MeshCom gateway pages), so a QRZ.com account is no longer needed. Only entries that look like a first name are used (no places, locators, frequencies or device texts, none from club / relay callsigns such as DB0xxx); the lowest SSID wins. With QRZ.com on, the home location is added and QRZ.com fills in where the network has no name. The names are loaded on demand (every 30 minutes at most) and kept in memory only.
 
+### Bugfixes
+- **📱 Menu bar cut off on narrow screens** – on phones and tablets (and in narrow browser windows) the top menu bar could be wider than the screen, so the last entries (*Clear*, *About*, *Help*) could not be reached without turning the device; the switch to icons only happened at a fixed width (600 px) and ignored how many links there were (*Web* and *NET Console* are optional) or how long the texts are (translations). Now WebDesk measures the real space: the labels disappear as soon as they do not fit, and if even the icons do not fit (e.g. a 360 px phone with all links) the bar scrolls sideways – by finger or mouse wheel, with a fade at the edge that still has links, and the current page is scrolled into view. On phones the side margins and gaps are a little smaller, so 375 px wide phones show all standard links without scrolling.
+
 ---
 
 ## [1.19.1] – 2026-11-30
