@@ -43,6 +43,37 @@
             </div>
         </div>
     }
+    @if (_emojiOpen)
+    {
+        <div class="var-flyout emoji-flyout">
+            <div class="var-head">
+                <div class="emoji-tabs">
+                    @if (_emojiRecent.Count > 0)
+                    {
+                        <button class="emoji-tab @(_emojiCat < 0 ? "emoji-tab-active" : "")"
+                                title="@Loc.T("Zuletzt benutzt", "Recently used")"
+                                @onclick="() => SelectEmojiCategoryAsync(-1)">🕘</button>
+                    }
+                    @for (var i = 0; i < EmojiCatalog.Categories.Count; i++)
+                    {
+                        var idx = i;
+                        var cat = EmojiCatalog.Categories[i];
+                        <button class="emoji-tab @(_emojiCat == idx ? "emoji-tab-active" : "")"
+                                title="@Loc.T(cat.De, cat.En)"
+                                @onclick="() => SelectEmojiCategoryAsync(idx)">@cat.Icon</button>
+                    }
+                </div>
+                <button class="quicktext-close" @onclick="CloseEmojiFlyout" title="@Loc.T("Schließen", "Close")">✕</button>
+            </div>
+            <div class="emoji-grid">
+                @foreach (var e in CurrentEmojis())
+                {
+                    var emoji = e;
+                    <button class="emoji-btn" title="@emoji.Tooltip" @onclick="() => InsertEmojiAsync(emoji.Emoji)">@emoji.Emoji</button>
+                }
+            </div>
+        </div>
+    }
     <div class="send-bar">
         @if (_quickTexts.Count > 0)
         {
@@ -53,6 +84,10 @@
         <button class="btn-quicktext @(_varFlyoutOpen ? "btn-quicktext-active" : "")"
                 @onclick="ToggleVarFlyout"
                 title="@Loc.T("Variable einfügen", "Insert variable")">@("{}")</button>
+        @* Hidden by CSS on touch devices (phone/tablet have their own emoji keyboard) *@
+        <button class="btn-quicktext btn-emoji @(_emojiOpen ? "btn-quicktext-active" : "")"
+                @onclick="ToggleEmojiFlyoutAsync"
+                title="@Loc.T("Emoji einfügen", "Insert emoji")">😀</button>
         <textarea id="send-bar-input"
                   placeholder="@Loc.T("Nachricht eingeben...", "Enter message...")"
                   maxlength="149"
@@ -204,7 +239,55 @@
 
     private void ForceRerender() { _rendered = false; StateHasChanged(); }
 
-    private void ToggleFlyout() { _flyoutOpen = !_flyoutOpen; if (_flyoutOpen) _varFlyoutOpen = false; ForceRerender(); }
+    private void ToggleFlyout() { _flyoutOpen = !_flyoutOpen; if (_flyoutOpen) { _varFlyoutOpen = false; _emojiOpen = false; } ForceRerender(); }
+
+    // ── Emoji picker (😀): for systems without an emoji keyboard (RDP, Windows Server, Linux, Pi) ──
+    private bool _emojiOpen;
+    private int  _emojiCat;                                  // index into EmojiCatalog.Categories, -1 = recently used
+    private List<EmojiEntry> _emojiRecent = [];              // from the browser (localStorage), newest first
+
+    private IEnumerable<EmojiEntry> CurrentEmojis() =>
+        _emojiCat < 0 ? _emojiRecent : EmojiCatalog.Categories[Math.Clamp(_emojiCat, 0, EmojiCatalog.Categories.Count - 1)].Items;
+
+    private void CloseEmojiFlyout() { _emojiOpen = false; ForceRerender(); }
+
+    private async Task ToggleEmojiFlyoutAsync()
+    {
+        if (_emojiOpen) { CloseEmojiFlyout(); return; }
+        _flyoutOpen = false;
+        _varFlyoutOpen = false;
+        await LoadRecentEmojisAsync();
+        _emojiCat = _emojiRecent.Count > 0 ? -1 : 0;
+        _emojiOpen = true;
+        ForceRerender();
+    }
+
+    private async Task SelectEmojiCategoryAsync(int cat)
+    {
+        await LoadRecentEmojisAsync();
+        _emojiCat = cat < 0 && _emojiRecent.Count == 0 ? 0 : cat;
+        ForceRerender();
+    }
+
+    private async Task LoadRecentEmojisAsync()
+    {
+        try
+        {
+            var raw = await JS.InvokeAsync<string[]>("meshcomChat.getRecentEmojis");
+            _emojiRecent = raw.Select(EmojiCatalog.Find).OfType<EmojiEntry>().ToList();
+        }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException or JSDisconnectedException or TaskCanceledException)
+        {
+            _emojiRecent = [];
+        }
+    }
+
+    /// <summary>Inserts the emoji at the cursor; the picker stays open so several can be added in a row.</summary>
+    private async Task InsertEmojiAsync(string emoji)
+    {
+        _rendered = true;   // no re-render needed: the text lives in the browser, the picker stays as it is
+        await JS.InvokeVoidAsync("meshcomChat.insertEmoji", "send-bar-input", emoji, MaxLength);
+    }
 
     // ── Variable picker ({}): inserts the CURRENT VALUE of a variable at the cursor ──
     private sealed record VarItem(string Token, string De, string En, string Value = "");
@@ -251,6 +334,7 @@
     {
         if (_varFlyoutOpen) { CloseVarFlyout(); return; }
         _flyoutOpen = false;
+        _emojiOpen = false;
 
         // open at once with the cheap values; the slow ones follow below
         var items = new List<VarItem>(VarDefs.Length);

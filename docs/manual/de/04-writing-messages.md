@@ -48,9 +48,25 @@ Du kannst ihn vor dem Senden noch anpassen. Variablen sind erlaubt.
 - Mit **Export** und **Import** sicherst du die Liste in einer Datei (`MeshComWebDesk-quick-texts.json`) oder gibst sie an
   andere Funkamateure weiter. Ein Import ersetzt die vorhandene Liste.
 
+## Emoji-Auswahl: 😀
+
+Fehlt deinem Rechner eine Emoji-Tastatur (Remote-Desktop, Windows Server, manche Linux-Desktops, Raspberry Pi), öffnest du mit dem
+Knopf **😀** neben **{}** eine Auswahl. Oben wechselst du die Gruppe (🕘 zuletzt benutzt, Gesichter, Gesten, **Amateurfunk**, Technik,
+Wetter, Orte, Essen, Symbole), ein Klick fügt das Emoji an der Cursor-Position ein. Die Auswahl bleibt offen, so setzt du mehrere hintereinander.
+
+- Der Tooltip zeigt den **Kurzcode** (z. B. `:heart:`, `:coffee:`, `:73:`) und die **Bytes**, die das Emoji im Funkpaket kostet.
+  Ein Emoji braucht meist 12 Bytes; im Paket stehen etwa 200 Bytes zur Verfügung, rund 16 Emojis passen also in eine Nachricht.
+  Der Zähler **X/149** rechnet das mit.
+- Die Gruppe **Amateurfunk** hat Bilder mit Funk-Bezug: 📡 Antenne, 📻 Funkgerät, 🗼 Mast oder Relais, 🎙️ Sprechfunk, 🌐 DX, 🌌 Moonbounce, 🚨 Notfunk, 📬 QSL, ⛰️ SOTA, ⛺ Fieldday. Ein eigenes Amateurfunk-Emoji gibt es in Unicode nicht. Zusätzlich gibt es `:73:` (👋), `:88:` (😘) und `:pota:` (🌳).
+- Die Kurzcodes kannst du auch tippen: `:heart:` wird nach dem Leerzeichen zu ❤️ (gleiche Einstellung wie die Emoticons, siehe unten).
+- Auf Handy und Tablet fehlt der Knopf, dort gibt es die Emoji-Tastatur des Geräts. Die Auswahl enthält nur einfache Emojis
+  ohne Hautfarben, die auch ältere Systeme darstellen.
+- **Linux:** Zeigt dein System Kästchen ☐ statt Emojis, fehlt die Schrift. Installiere sie mit `sudo apt install fonts-noto-color-emoji`
+  und starte den Browser neu.
+
 ## Emoticons werden zu Emojis
 
-Texte wie `;-)`, `:D` oder `<3` wandelt WebDesk in Emojis um: schon beim Tippen, sobald du ein Leerzeichen setzt, und beim
+Texte wie `;-)`, `:D`, `<3` oder die Kurzcodes aus der Emoji-Auswahl (`:heart:`) wandelt WebDesk in Emojis um: schon beim Tippen, sobald du ein Leerzeichen setzt, und beim
 Senden für das letzte Wort. Das ist standardmäßig an und lässt sich unter **Einstellungen → Chat & Anzeige → Chat & Monitor** mit
 **Emoticons in Emojis umwandeln** ausschalten. Es funktioniert auch auf der iPhone-Tastatur.
 
