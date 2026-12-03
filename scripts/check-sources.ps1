@@ -65,6 +65,7 @@ foreach ($k in $presets.Keys) {
     if ($rows.Count -eq 0) { Show FAIL "$k nodes.html: 0 rows matched - markup changed?"; $fail++; continue }
     $newest = ($rows | ForEach-Object { [datetime]::Parse(($_.Groups['t'].Value -replace '\s+', ' '), [cultureinfo]::InvariantCulture) } | Measure-Object -Maximum).Maximum
     $ageH = ((Get-Date) - $newest).TotalHours   # server prints local time; rough check only
+    if ($p.Html -notmatch '>\s*Operator\s*</th>' -or $p.Html -notmatch '>\s*CALL\s*</th>') { Show WARN "$k nodes.html: header 'CALL' / 'Operator' not found - operator names (MH list) will be missing" }
     if ([math]::Abs($ageH) -gt 6) { Show WARN "$k nodes.html: $($rows.Count) rows, newest entry $newest (age ~$([math]::Round($ageH,1)) h)" }
     else { Show OK "$k nodes.html: $($rows.Count) rows, newest $newest" }
 }

@@ -10,6 +10,8 @@ standardmäßig aus. Änderungen gelten sofort, ohne Neustart.
 Mit einem kostenlosen [QRZ.com](https://www.qrz.com/register)-Konto (Benutzername und Passwort, kein eigener Schlüssel)
 holt WebDesk **Vorname und Wohnort** der Funkamateure.
 
+- In der **MH-Liste** hat der Name aus den Gateway-Seiten des MeshCom-Netzes (Feld *Operator*) Vorrang; QRZ.com ergänzt Wohnort und
+  springt ein, wenn dort kein Name steht.
 - Ohne SSID gesucht: `DH1FR-2` wird als `DH1FR` nachgeschlagen. Jedes Rufzeichen wird pro Sitzung nur einmal abgefragt.
 - Die Angaben erscheinen in der **MH-Liste** (Spalte Name / Ort), als **Hinweis** über Rufzeichen im Chat und im Monitor und im
   **Fenster auf der Karte**. Sie stehen auch als `{dest-name}` und `{dest-loc}` für Texte zur Verfügung.

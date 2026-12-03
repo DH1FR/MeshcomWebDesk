@@ -91,7 +91,7 @@ html, body {
     height: 100%;
     overflow: hidden;
     overscroll-behavior: none;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
     font-size: 14px;
     background: var(--bg-base);
     color: var(--text);
@@ -362,8 +362,12 @@ h1:focus {
     background: var(--bg-panel);
     border: 1px solid var(--accent);
     border-top: none;
-    max-height: 320px;
+    border-bottom-right-radius: 6px;
+    width: min(440px, 100%);   /* compact, like the {} variable picker – not full width */
+    box-sizing: border-box;
+    max-height: min(240px, 40vh);
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     box-shadow: 0 6px 16px rgba(0,0,0,0.5);
     z-index: 200;
 }
@@ -372,11 +376,11 @@ h1:focus {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 7px 12px;
+    padding: 3px 10px;
     font-size: 12px;
-    font-weight: 600;
-    color: var(--link-hover);
-    background: var(--accent);
+    color: var(--text-muted);
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border-strong);
     position: sticky;
     top: 0;
 }
@@ -404,10 +408,10 @@ h1:focus {
     justify-content: space-between;
     align-items: center;
     width: 100%;
-    padding: 7px 12px;
+    padding: 5px 10px;
     background: none;
     border: none;
-    border-bottom: 1px solid #1e2d45;
+    border-bottom: 1px solid var(--border-strong);
     color: var(--text);
     cursor: pointer;
     text-align: left;
@@ -851,6 +855,44 @@ h1:focus {
 .var-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .var-value { flex: 0 1 45%; min-width: 0; text-align: right; font-family: monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 html[data-display="compact"] .var-list { max-height: 34vh; }
+
+/* 😀 emoji picker: same frame as the {} picker, category tabs in the header, grid of emoji below */
+.emoji-tabs { display: flex; flex-wrap: wrap; gap: 2px; min-width: 0; }
+.emoji-tab, .emoji-btn { font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; }
+.emoji-tab {
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 16px;
+    line-height: 1.3;
+    cursor: pointer;
+}
+.emoji-tab:hover { background: var(--btn-hover-bg); }
+.emoji-tab-active { background: var(--btn-hover-bg); border-color: var(--btn-border); }
+.emoji-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+    height: min(200px, 30vh);   /* fixed, so the tabs do not jump when a short category is shown */
+    align-content: start;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 4px;
+}
+.emoji-btn {
+    background: none;
+    border: 0;
+    border-radius: 4px;
+    padding: 5px 0;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+.emoji-btn:hover { background: var(--btn-hover-bg); }
+html[data-display="compact"] .emoji-grid { height: 34vh; }
+/* Phones and tablets (primary input = touch, no hover) have their own emoji keyboard – no button needed.
+   A touch notebook (primary input = mouse/trackpad) keeps it. */
+@media (hover: none) and (pointer: coarse) { .btn-emoji { display: none; } }
 
 /* ⚡ Button in SendBar */
 .btn-quicktext {

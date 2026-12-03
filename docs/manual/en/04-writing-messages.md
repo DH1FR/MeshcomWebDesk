@@ -47,9 +47,25 @@ still adjust it before sending. Variables are allowed.
 - With **Export** and **Import** you back up the list in a file (`MeshComWebDesk-quick-texts.json`) or share it with other
   operators. An import replaces the existing list.
 
+## Emoji picker: 😀
+
+If your computer has no emoji keyboard (remote desktop, Windows Server, some Linux desktops, Raspberry Pi), the **😀** button next to
+**{}** opens a picker. The tabs on top switch the group (🕘 recently used, faces, gestures, **ham radio**, tech, weather, places,
+food, symbols); a click inserts the emoji at the cursor position. The picker stays open, so you can add several in a row.
+
+- The tooltip shows the **shortcode** (e.g. `:heart:`, `:coffee:`, `:73:`) and the **bytes** the emoji costs in the radio packet.
+  An emoji usually takes 12 bytes; a packet has about 200 bytes, so roughly 16 emoji fit into one message. The **X/149** counter
+  takes this into account.
+- The **Ham radio** group has pictures with a radio connection: 📡 antenna, 📻 radio, 🗼 mast or relay, 🎙️ voice, 🌐 DX, 🌌 moonbounce, 🚨 emergency, 📬 QSL, ⛰️ SOTA, ⛺ field day. Unicode has no emoji of its own for amateur radio. In addition there are `:73:` (👋), `:88:` (😘) and `:pota:` (🌳).
+- You can also type the shortcodes: `:heart:` becomes ❤️ after the space (same setting as the emoticons, see below).
+- On phones and tablets the button is not shown, because the device has its own emoji keyboard. The picker only contains simple
+  emoji without skin tones, which older systems can draw as well.
+- **Linux:** if your system shows boxes ☐ instead of emoji, the font is missing. Install it with
+  `sudo apt install fonts-noto-color-emoji` and restart the browser.
+
 ## Emoticons become emoji
 
-WebDesk converts texts such as `;-)`, `:D` or `<3` into emoji: while you type, as soon as you press the space bar, and for
+WebDesk converts texts such as `;-)`, `:D`, `<3` or the shortcodes of the emoji picker (`:heart:`) into emoji: while you type, as soon as you press the space bar, and for
 the last word when sending. This is on by default and can be switched off under
 **Settings → Chat & display → Chat & Monitor** with **Convert emoticons to emoji**. It also works on the iPhone keyboard.
 

@@ -10,6 +10,8 @@ Changes apply immediately, without a restart.
 With a free [QRZ.com](https://www.qrz.com/register) account (user name and password, no separate key) WebDesk fetches the
 **first name and home location** of radio amateurs.
 
+- In the **MH list** the name from the MeshCom gateway pages (field *Operator*) comes first; QRZ.com adds the home location
+  and fills in when there is no name there.
 - Looked up without the SSID: `DH1FR-2` is looked up as `DH1FR`. Each callsign is queried only once per session.
 - The data appears in the **MH list** (Name / Location column), as a **hint** over callsigns in the chat and in the monitor and
   in the **window on the map**. It is also available as `{dest-name}` and `{dest-loc}` for texts.

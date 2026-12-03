@@ -33,18 +33,18 @@ Built with **.NET 10** and **Blazor Interactive Server**.
 
 ---
 
-## 🆕 What's New in v1.19.1
+## 🆕 What's New in v1.19.2
 
 ### ✨ Features
-- **Live view on the map (⚡ Live)** – when a packet arrives (message, position, telemetry, ACK), the map highlights its path for a few seconds: from the sender over the relays to your node, with a label such as `DL1AAA-1 → * · MSG` and a dot running along the line. Colour by type: blue message, green position, purple telemetry, gold ACK. Only hops whose position is known are drawn. The animation uses a fixed duration and is **only a visual aid** – WebDesk knows when the packet arrived, not how long it spent on each hop. The **⚡ Live** button in the map's bar switches it off (remembered in the browser); it works only while the map page is open, shows at most 20 paths at a time, is skipped in a hidden tab and respects the system setting *reduce motion*.
+- **😀 Emoji picker in the send bar** – for computers without an emoji keyboard (remote desktop, Windows Server, Linux, Raspberry Pi): the **😀** button next to **{}** opens a picker with more than 200 emoji in eight groups – including a **Ham radio** group (📡 📻 🗼 🎙️ 🌐 🌌 🚨 📬 ⛰️ ⛺ …) – plus a *recently used* tab (remembered in the browser). A click inserts the emoji at the cursor; the picker stays open for several in a row. The tooltip shows the `:shortcode:` and what the emoji costs in the packet (usually 12 bytes). Only simple emoji (no skin tones, nothing newer than Unicode Emoji 11), so Windows 10 and older Linux fonts draw them. Hidden on phones and tablets, which have an emoji keyboard of their own. No external library, works offline.
+- **`:shortcodes:` become emoji** – with *Convert emoticons to emoji* switched on, texts such as `:heart:`, `:coffee:`, `:73:`, `:88:`, `:qsl:`, `:sota:` or `:mast:` are converted as well (like `;-)`), while typing and when sending.
+- **Emoji font fallback** – the page now names *Segoe UI Emoji*, *Apple Color Emoji* and *Noto Color Emoji*, so emoji come out in colour instead of as monochrome symbols. The manual explains what to install on Linux (`fonts-noto-color-emoji`) if boxes appear.
 
 ### 🔧 Improvements
-- **⇄ Tab bar mode** – the new button at the far left of the tab bar switches the tab bar between *auto* (⇄ A, one row only when many tabs are open), *always one row* (⇄ 1) and *always wrapped* (☰). Remembered per browser.
-- **🖱️ Mouse wheel scrolls the tab bar** – with many tabs open (one-row view) the wheel over the tabs scrolls sideways, so no touch display is needed.
-- **📍 100 km button on the map** – next to *50 km* and *25 km*, zooms the map to a radius of 100 km around your station.
-- **External commands work without a license** – external scripts for bot commands and calendar beacons no longer need a license key. The 🔒 hints in the settings and the "requires a license" reply are gone. WebDesk is completely free; the callsign license (PayPal donation) only shows your callsign in the header.
-- **Clearer license hint** – the header now says **☕ License with callsign?** instead of "Free – License via PayPal?", which could be misread as a limitation. The ☕ icon stays when the window is narrow; a click still leads to the support section, and the tooltip explains how to get a license.
-- **User manual completed and corrected** – new: *Charts*, *Web pages*, reading and correcting the node settings over the net console, data retention and the UDP retry. Corrected: the signal colours on the map (green better than −105 dBm, yellow better than −115 dBm; SNR counts too) and the name of the 🔍 *Check* button.
+- **👤 Names in the MH list without QRZ.com** – the *Name / Location* column now shows the first name that operators enter on their node (field *Operator* of the MeshCom gateway pages), so a QRZ.com account is no longer needed. Only entries that look like a first name are used (no places, locators, frequencies or device texts, none from club / relay callsigns such as DB0xxx); the lowest SSID wins. With QRZ.com on, the home location is added and QRZ.com fills in where the network has no name. The names are loaded on demand (every 30 minutes at most) and kept in memory only.
+
+### 🔧 Bug Fixes
+- **📱 Menu bar cut off on narrow screens** – on phones and tablets (and in narrow browser windows) the top menu bar could be wider than the screen, so the last entries (*Clear*, *About*, *Help*) could not be reached without turning the device; the switch to icons only happened at a fixed width (600 px) and ignored how many links there were (*Web* and *NET Console* are optional) or how long the texts are (translations). Now WebDesk measures the real space: the labels disappear as soon as they do not fit, and if even the icons do not fit (e.g. a 360 px phone with all links) the bar scrolls sideways – by finger or mouse wheel, with a fade at the edge that still has links, and the current page is scrolled into view. On phones the side margins and gaps are a little smaller, so 375 px wide phones show all standard links without scrolling.
 
 ---
 

@@ -700,6 +700,31 @@ window.meshcomChat = (function () {
             if (counter) updateSendCounter(counter, el.value);
         },
 
+        // ── SendBar: Emoji-Picker. Zuletzt benutzte Emojis liegen im Browser (localStorage), neueste zuerst ──
+        getRecentEmojis: () => {
+            try {
+                var a = JSON.parse(lsGet('meshcom-emoji-recent') || '[]');
+                return Array.isArray(a) ? a.filter(function (s) { return typeof s === 'string'; }).slice(0, 16) : [];
+            } catch (e) { return []; }
+        },
+
+        // Fügt ein Emoji an der Cursorposition ein. Passt es nicht mehr in 149 Zeichen, passiert nichts
+        // (insertAtCursor würde mitten im Surrogatpaar abschneiden und ein kaputtes Zeichen hinterlassen).
+        insertEmoji: (id, emoji, maxLength) => {
+            var el = document.getElementById(id);
+            if (!el) return;
+            if (maxLength && el.value.length - (el.selectionEnd - el.selectionStart) + emoji.length > maxLength) {
+                el.focus();
+                return;
+            }
+            window.meshcomChat.insertAtCursor(id, emoji, maxLength);
+            try {
+                var list = window.meshcomChat.getRecentEmojis().filter(function (s) { return s !== emoji; });
+                list.unshift(emoji);
+                lsSet('meshcom-emoji-recent', JSON.stringify(list.slice(0, 16)));
+            } catch (e) { }
+        },
+
         // ── SendBar: fügt einen QuickText an der Cursorposition ein (mit Leerzeichen davor/danach, falls nötig) ──
         insertQuickTextAtCursor: (id, text, maxLength) => {
             var el = document.getElementById(id);
@@ -1055,3 +1080,77 @@ window.positionCallsignPopup = function (wrapEl) {
         card.style.bottom = '100%';
     }
 };
+
+// ── Navigation bar (top right): icons only when the labels do not fit; scrollable as a last resort ──
+// The layout is static (server-rendered), so this runs on its own: it measures the real space instead of guessing with a
+// fixed breakpoint, so it also copes with the optional Web / NET Console links, longer translations, big fonts and tablets.
+//  1. Labels do not fit  → data-icons on .app-nav (CSS hides the labels).
+//  2. Icons do not fit either (e.g. a 360px phone with all links) → the bar scrolls sideways (touch, mouse wheel);
+//     data-more-start / data-more-end fade the edge that still has links, the active link is scrolled into view.
+(function () {
+    var bound = null, ro = null, mo = null, queued = false;
+
+    function edges(n) {
+        var max = n.scrollWidth - n.clientWidth;
+        n.toggleAttribute('data-more-start', max > 1 && n.scrollLeft > 1);
+        n.toggleAttribute('data-more-end',   max > 1 && n.scrollLeft < max - 1);
+    }
+
+    function showActive(n) {
+        if (n.scrollWidth <= n.clientWidth + 1) return;
+        var a = n.querySelector('.active');
+        if (!a) return;
+        var nr = n.getBoundingClientRect(), ar = a.getBoundingClientRect();
+        if (ar.left < nr.left || ar.right > nr.right)
+            n.scrollLeft += (ar.left + ar.width / 2) - (nr.left + nr.width / 2);
+    }
+
+    function bind(n) {
+        if (ro) ro.disconnect();
+        if (mo) mo.disconnect();
+        bound = n;
+        if (window.ResizeObserver) {
+            ro = new ResizeObserver(schedule);
+            ro.observe(n);
+            if (n.parentElement) ro.observe(n.parentElement);
+        }
+        if (window.MutationObserver) {
+            // link added/removed, label text changed, route changed (NavLink toggles "active")
+            mo = new MutationObserver(schedule);
+            mo.observe(n, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] });
+        }
+        n.addEventListener('scroll', function () { edges(n); }, { passive: true });
+        // mouse wheel over the bar scrolls it sideways (desktop with a narrow window)
+        n.addEventListener('wheel', function (e) {
+            if (n.scrollWidth <= n.clientWidth + 1 || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+            n.scrollLeft += e.deltaY;
+            e.preventDefault();
+        }, { passive: false });
+    }
+
+    function fit() {
+        queued = false;
+        var n = document.querySelector('.app-nav');
+        if (!n) return;
+        if (n !== bound) bind(n);
+        // measure with labels first; both attribute changes happen before the next paint, so nothing flickers
+        n.removeAttribute('data-icons');
+        if (n.scrollWidth > n.clientWidth + 1) n.setAttribute('data-icons', '');
+        edges(n);
+        showActive(n);
+    }
+
+    function schedule() {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(fit);
+    }
+
+    window.addEventListener('resize', schedule);
+    window.addEventListener('orientationchange', schedule);
+    window.addEventListener('load', schedule);
+    document.addEventListener('DOMContentLoaded', schedule);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+    try { if (window.Blazor && Blazor.addEventListener) Blazor.addEventListener('enhancedload', schedule); } catch (e) { }
+    schedule();
+})();

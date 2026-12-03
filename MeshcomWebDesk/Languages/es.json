@@ -670,7 +670,7 @@
     "Own QTH Locator": "Localizador QTH propio",
     "Own sent messages are displayed on the left instead of the right": "Tus mensajes enviados se muestran a la izquierda en lugar de a la derecha",
     "Convert emoticons to emoji": "Convertir emoticonos en emojis",
-    "While typing, e.g. ;-) becomes 😉 after the space, :-) becomes 🙂, <3 becomes ❤️. The last word of a message is converted when it is sent.": "Al escribir, p. ej. ;-) se convierte en 😉 tras el espacio, :-) en 🙂, <3 en ❤️. La última palabra del mensaje se convierte al enviarlo.",
+    "While typing, e.g. ;-) becomes 😉 after the space, :-) becomes 🙂, <3 becomes ❤️. The shortcodes of the emoji picker work too (:heart:, :73:, :coffee: – the tooltip of an emoji shows its code). The last word of a message is converted when it is sent.": "Al escribir, p. ej. ;-) se convierte en 😉 tras el espacio, :-) en 🙂, <3 en ❤️. También funcionan los códigos cortos del selector de emojis (:heart:, :73:, :coffee: – el tooltip de un emoji muestra su código). La última palabra del mensaje se convierte al enviarlo.",
     "Own station antenna gain": "Ganancia de la antena de la propia estación",
     "Own station antenna height": "Altura de la antena de la propia estación",
     "Own station antenna type": "Tipo de antena de la propia estación",
@@ -1651,6 +1651,16 @@
     "Warning: this is a bot command (it starts with -- or >), but the active tab is a group or broadcast. Everybody there will see the command and bots may answer in public.\n\nSend anyway?": "Atención: esto es un comando de bot (empieza por -- o >), pero la pestaña activa es un grupo o broadcast. Todos verán el comando y los bots pueden responder en público.\n\n¿Enviar de todos modos?",
     "Tab bar: always one row (click to change)": "Barra de pestañas: siempre una fila (clic para cambiar)",
     "Tab bar: always wrapped (click to change)": "Barra de pestañas: siempre en varias filas (clic para cambiar)",
-    "Tab bar: automatic – one row only with many tabs (click to change)": "Barra de pestañas: automática – una fila solo con muchas pestañas (clic para cambiar)"
+    "Tab bar: automatic – one row only with many tabs (click to change)": "Barra de pestañas: automática – una fila solo con muchas pestañas (clic para cambiar)",
+    "Insert emoji": "Insertar emoji",
+    "Recently used": "Usados recientemente",
+    "Faces": "Caras",
+    "Gestures": "Gestos",
+    "Tech": "Técnica",
+    "Ham radio": "Radioafición",
+    "Weather & nature": "Tiempo y naturaleza",
+    "Travel & places": "Viajes y lugares",
+    "Food & drink": "Comida y bebida",
+    "Symbols": "Símbolos"
   }
 }
