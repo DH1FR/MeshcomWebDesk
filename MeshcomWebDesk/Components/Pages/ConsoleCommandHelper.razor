@@ -418,6 +418,13 @@
         }
     }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // First visit with a connected console: query the status once so the values are filled.
+        if (firstRender)
+            await CmdHelper.EnsureInitialRefreshAsync();
+    }
+
     public void Dispose()
     {
         CmdHelper.OnChange -= HandleChange;
