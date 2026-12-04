@@ -43,6 +43,7 @@ Built with **.NET 10** and **Blazor Interactive Server**.
 ### 🔧 Bug Fixes
 - **🌡️ 0 °C / 0 % for stations without a sensor** – the node always puts `temp1`, `temp2` and `hum` into its EXTUDP telemetry and uses `0` for “no sensor” (its own APRS text leaves these fields out then). WebDesk took the `0` as a measurement: the map popup showed a false `0.0°C` / `0%`, the history charts drew a flat zero line, and a `0` overwrote the last real value in the MH list. Now `0` (humidity: `0` or less) counts as “no value”. The monitor already hid it.
 - **📡 EXTUDP telemetry could be switched off at exactly 0.0 °C** – WebDesk checks whether the node firmware applies the values by waiting for the echo of what it sent. A value of exactly `0.0` (e.g. an outdoor temperature at the freezing point) cannot come back as a measurement, so the firmware could be wrongly judged “not supported” and EXTUDP telemetry stopped until the next restart. Values of `0` are no longer part of that check.
+- **😀 Emoji button hidden on a touch notebook with mouse** – the emoji picker next to the message field was hidden whenever the browser reported touch as the primary input, which a Surface Pro with a mouse and keyboard still does. It is now hidden only on touch devices with a narrow display (phones); tablets and touch notebooks keep it.
 
 ---
 

@@ -890,9 +890,11 @@ html[data-display="compact"] .var-list { max-height: 34vh; }
 }
 .emoji-btn:hover { background: var(--btn-hover-bg); }
 html[data-display="compact"] .emoji-grid { height: 34vh; }
-/* Phones and tablets (primary input = touch, no hover) have their own emoji keyboard – no button needed.
-   A touch notebook (primary input = mouse/trackpad) keeps it. */
-@media (hover: none) and (pointer: coarse) { .btn-emoji { display: none; } }
+/* Phones have their own emoji keyboard – no button needed. The input media features cannot tell a touch
+   notebook from a tablet: a Surface Pro with keyboard and mouse reports hover:none, pointer:coarse and
+   any-pointer:fine = false in Chrome. So only touch devices with a narrow viewport (phones) lose the button;
+   tablets and touch notebooks keep it. */
+@media (any-hover: none) and (any-pointer: coarse) and (max-width: 700px) { .btn-emoji { display: none; } }
 
 /* ⚡ Button in SendBar */
 .btn-quicktext {
