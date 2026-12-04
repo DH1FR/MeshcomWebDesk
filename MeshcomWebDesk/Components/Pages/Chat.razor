@@ -381,6 +381,7 @@
                     {
                         <span class="mon-content mon-tele">
                             @if (m.Temp1.HasValue && m.Temp1 != 0)  { <span>🌡️ @m.Temp1.Value.ToString("F1")°C</span> }
+                            @if (m.Temp2.HasValue && m.Temp2 != 0)  { <span class="mon-alt" title="@Loc.T("Temperatur 2", "Temperature 2")">&nbsp;·&nbsp;🌡️₂ @m.Temp2.Value.ToString("F1")°C</span> }
                             @if (m.Humidity.HasValue && m.Humidity != 0) { <span class="mon-alt">&nbsp;·&nbsp;💧 @m.Humidity.Value.ToString("F0")%</span> }
                             @if (m.Pressure.HasValue && m.Pressure != 0) { <span class="mon-alt">&nbsp;·&nbsp;🧭 @m.Pressure.Value.ToString("F1") hPa</span> }
                             @if (m.Battery.HasValue) { <span class="mon-alt">&nbsp;·&nbsp;</span><span style="color:@BattColor(m.Battery.Value)"><BatteryIcon Percent="m.Battery.Value" /> @m.Battery%</span> }

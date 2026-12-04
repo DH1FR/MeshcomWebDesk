@@ -48,7 +48,7 @@ public sealed class TelemetryHistoryService
     }
 
     private static readonly HistoryMetric[] SparkMetrics =
-        [HistoryMetric.Temp1, HistoryMetric.Humidity, HistoryMetric.Pressure, HistoryMetric.Battery, HistoryMetric.Rssi, HistoryMetric.Snr];
+        [HistoryMetric.Temp1, HistoryMetric.Temp2, HistoryMetric.Humidity, HistoryMetric.Pressure, HistoryMetric.Battery, HistoryMetric.Rssi, HistoryMetric.Snr];
     private static readonly TimeSpan SparkCacheTime = TimeSpan.FromSeconds(60);
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, (DateTime At, Dictionary<HistoryMetric, SeriesResult> Data)> _sparkCache = new();
 

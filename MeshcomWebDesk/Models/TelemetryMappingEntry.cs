@@ -16,8 +16,8 @@ public class TelemetryMappingEntry
 
     /// <summary>
     /// Optional weather/sensor role. Drives two independent things:
-    /// - "temp"/"humidity"/"pressure" feed the map popup (<see cref="Services.MeshcomUdpService"/>
-    ///   sets Status.OwnTemp/OwnHumidity/OwnPressure for these three roles).
+    /// - "temp"/"temp2"/"humidity"/"pressure" feed the map popup (<see cref="Services.MeshcomUdpService"/>
+    ///   sets Status.OwnTemp/OwnTemp2/OwnHumidity/OwnPressure for these roles).
     /// - Any of the 7 roles below additionally selects which fixed field this value is sent
     ///   as in the native extudp "tele" telegram (see <see cref="MeshcomSettings.TelemetryExtUdpEnabled"/>),
     ///   when <see cref="MeshcomSettings.TelemetryExtUdpEnabled"/> is on. Empty = not sent via extudp.

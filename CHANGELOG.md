@@ -1,5 +1,16 @@
 ﻿# Changelog
 
+## [1.19.3] – unreleased
+
+### Improvements
+- **🌡️₂ Second temperature (OneWire / outdoor probe)** – MeshCom nodes report two temperatures: `temp1` (internal sensor, APRS `/T=`) and `temp2` (OneWire probe such as a DS18B20 or an outdoor sensor, APRS `/O=`, shown as *Tout* on the node's own web page). WebDesk received `temp2` from the EXTUDP telemetry but then dropped it. Now it is kept and shown as **🌡️₂** in the monitor, in the map popups (also for your own station) and in the 24-hour trend lines of the MH card; the large **Charts** page offers it as *Temperature 2*. Over **KISS/TCP** the `/O=` value of position frames is now read as well, which was missing completely. A mapping entry with the role *temp2* (Settings → Telemetry) now also fills your own map popup.
+
+### Bugfixes
+- **🌡️ 0 °C / 0 % for stations without a sensor** – the node always puts `temp1`, `temp2` and `hum` into its EXTUDP telemetry and uses `0` for “no sensor” (its own APRS text leaves these fields out then). WebDesk took the `0` as a measurement: the map popup showed a false `0.0°C` / `0%`, the history charts drew a flat zero line, and a `0` overwrote the last real value in the MH list. Now `0` (humidity: `0` or less) counts as “no value”. The monitor already hid it.
+- **📡 EXTUDP telemetry could be switched off at exactly 0.0 °C** – WebDesk checks whether the node firmware applies the values by waiting for the echo of what it sent. A value of exactly `0.0` (e.g. an outdoor temperature at the freezing point) cannot come back as a measurement, so the firmware could be wrongly judged “not supported” and EXTUDP telemetry stopped until the next restart. Values of `0` are no longer part of that check.
+
+---
+
 ## [1.19.2] – 2026-12-03
 
 ### Features

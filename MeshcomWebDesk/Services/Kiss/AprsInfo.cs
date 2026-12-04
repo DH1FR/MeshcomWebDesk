@@ -30,6 +30,7 @@ public sealed class AprsInfoResult
     public double? Pressure       { get; set; }
     public double? Humidity       { get; set; }
     public double? Temperature    { get; set; }
+    public double? Temperature2   { get; set; }   // "/O=" OneWire / outdoor probe
     public string? RelayNodeList  { get; set; }
 }
 
@@ -176,6 +177,7 @@ public static partial class AprsInfo
     [GeneratedRegex(@"/P=(-?\d+(?:\.\d+)?)")]                private static partial Regex PressPattern();
     [GeneratedRegex(@"/H=(-?\d+(?:\.\d+)?)")]                private static partial Regex HumPattern();
     [GeneratedRegex(@"/T=(-?\d+(?:\.\d+)?)")]                private static partial Regex TempPattern();
+    [GeneratedRegex(@"/O=(-?\d+(?:\.\d+)?)")]                private static partial Regex Temp2Pattern();
     [GeneratedRegex(@"/R=([0-9;]+)")]                        private static partial Regex RelayPattern();
 
     private static void ApplyCommentExtensions(AprsInfoResult r, string comment)
@@ -205,6 +207,11 @@ public static partial class AprsInfo
         if (TempPattern().Match(comment) is { Success: true } t &&
             double.TryParse(t.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double temp))
             r.Temperature = temp;
+
+        if (Temp2Pattern().Match(comment) is { Success: true } t2 &&
+            double.TryParse(t2.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double temp2) &&
+            temp2 != 0)   // the firmware only sends "/O=" when the probe value is != 0
+            r.Temperature2 = temp2;
 
         if (RelayPattern().Match(comment) is { Success: true } rel)
             r.RelayNodeList = rel.Groups[1].Value;

@@ -33,18 +33,14 @@ Built with **.NET 10** and **Blazor Interactive Server**.
 
 ---
 
-## 🆕 What's New in v1.19.2
-
-### ✨ Features
-- **😀 Emoji picker in the send bar** – for computers without an emoji keyboard (remote desktop, Windows Server, Linux, Raspberry Pi): the **😀** button next to **{}** opens a picker with more than 200 emoji in eight groups – including a **Ham radio** group (📡 📻 🗼 🎙️ 🌐 🌌 🚨 📬 ⛰️ ⛺ …) – plus a *recently used* tab (remembered in the browser). A click inserts the emoji at the cursor; the picker stays open for several in a row. The tooltip shows the `:shortcode:` and what the emoji costs in the packet (usually 12 bytes). Only simple emoji (no skin tones, nothing newer than Unicode Emoji 11), so Windows 10 and older Linux fonts draw them. Hidden on phones and tablets, which have an emoji keyboard of their own. No external library, works offline.
-- **`:shortcodes:` become emoji** – with *Convert emoticons to emoji* switched on, texts such as `:heart:`, `:coffee:`, `:73:`, `:88:`, `:qsl:`, `:sota:` or `:mast:` are converted as well (like `;-)`), while typing and when sending.
-- **Emoji font fallback** – the page now names *Segoe UI Emoji*, *Apple Color Emoji* and *Noto Color Emoji*, so emoji come out in colour instead of as monochrome symbols. The manual explains what to install on Linux (`fonts-noto-color-emoji`) if boxes appear.
+## 🆕 What's New in v1.19.3 *(unreleased – `dev` branch)*
 
 ### 🔧 Improvements
-- **👤 Names in the MH list without QRZ.com** – the *Name / Location* column now shows the first name that operators enter on their node (field *Operator* of the MeshCom gateway pages), so a QRZ.com account is no longer needed. Only entries that look like a first name are used (no places, locators, frequencies or device texts, none from club / relay callsigns such as DB0xxx); the lowest SSID wins. With QRZ.com on, the home location is added and QRZ.com fills in where the network has no name. The names are loaded on demand (every 30 minutes at most) and kept in memory only.
+- **🌡️₂ Second temperature (OneWire / outdoor probe)** – MeshCom nodes report two temperatures: `temp1` (internal sensor, APRS `/T=`) and `temp2` (OneWire probe such as a DS18B20 or an outdoor sensor, APRS `/O=`, shown as *Tout* on the node's own web page). WebDesk received `temp2` from the EXTUDP telemetry but then dropped it. Now it is kept and shown as **🌡️₂** in the monitor, in the map popups (also for your own station) and in the 24-hour trend lines of the MH card; the large **Charts** page offers it as *Temperature 2*. Over **KISS/TCP** the `/O=` value of position frames is now read as well, which was missing completely. A mapping entry with the role *temp2* (Settings → Telemetry) now also fills your own map popup.
 
 ### 🔧 Bug Fixes
-- **📱 Menu bar cut off on narrow screens** – on phones and tablets (and in narrow browser windows) the top menu bar could be wider than the screen, so the last entries (*Clear*, *About*, *Help*) could not be reached without turning the device; the switch to icons only happened at a fixed width (600 px) and ignored how many links there were (*Web* and *NET Console* are optional) or how long the texts are (translations). Now WebDesk measures the real space: the labels disappear as soon as they do not fit, and if even the icons do not fit (e.g. a 360 px phone with all links) the bar scrolls sideways – by finger or mouse wheel, with a fade at the edge that still has links, and the current page is scrolled into view. On phones the side margins and gaps are a little smaller, so 375 px wide phones show all standard links without scrolling.
+- **🌡️ 0 °C / 0 % for stations without a sensor** – the node always puts `temp1`, `temp2` and `hum` into its EXTUDP telemetry and uses `0` for “no sensor” (its own APRS text leaves these fields out then). WebDesk took the `0` as a measurement: the map popup showed a false `0.0°C` / `0%`, the history charts drew a flat zero line, and a `0` overwrote the last real value in the MH list. Now `0` (humidity: `0` or less) counts as “no value”. The monitor already hid it.
+- **📡 EXTUDP telemetry could be switched off at exactly 0.0 °C** – WebDesk checks whether the node firmware applies the values by waiting for the echo of what it sent. A value of exactly `0.0` (e.g. an outdoor temperature at the freezing point) cannot come back as a measurement, so the firmware could be wrongly judged “not supported” and EXTUDP telemetry stopped until the next restart. Values of `0` are no longer part of that check.
 
 ---
 

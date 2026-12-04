@@ -454,6 +454,7 @@ public sealed class KissClientService : BackgroundService
                 msg.NeighbourCount   = info.NeighbourCount;
                 msg.RelayNodeList    = info.RelayNodeList;
                 msg.Temp1            = info.Temperature;
+                msg.Temp2            = info.Temperature2;
                 msg.Humidity         = info.Humidity;
                 msg.Pressure         = info.Pressure;
 
