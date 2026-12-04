@@ -78,7 +78,7 @@ The card (and the hover popup of a callsign in the chat) also shows small **tren
 
 ## Charts 📈
 
-The menu entry **📈 Charts** shows large line charts. Choose one or more measurements (temperature, humidity, pressure, battery, RSSI, SNR), pick up to five stations from the list (sorted by latest data) and compare them in one chart. **➕ Add another chart** adds further blocks below, each with its own stations and measurements; all share the time range (24 hours up to 90 days). Hover over a point for the exact value and time. Your selection is remembered in the browser.
+The menu entry **📈 Charts** shows large line charts. Choose one or more measurements (temperature, humidity, pressure, battery, RSSI, SNR), pick up to five stations from the list (sorted by latest data) and compare them in one chart. **➕ Add another chart** adds further blocks below, each with its own stations and measurements; all share the time range (24 hours up to 90 days). Click (or tap) a point to mark it: the station, time and value with unit appear in a label; click it again to clear. Hovering shows the same as a tooltip. Your selection is remembered in the browser.
 
 ## Web pages 🌐
 

@@ -300,7 +300,7 @@
         double Y(double v) => T + (1 - (v - min) / (max - min)) * (H - T - B);
 
         var sb = new System.Text.StringBuilder();
-        sb.Append($"<svg class=\"chart-svg\" viewBox=\"0 0 {W} {H}\" role=\"img\" aria-label=\"{System.Net.WebUtility.HtmlEncode(Loc.T(def.De, def.En))}\">");
+        sb.Append($"<svg class=\"chart-svg\" viewBox=\"0 0 {W} {H}\" role=\"img\" aria-label=\"{System.Net.WebUtility.HtmlEncode(Loc.T(def.De, def.En))}\" data-plot=\"{L},{T},{W - R},{H - B}\">");
 
         for (var i = 0; i <= 5; i++)
         {
@@ -352,7 +352,7 @@
             foreach (var p in pts)
             {
                 var tip = System.Net.WebUtility.HtmlEncode($"{lines[si].Call} · {p.Time.ToString("g", System.Globalization.CultureInfo.CurrentCulture)} · {Fmt(def, p.Value)}");
-                sb.Append($"<circle cx=\"{N(X(p.Time))}\" cy=\"{N(Y(p.Value))}\" r=\"{(showDots ? "2.6" : "5")}\" fill=\"{(showDots ? color : "transparent")}\" class=\"chart-pt\"><title>{tip}</title></circle>");
+                sb.Append($"<circle cx=\"{N(X(p.Time))}\" cy=\"{N(Y(p.Value))}\" r=\"{(showDots ? "2.6" : "5")}\" fill=\"{(showDots ? color : "transparent")}\" class=\"chart-pt\" data-c=\"{color}\" data-tip=\"{tip}\"><title>{tip}</title></circle>");
             }
         }
 

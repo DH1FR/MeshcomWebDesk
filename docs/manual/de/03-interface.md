@@ -82,7 +82,7 @@ Die Karte (und das Hover-Popup eines Rufzeichens im Chat) zeigt außerdem kleine
 
 ## Verläufe 📈
 
-Der Menüpunkt **📈 Verläufe** zeigt große Liniendiagramme. Wähle einen oder mehrere Messwerte (Temperatur, Luftfeuchte, Luftdruck, Akku, RSSI, SNR), suche bis zu fünf Stationen aus der Liste (sortiert nach neuesten Daten) und vergleiche sie in einem Diagramm. **➕ Weiteres Diagramm hinzufügen** ergänzt weitere Blöcke darunter, jeder mit eigenen Stationen und Messwerten; alle teilen sich den Zeitraum (24 Stunden bis 90 Tage). Beim Überfahren eines Punkts siehst du Wert und Zeit. Deine Auswahl merkt sich der Browser.
+Der Menüpunkt **📈 Verläufe** zeigt große Liniendiagramme. Wähle einen oder mehrere Messwerte (Temperatur, Luftfeuchte, Luftdruck, Akku, RSSI, SNR), suche bis zu fünf Stationen aus der Liste (sortiert nach neuesten Daten) und vergleiche sie in einem Diagramm. **➕ Weiteres Diagramm hinzufügen** ergänzt weitere Blöcke darunter, jeder mit eigenen Stationen und Messwerten; alle teilen sich den Zeitraum (24 Stunden bis 90 Tage). Ein Klick (oder Tippen) markiert den nächstgelegenen Punkt: Station, Zeit und Wert mit Einheit erscheinen in einem Feld; ein erneuter Klick hebt die Markierung auf. Beim Überfahren eines Punkts siehst du dasselbe als Tooltip. Deine Auswahl merkt sich der Browser.
 
 ## Web-Seiten 🌐
 

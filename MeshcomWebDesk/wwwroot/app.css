@@ -5252,6 +5252,11 @@ html[data-display="compact"] .app-nav-qr { display: none !important; }
 .chart-grid { stroke: var(--border-strong); stroke-width: 1; opacity: .5; }
 .chart-tick { fill: var(--text-dim); font-size: 11px; }
 .chart-pt:hover { stroke: var(--text); stroke-width: 1.5; }
+.chart-svg { cursor: crosshair; }
+.chart-sel { pointer-events: none; }
+.chart-sel-line { stroke: var(--text-dim); stroke-width: 1; stroke-dasharray: 3 3; }
+.chart-sel-bg { fill: var(--bg-panel); stroke: var(--border-strong); opacity: .96; }
+.chart-sel-text { fill: var(--text); font-size: 12px; font-weight: 600; }
 .chart-foot { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; font-size: 12px; color: var(--text-dim); }
 .chart-stat b { color: var(--text); margin-right: 4px; }
 .chart-src { margin-left: auto; }
