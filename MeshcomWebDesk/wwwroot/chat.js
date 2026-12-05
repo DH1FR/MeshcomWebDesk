@@ -963,6 +963,33 @@ window.scrollElementToBottom = function (elementId) {
     if (el) el.scrollTop = el.scrollHeight;
 };
 
+// Console input: ArrowUp/ArrowDown walk through the command history (handled in Blazor);
+// here we only stop the browser from moving the caret to the start/end of the field.
+// Command history itself is kept in localStorage so it survives a page reload.
+window.consoleInputHistory = {
+    attach: function (elementId) {
+        var el = document.getElementById(elementId);
+        if (!el || el.dataset.historyKeys === '1') return;
+        el.dataset.historyKeys = '1';
+        el.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowUp' || e.key === 'ArrowDown') e.preventDefault();
+        });
+    },
+    focusEnd: function (elementId) {
+        var el = document.getElementById(elementId);
+        if (!el) return;
+        el.focus();
+        var n = el.value.length;
+        try { el.setSelectionRange(n, n); } catch (e) { }
+    },
+    load: function () {
+        try { return localStorage.getItem('meshcom-console-history') || '[]'; } catch (e) { return '[]'; }
+    },
+    save: function (json) {
+        try { localStorage.setItem('meshcom-console-history', json); } catch (e) { }
+    }
+};
+
 // ── Chat message list: follow the end only while the reader is at the end ──
 // 'stick' = the list was at (or near) the bottom before the last render. New content does not
 // change scrollTop, so no scroll event fires and the value still describes the pre-render state.
