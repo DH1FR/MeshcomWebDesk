@@ -39,11 +39,15 @@ Built with **.NET 10** and **Blazor Interactive Server**.
 - **🌡️₂ Second temperature (OneWire / outdoor probe)** – MeshCom nodes report two temperatures: `temp1` (internal sensor, APRS `/T=`) and `temp2` (OneWire probe such as a DS18B20 or an outdoor sensor, APRS `/O=`, shown as *Tout* on the node's own web page). WebDesk received `temp2` from the EXTUDP telemetry but then dropped it. Now it is kept and shown as **🌡️₂** in the monitor, in the map popups (also for your own station) and in the 24-hour trend lines of the MH card; the large **Charts** page offers it as *Temperature 2*. Over **KISS/TCP** the `/O=` value of position frames is now read as well, which was missing completely. A mapping entry with the role *temp2* (Settings → Telemetry) now also fills your own map popup.
 - **📈 Pick a point on the Charts page** – a click (or tap) in a chart now selects the data point nearest to the pointer and shows its station, time and value **with unit** in a label next to a marker and a guide line (e.g. `DL1AAA-1 · 04.12.2026 07:24 · 13,0 °C`). A second click on the same point – or a click far from every point – clears it. The value used to appear only as a hover tooltip, which a touch screen does not have.
 - **🎛️ Command helper fills itself on first open** – when you open **Commands** from the Console window while the console is connected, WebDesk now queries the node status (`--info`) once on its own, so the values are filled right away instead of showing “–” until you press *Refresh*. It happens once per connection (again after a reconnect or a settings change); the *Refresh* button still works as before.
+- **⌨️ Command history in the console** – on the **Console** page the up and down arrow keys (**↑ / ↓**) now walk through the commands you sent before, like in a terminal; what you had typed so far comes back when you go past the newest one. The last 100 commands are kept in the browser (they survive a reload), the same command sent twice in a row is kept once, and commands that set a node password (`--passwd`, `--password`, `--pwd`) are never stored.
+- **🎛️ New firmware commands in the command helper** – the helper now has cards for the commands that the MeshCom firmware has added: **network** – `--setnet` (gateway network auto / inet / hamnet, replaces `--sethamnet` / `--setinet`), `--mtu`, `--setudpcall`, `--blockcall`, `--remotemgmt`, `--rmstrictsecurity` and the APRS-IS weather report (`--aprswx`, `--aprswxint`, `--aprswxcall`, `--sendaprswx`); **system** – `--autoupdate`, `--updchan`, `--update` (check / status / install / apply), `--settz`, `--id`, `--stor`, `--gpiocontrol`, `--charge led` and the T-Deck display commands `--bl`, `--bl auto`, `--bl mode`, `--theme`, `--chatfont`; **sensors** – `--uv`, `--wind`, `--windpin`, `--windcal`. Where the firmware answers a query (e.g. `--setnet`, `--blockcall`, `--aprswx`, `--theme`), the card shows the current value after *Refresh*. Cards with a fixed list of options now have the first option preselected, so *send* no longer waits for you to pick another one first. Note: `--update install` / `apply` start a firmware update and reboot the node without further confirmation.
+- **🔵 Bluetooth hub on the About page** – a link to the [MeshCom UDP Bluetooth Hub](https://github.com/DH1FR/MeshComUDPBluetoothHub) repository next to the WebDesk repository link.
 
 ### 🔧 Bug Fixes
 - **🌡️ 0 °C / 0 % for stations without a sensor** – the node always puts `temp1`, `temp2` and `hum` into its EXTUDP telemetry and uses `0` for “no sensor” (its own APRS text leaves these fields out then). WebDesk took the `0` as a measurement: the map popup showed a false `0.0°C` / `0%`, the history charts drew a flat zero line, and a `0` overwrote the last real value in the MH list. Now `0` (humidity: `0` or less) counts as “no value”. The monitor already hid it.
 - **📡 EXTUDP telemetry could be switched off at exactly 0.0 °C** – WebDesk checks whether the node firmware applies the values by waiting for the echo of what it sent. A value of exactly `0.0` (e.g. an outdoor temperature at the freezing point) cannot come back as a measurement, so the firmware could be wrongly judged “not supported” and EXTUDP telemetry stopped until the next restart. Values of `0` are no longer part of that check.
 - **😀 Emoji button hidden on a touch notebook with mouse** – the emoji picker next to the message field was hidden whenever the browser reported touch as the primary input, which a Surface Pro with a mouse and keyboard still does. It is now hidden only on touch devices with a narrow display (phones); tablets and touch notebooks keep it.
+- **📅 Calendar beacon could miss a minute** – the beacon service checked once per minute with a fixed 60-second wait, so the moment of the check slowly drifted through the minute and, every now and then, one whole minute was skipped. A calendar beacon (or an announcement lead time) scheduled exactly in that minute was then not sent, without any log line. The service now wakes up right after every full minute and checks every minute since the last check, so none can be lost. After a long pause (e.g. the computer was suspended) only the last 5 minutes are caught up, so nothing that is long over gets announced afterwards. A restart in the very minute of a beacon still skips that minute, as before, so it is not sent twice.
 
 ---
 
@@ -331,7 +335,7 @@ see the clamped `-15`.)
 - Source: Markdown files in [`docs/manual`](docs/manual) (readable on GitHub too), embedded into the program
 
 ### ℹ️ About page
-- Displays assembly version (e.g. `v1.4.1`), build timestamp and links
+- Displays assembly version (e.g. `v1.4.1`), build timestamp and links (WebDesk repository, [MeshCom UDP Bluetooth Hub](https://github.com/DH1FR/MeshComUDPBluetoothHub), MeshCom project)
 - Version is also shown in the **navigation bar** next to the app title
 - Author contact: [dh1fr@darc.de](mailto:dh1fr@darc.de)
 
@@ -395,6 +399,7 @@ This is particularly useful when the node is **not physically accessible** via U
 > ⚠️ **Firmware requirement:** TLS Console requires **MeshCom firmware v4.35p.05.13 or later**.
 
 **Features:**
+- **Command history** – **↑ / ↓** in the input line recall the last 100 commands (kept in the browser; password commands are never stored)
 - **Pause** – freeze the visible output; new lines continue to buffer
 - **Clear** – clear the visible output
 - **OTA Update** – sends `--ota-update`; a 5-second countdown dialog appears; the OTA page opens automatically in a new browser tab
@@ -423,6 +428,7 @@ The **Console Command Helper** (`/console-commands`) provides a graphical interf
   - **Value** – numeric input or dropdown for commands with a fixed option list; includes unit hint
   - **Text** – free-text input; IP-address fields offer a 📍 picker to select a detected local interface address
   - **Action** – sends a command immediately; critical commands (e.g. reboot, OTA) require a confirmation dialog
+- **Covers the firmware's newer commands** – gateway network (`--setnet`), MTU, blocked calls, remote management, APRS-IS weather, firmware update (`--update`, `--autoupdate`, `--updchan`), time zone, T-Deck display (`--bl`, `--theme`, `--chatfont`), UV / wind sensors and more
 - **Spectrum chart** – when the node returns a spectrum scan, the result is displayed as an inline chart (`SpectrumChart`)
 - **Mini console popup** – a lightweight console overlay is accessible directly from the helper page for quick manual commands
 - **Connection state badge** – a clear ⚠ indicator when the node is not connected; all send buttons are disabled automatically
