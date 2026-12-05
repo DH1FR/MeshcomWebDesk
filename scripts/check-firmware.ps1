@@ -10,6 +10,8 @@
     - new release tags since the baseline
     - hardware names added to the hardware table (nbr_views.cpp / mheard_functions.cpp)  -> new hardware ids
     - new board folders in variants/
+    - console commands (--name) added to / removed from command_functions.cpp since the baseline, and which
+      commands of the latest firmware the command helper (Models/ConsoleCommandDefinitions.cs) does not list yet
     - diffstat of the files that define the wire format / console commands / hardware table
   The script does NOT judge compatibility. Read the printed diffs (git diff <baseline> <latest> -- <file>)
   against WebDesk (MeshcomUdpService, ConsoleCommandHelperService, Helpers/MeshcomLookup.cs).
@@ -65,6 +67,21 @@ function Get-HwNames($ref) {
 }
 function Get-Variants($ref) { @(Invoke-Git ls-tree -d --name-only $ref 'variants/') | ForEach-Object { $_ -replace '^variants/', '' } }
 
+function Get-Commands($ref) {
+    # Console commands = every  commandCheck(msg_text+2, (char*)"name")  rung plus every "--name" line the firmware
+    # prints in its --help text (a few commands are handled outside the commandCheck ladder).
+    $src = (Invoke-Git show "${ref}:src/command_functions.cpp") -join "`n"
+    $names = @()
+    $names += [regex]::Matches($src, 'commandCheck\([^,()]+,\s*\(char\s*\*\)\s*"([A-Za-z0-9_-]+) ?"') | ForEach-Object { $_.Groups[1].Value }
+    $names += [regex]::Matches($src, '(?:print(?:ln|f)?deb\("|\n)--([A-Za-z][A-Za-z0-9_-]+)') | ForEach-Object { $_.Groups[1].Value }
+    $names | ForEach-Object { $_.ToLowerInvariant() } | Sort-Object -Unique
+}
+function Get-WebDeskCommands {
+    $defs = Join-Path $PSScriptRoot '..\MeshcomWebDesk\Models\ConsoleCommandDefinitions.cs'
+    if (-not (Test-Path $defs)) { return @() }
+    [regex]::Matches((Get-Content $defs -Raw), 'Name\s*=\s*"([A-Za-z0-9_-]+)(?: [^"]*)?"') | ForEach-Object { $_.Groups[1].Value.ToLowerInvariant() } | Sort-Object -Unique
+}
+
 if (-not (Test-Path $baselineFile)) {
     Write-Host "No baseline yet ($baselineFile). Creating it from $latest." -ForegroundColor Yellow
     $UpdateBaseline = $true
@@ -99,6 +116,27 @@ if ($base) {
     $vNew = @($vNow | Where-Object { $_ -notin $vOld })
     if ($vNew.Count) { $news++; Write-Host "[NEW] new board variants: $($vNew -join ', ')" -ForegroundColor Yellow }
     else { Write-Host "[OK ] no new board variants ($($vNow.Count))" -ForegroundColor Green }
+
+    # Console commands: diff against the baseline tag straight from git (no list needed in the baseline file)
+    $cmdNow = @(Get-Commands $latest)
+    $wdCmds = @(Get-WebDeskCommands)
+    if ($base.tag -in $tags -and $base.tag -ne $latest) {
+        $cmdOld  = @(Get-Commands $base.tag)
+        $cmdNew  = @($cmdNow | Where-Object { $_ -notin $cmdOld })
+        $cmdGone = @($cmdOld | Where-Object { $_ -notin $cmdNow })
+        if ($cmdNew.Count -or $cmdGone.Count) {
+            $news++
+            Write-Host "[NEW] console commands changed: added [$($cmdNew -join ', ')] removed [$($cmdGone -join ', ')]" -ForegroundColor Yellow
+            if ($cmdNew.Count)  { Write-Host "      -> new: read usage in command_functions.cpp, decide: add to Models/ConsoleCommandDefinitions.cs (command helper) or leave to the 'unknown commands' list" }
+            if ($cmdGone.Count) { Write-Host "      -> removed: drop them from Models/ConsoleCommandDefinitions.cs if listed there" }
+            $stale = @($cmdGone | Where-Object { $_ -in $wdCmds })
+            if ($stale.Count) { Write-Host "      !! removed in firmware but still in the command helper: $($stale -join ', ')" -ForegroundColor Red }
+        } else { Write-Host "[OK ] console commands unchanged ($($cmdNow.Count) in firmware)" -ForegroundColor Green }
+    }
+    # Informational only (does not count as news): firmware commands the command helper has no card for
+    $missing = @($cmdNow | Where-Object { $_ -notin $wdCmds })
+    Write-Host ("[inf] command helper lists {0} commands; {1} firmware commands have no card (info only)" -f $wdCmds.Count, $missing.Count) -ForegroundColor DarkGray
+    if ($missing.Count) { Write-Host "      $($missing -join ' ')" -ForegroundColor DarkGray }
 
     if ($base.tag -in $tags -and $base.tag -ne $latest) {
         $stat = Invoke-Git diff --stat "$($base.tag)..$latest" '--' @watched
