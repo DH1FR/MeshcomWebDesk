@@ -56,6 +56,37 @@ du die Konsole unter **Einstellungen → Verbindung → Console** einschaltest. 
 Die Konsole hat Knöpfe zum **Anhalten** der Anzeige, **Löschen** der Anzeige, für ein **OTA-Update** des Nodes (mit
 Countdown) und zum **Neustart** des Nodes (mit Rückfrage). Der **Befehlshelfer** hilft, die Befehle des Nodes zu finden.
 
+**Befehlshistorie:** Mit **↑** und **↓** im Eingabefeld holst du die zuletzt gesendeten Befehle zurück, wie in einem
+Terminal. Blätterst du über den neuesten Befehl hinaus, kommt zurück, was du gerade getippt hattest. WebDesk merkt sich die
+letzten 100 Befehle im Browser, sie bleiben also nach dem Neuladen der Seite erhalten. Zweimal derselbe Befehl in Folge steht
+nur einmal in der Liste. Befehle, die ein Passwort setzen (`--passwd`, `--password`, `--pwd`), werden nie gespeichert.
+
+### Befehlshelfer
+
+Mit dem Knopf **Befehle** in der Konsole öffnest du den **Befehlshelfer**. Er zeigt die Befehle des Nodes als Karten, nach
+Themen gruppiert (LoRa, System, Netzwerk, Debug, GPS, Sensoren, Telemetrie). So stellst du Werte ein, ohne die Befehle
+auswendig zu kennen:
+
+- **Schalter** (an/aus), **Zahlenfelder** mit Einheit und Grenzen, **Auswahllisten**, **Textfelder** und **Aktionen**, die
+  sofort etwas auslösen. Gefährliche Aktionen wie Neustart oder OTA fragen vorher nach.
+- Beim ersten Öffnen mit verbundener Konsole liest WebDesk den Zustand des Nodes einmal selbst aus (`--info`). Mit **Status abrufen**
+  liest du ihn jederzeit neu. Wo die Firmware keinen Wert zurückmeldet, zeigt die Karte den zuletzt gesendeten Wert.
+- Antwortet der Node mit einer Fehlermeldung, ändert WebDesk den angezeigten Wert nicht und weist darauf hin.
+
+Der Helfer kennt auch die neueren Befehle der Firmware, zum Beispiel:
+
+- **Netzwerk:** `--setnet` (Gateway-Netz *auto*, *inet* oder *hamnet*; ersetzt `--sethamnet` und `--setinet`), `--mtu`,
+  `--setudpcall`, `--blockcall` (gesperrte Rufzeichen), `--remotemgmt` und `--rmstrictsecurity` (Fernwartung per LoRa) sowie
+  der APRS-IS-Wetterbericht (`--aprswx`, `--aprswxint`, `--aprswxcall`, `--sendaprswx`).
+- **System:** `--autoupdate`, `--updchan` und `--update` (Firmware-Update, nur ESP32), `--settz` (Zeitzone), `--id`, `--stor`,
+  `--gpiocontrol`, `--charge led` sowie die Anzeige-Befehle des T-Deck (`--bl`, `--bl auto`, `--bl mode`, `--theme`,
+  `--chatfont`).
+- **Sensoren:** `--uv`, `--wind`, `--windpin`, `--windcal`.
+
+> **Vorsicht:** `--update` mit *install* oder *apply* startet ein Firmware-Update und startet den Node neu – ohne weitere
+> Rückfrage. Nicht jeder Node kennt jeden Befehl; manche gibt es nur auf bestimmten Boards (z. B. T-Deck oder ESP32). Ein
+> nicht unterstützter Befehl wird mit einer Fehlermeldung des Nodes quittiert.
+
 ## Logdateien
 
 WebDesk schreibt tägliche Logdateien in den Ordner `logs` (wie lange sie aufbewahrt werden, stellst du unter
