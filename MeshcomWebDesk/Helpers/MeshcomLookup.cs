@@ -48,6 +48,9 @@ public static class MeshcomLookup
         59 => "ESP32-LORAPRS-E22",
         60 => "ESP32-LORAPRS-RA01",
         61 => "T-WATCH-S3",
+        62 => "FAKETEC-V4",
+        63 => "EBYTE-EORA-S3",
+        64 => "KFR-LR2012-V1",
         null => string.Empty,
         var id => $"HW-{id}"
     };

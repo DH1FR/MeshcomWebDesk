@@ -125,6 +125,15 @@ public static class ConsoleCommandDefinitions
                 Options = ["s", "m", "l"], OptimisticUpdate = true,
                 StatusCommand = "chatfont", ParsePattern = @"\[TFT\];chatfont;(\w+)" },
 
+        new() { Name = "beep",      Group = ConsoleCommandGroup.System, Type = ConsoleCommandType.Toggle,
+                Description = "Signalton bei Nachricht (DM: Rufzeichen in Morse)", OptimisticUpdate = true },
+        new() { Name = "beep alarm", Group = ConsoleCommandGroup.System, Type = ConsoleCommandType.Toggle,
+                Description = "Signalton: Alarm bei DM oder Notfallgruppe wiederholen", OptimisticUpdate = true },
+        new() { Name = "lowbattsleep", Group = ConsoleCommandGroup.System, Type = ConsoleCommandType.Toggle,
+                Description = "Tiefschlaf bei leerem Akku (T-Beam 1W)", OptimisticUpdate = true },
+        new() { Name = "relaynoise", Group = ConsoleCommandGroup.LoRa, Type = ConsoleCommandType.Toggle,
+                Description = "Relay-Wartezeit wächst mit dem eigenen Empfängerrauschen", OptimisticUpdate = true },
+
         // ── Position ─────────────────────────────────────────────────────
         new() { Name = "sendpos",   Group = ConsoleCommandGroup.GPS, Type = ConsoleCommandType.Action,
                 Description = "Position jetzt senden" },
@@ -218,6 +227,10 @@ public static class ConsoleCommandDefinitions
                 OptimisticUpdate = true },
         new() { Name = "sendaprswx",Group = ConsoleCommandGroup.Netzwerk, Type = ConsoleCommandType.Action,
                 Description = "APRS-IS Wetterbericht jetzt senden" },
+        new() { Name = "applink",   Group = ConsoleCommandGroup.Netzwerk, Type = ConsoleCommandType.Toggle,
+                Description = "AppLink: Handy-App über das LAN (Port 8002, benötigt --passwd)", OptimisticUpdate = true },
+        new() { Name = "wifi",      Group = ConsoleCommandGroup.Netzwerk, Type = ConsoleCommandType.Toggle,
+                Description = "WLAN-Funkmodul ein/aus (T-Deck)", OptimisticUpdate = true },
         new() { Name = "kiss auth", Group = ConsoleCommandGroup.Netzwerk, Type = ConsoleCommandType.Toggle,
                 Description = "KISS/TCP: Authentifizierung (benötigt --passwd)", OptimisticUpdate = true,
                 ParsePattern = @"KISS/TCP.*?Auth[:\s]+(on|off)" },
