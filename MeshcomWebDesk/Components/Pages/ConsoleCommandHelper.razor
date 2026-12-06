@@ -412,10 +412,19 @@
         _localIps = NetworkHelper.GetLocalIpv4Addresses();
         foreach (var def in ConsoleCommandDefinitions.All)
         {
-            _editValues[def.Name] = CmdHelper.CurrentValues.TryGetValue(def.Name, out var v) ? v : string.Empty;
+            _editValues[def.Name] = CmdHelper.CurrentValues.TryGetValue(def.Name, out var v)
+                ? v
+                : def.Type == ConsoleCommandType.Value && def.Options.Length > 0 ? def.Options[0] : string.Empty;
             if (def.ExtraTextPlaceholder != null)
                 _extraValues[def.Name] = string.Empty;
         }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // First visit with a connected console: query the status once so the values are filled.
+        if (firstRender)
+            await CmdHelper.EnsureInitialRefreshAsync();
     }
 
     public void Dispose()

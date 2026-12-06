@@ -1596,6 +1596,7 @@ public class ChatService
                     DirectLinkConfirmed  = (message.IsAck || (!message.IsPositionBeacon && !message.IsTelemetry))
                                            && message.RelayPath == null,
                     Temp1             = message.IsTelemetry ? message.Temp1     : null,
+                    Temp2             = message.IsTelemetry ? message.Temp2     : null,
                     Humidity          = message.IsTelemetry ? message.Humidity  : null,
                     Pressure          = message.IsTelemetry ? message.Pressure  : null,
                     LastTelemetryTime = message.IsTelemetry ? message.Timestamp : null,
@@ -1667,6 +1668,7 @@ public class ChatService
                 if (message.IsTelemetry)
                 {
                     if (message.Temp1.HasValue)    s.Temp1    = message.Temp1;
+                    if (message.Temp2.HasValue)    s.Temp2    = message.Temp2;
                     if (message.Humidity.HasValue)  s.Humidity = message.Humidity;
                     if (message.Pressure.HasValue)  s.Pressure = message.Pressure;
                     s.LastTelemetryTime = message.Timestamp;

@@ -826,7 +826,7 @@ public partial class MeshcomUdpService : BackgroundService, IMeshcomSender, IMes
         var myEirp = _settings.TxPowerDbm - cableLossPerM * _settings.CableLengthM + _settings.AntennaGainDbi;
 
         var telemetry = template.Contains("{telemetry}", StringComparison.OrdinalIgnoreCase)
-            ? BuildTelemetryString(_settings, out _, out _, out _) ?? string.Empty
+            ? BuildTelemetryString(_settings, out _, out _, out _, out _) ?? string.Empty
             : string.Empty;
 
         return template
@@ -1145,9 +1145,9 @@ public partial class MeshcomUdpService : BackgroundService, IMeshcomSender, IMes
     /// <see cref="ServiceStatus"/> without re-reading the file.
     /// </summary>
     private string? BuildTelemetryString(MeshcomSettings s,
-        out double? ownTemp, out double? ownHumidity, out double? ownPressure)
+        out double? ownTemp, out double? ownHumidity, out double? ownPressure, out double? ownTemp2)
     {
-        ownTemp = null; ownHumidity = null; ownPressure = null;
+        ownTemp = null; ownHumidity = null; ownPressure = null; ownTemp2 = null;
 
         try
         {
@@ -1202,6 +1202,7 @@ public partial class MeshcomUdpService : BackgroundService, IMeshcomSender, IMes
                 if      (role == "temp")     ownTemp     ??= value;
                 else if (role == "humidity") ownHumidity ??= value;
                 else if (role == "pressure") ownPressure ??= value;
+                else if (role == "temp2")    ownTemp2    ??= value;
 
                 var decimals  = Math.Max(0, entry.Decimals);
                 var formatted = value.ToString($"F{decimals}", System.Globalization.CultureInfo.InvariantCulture);
@@ -1245,7 +1246,7 @@ public partial class MeshcomUdpService : BackgroundService, IMeshcomSender, IMes
     {
         try
         {
-            var telemetryString = BuildTelemetryString(s, out var ownTemp, out var ownHumidity, out var ownPressure);
+            var telemetryString = BuildTelemetryString(s, out var ownTemp, out var ownHumidity, out var ownPressure, out var ownTemp2);
 
             if (telemetryString is null)
             {
@@ -1310,9 +1311,10 @@ public partial class MeshcomUdpService : BackgroundService, IMeshcomSender, IMes
             }
 
             // Persist captured weather values in Status so the map popup can show them
-            if (ownTemp.HasValue || ownHumidity.HasValue || ownPressure.HasValue)
+            if (ownTemp.HasValue || ownTemp2.HasValue || ownHumidity.HasValue || ownPressure.HasValue)
             {
                 Status.OwnTemp             = ownTemp;
+                Status.OwnTemp2            = ownTemp2;
                 Status.OwnHumidity         = ownHumidity;
                 Status.OwnPressure         = ownPressure;
                 Status.OwnTelemetrySentTime = DateTime.UtcNow;
@@ -1429,7 +1431,9 @@ public partial class MeshcomUdpService : BackgroundService, IMeshcomSender, IMes
             // Arm the firmware-capability probe (see EvaluateExtUdpProbe / the timeout sweep in
             // CheckAndSendExtUdpIfChangedAsync) with only the fields WebDesk can read back out of
             // a telemetry echo unambiguously.
-            var probeFields = values.Where(kv => kv.Key is "temp" or "hum" or "temp2")
+            // A value of exactly 0 is excluded: the parser treats 0 as "no sensor" (null), so a
+            // zero would never match its own echo and wrongly mark the firmware as unsupported.
+            var probeFields = values.Where(kv => (kv.Key is "temp" or "hum" or "temp2") && kv.Value != 0)
                                      .Select(kv => (kv.Key, kv.Value)).ToList();
             if (probeFields.Count > 0)
             {
@@ -1958,9 +1962,13 @@ public partial class MeshcomUdpService : BackgroundService, IMeshcomSender, IMes
             double? pressure = null;
             if (isTelemetry)
             {
-                if (root.TryGetProperty("temp1", out var t1) && t1.ValueKind == JsonValueKind.Number) temp1    = t1.GetDouble();
-                if (root.TryGetProperty("temp2", out var t2) && t2.ValueKind == JsonValueKind.Number) temp2    = t2.GetDouble();
-                if (root.TryGetProperty("hum",   out var hm) && hm.ValueKind == JsonValueKind.Number) humidity = hm.GetDouble();
+                // The firmware always includes temp1/temp2/hum in the tele JSON and uses 0 for "no
+                // sensor" (its own APRS "/T=", "/O=" are only sent when != 0, "/H=" only when > 0).
+                // So 0 means absent – otherwise every station without that sensor would show a bogus
+                // 0 °C / 0 % in the map popup and draw a flat zero line in the history charts.
+                if (root.TryGetProperty("temp1", out var t1) && t1.ValueKind == JsonValueKind.Number && t1.GetDouble() != 0) temp1    = t1.GetDouble();
+                if (root.TryGetProperty("temp2", out var t2) && t2.ValueKind == JsonValueKind.Number && t2.GetDouble() != 0) temp2    = t2.GetDouble();
+                if (root.TryGetProperty("hum",   out var hm) && hm.ValueKind == JsonValueKind.Number && hm.GetDouble() > 0)    humidity = hm.GetDouble();
 
                 // Pressure: prefer qnh (sea-level). The "qfe" key is only a real station
                 // pressure for the node's own telemetry (src_type "node"); for a heard

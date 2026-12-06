@@ -14,7 +14,7 @@ position packets arrive.
 - A click on a marker opens a **window** with callsign, first name and place (if the QRZ.com integration is on), last
   message, signal strength, battery level, altitude, QTH locator, coordinates (link to OpenStreetMap) and a link to
   **aprs.fi**.
-- If the node has sent telemetry, the window also shows temperature, air pressure and humidity.
+- If the node has sent telemetry, the window also shows temperature (plus 🌡️₂ for a second probe), air pressure and humidity. Values of sensors the node does not have (reported as “0”) are left out.
 
 ## Searching and remembering
 

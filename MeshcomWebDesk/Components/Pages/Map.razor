@@ -379,6 +379,7 @@
                     aprsComment    = s.AprsComment,
                     locator   = GeoHelper.ToMaidenhead(s.Latitude!.Value, s.Longitude!.Value),
                     temp      = s.Temp1,
+                    temp2     = s.Temp2,
                     humidity  = s.Humidity,
                     pressure  = s.Pressure,
                     telemMins = s.LastTelemetryTime.HasValue
@@ -528,6 +529,7 @@
             string.Equals(s.Callsign, cfg.MyCallsign, StringComparison.OrdinalIgnoreCase));
 
         var ownTemp      = status.OwnTemp      ?? ownMh?.Temp1;
+        var ownTemp2     = status.OwnTemp2     ?? ownMh?.Temp2;
         var ownHumidity  = status.OwnHumidity  ?? ownMh?.Humidity;
         var ownPressure  = status.OwnPressure  ?? ownMh?.Pressure;
         var ownTelemTime = status.OwnTelemetrySentTime ?? ownMh?.LastTelemetryTime;
@@ -546,6 +548,7 @@
             deviceIp   = cfg.DeviceIp,
             devicePort = cfg.DevicePort,
             temp       = ownTemp,
+            temp2      = ownTemp2,
             humidity   = ownHumidity,
             pressure   = ownPressure,
             telemMins  = ownTelemTime.HasValue

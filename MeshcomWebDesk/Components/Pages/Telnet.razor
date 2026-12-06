@@ -398,6 +398,9 @@
                 StateHasChanged();
             }
             catch (JSException) { }
+            try { await JS.InvokeVoidAsync("consoleInputHistory.attach", "telnet-input"); }
+            catch (JSException) { }
+            await LoadHistoryAsync();
         }
         await ScrollToBottomAsync();
     }
@@ -421,8 +424,87 @@
 
     private async Task OnKeyDown(KeyboardEventArgs e)
     {
-        if (e.Key == "Enter")
-            await SendInputAsync();
+        switch (e.Key)
+        {
+            case "Enter":
+                await SendInputAsync();
+                break;
+            case "ArrowUp":
+                await HistoryStepAsync(-1);
+                break;
+            case "ArrowDown":
+                await HistoryStepAsync(+1);
+                break;
+        }
+    }
+
+    // ── Command history (↑/↓) ─────────────────────────────────────────────
+
+    private const int HistoryMax = 100;
+    private readonly List<string> _history = [];   // oldest first
+    private int _historyPos;                       // == _history.Count → not browsing (fresh line)
+    private string _historyDraft = string.Empty;   // what was typed before browsing started
+
+    private async Task LoadHistoryAsync()
+    {
+        try
+        {
+            var json = await JS.InvokeAsync<string>("consoleInputHistory.load");
+            var list = System.Text.Json.JsonSerializer.Deserialize<List<string>>(json ?? "[]");
+            if (list is not null)
+            {
+                _history.Clear();
+                _history.AddRange(list.Where(s => !string.IsNullOrWhiteSpace(s)).TakeLast(HistoryMax));
+                _historyPos = _history.Count;
+            }
+        }
+        catch { /* JS not ready / corrupt storage → start with an empty history */ }
+    }
+
+    private async Task RememberCommandAsync(string text)
+    {
+        // Never keep node passwords in the browser's storage.
+        if (text.StartsWith("--passwd", StringComparison.OrdinalIgnoreCase) ||
+            text.StartsWith("--password", StringComparison.OrdinalIgnoreCase) ||
+            text.StartsWith("--pwd", StringComparison.OrdinalIgnoreCase))
+        {
+            _historyPos = _history.Count;
+            return;
+        }
+
+        if (_history.Count == 0 || !string.Equals(_history[^1], text, StringComparison.Ordinal))
+        {
+            _history.Add(text);
+            if (_history.Count > HistoryMax)
+                _history.RemoveRange(0, _history.Count - HistoryMax);
+            try { await JS.InvokeVoidAsync("consoleInputHistory.save", System.Text.Json.JsonSerializer.Serialize(_history)); }
+            catch { /* storage unavailable */ }
+        }
+        _historyPos = _history.Count;
+        _historyDraft = string.Empty;
+    }
+
+    private async Task HistoryStepAsync(int dir)
+    {
+        if (_history.Count == 0) return;
+
+        if (dir < 0)
+        {
+            if (_historyPos == 0) return;
+            if (_historyPos == _history.Count) _historyDraft = _inputText;   // keep what was being typed
+            _historyPos--;
+            _inputText = _history[_historyPos];
+        }
+        else
+        {
+            if (_historyPos >= _history.Count) return;
+            _historyPos++;
+            _inputText = _historyPos == _history.Count ? _historyDraft : _history[_historyPos];
+        }
+
+        await InvokeAsync(StateHasChanged);
+        try { await JS.InvokeVoidAsync("consoleInputHistory.focusEnd", "telnet-input"); }
+        catch { /* JS not ready */ }
     }
 
     private async Task SendInputAsync()
@@ -431,6 +513,7 @@
         if (string.IsNullOrEmpty(text)) return;
 
         _inputText = string.Empty;
+        await RememberCommandAsync(text);
 
         if (text.Equals("--mh", StringComparison.OrdinalIgnoreCase) ||
             text.Equals("--mheard", StringComparison.OrdinalIgnoreCase))

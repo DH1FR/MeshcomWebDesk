@@ -141,6 +141,9 @@ public class HeardStation
     /// <summary>Last measured temperature in °C (Temp1 field of the tele packet).</summary>
     public double? Temp1 { get; set; }
 
+    /// <summary>Last measured second temperature in °C (OneWire / outdoor probe, Temp2 field of the tele packet).</summary>
+    public double? Temp2 { get; set; }
+
     /// <summary>Last measured relative humidity in %.</summary>
     public double? Humidity { get; set; }
 

@@ -55,6 +55,36 @@ switch the console on under **Settings → Connection → Console**. There you a
 The console has buttons to **pause** the display, **clear** the display, for an **OTA update** of the node (with a
 countdown) and to **reboot** the node (with a confirmation). The **command helper** helps you find the node's commands.
 
+**Command history:** With **↑** and **↓** in the input field you bring back the commands you sent before, like in a terminal.
+If you go past the newest command, what you had just typed comes back. WebDesk remembers the last 100 commands in the browser,
+so they survive a page reload. The same command sent twice in a row is listed once. Commands that set a password (`--passwd`,
+`--password`, `--pwd`) are never stored.
+
+### Command helper
+
+The **Commands** button in the console opens the **command helper**. It shows the node's commands as cards, grouped by topic
+(LoRa, System, Netzwerk, Debug, GPS, Sensoren, Telemetrie – the group names are always shown in German). This way you change values without knowing the commands by heart:
+
+- **Switches** (on/off), **number fields** with unit and limits, **drop-down lists**, **text fields** and **actions** that do
+  something right away. Dangerous actions such as reboot or OTA ask first.
+- When you open it for the first time with a connected console, WebDesk reads the node's state once on its own (`--info`).
+  **Refresh** reads it again at any time. Where the firmware does not report a value, the card shows the value sent last.
+- If the node answers with an error message, WebDesk leaves the displayed value unchanged and tells you.
+
+The helper also knows the newer commands of the firmware, for example:
+
+- **Network:** `--setnet` (gateway network *auto*, *inet* or *hamnet*; replaces `--sethamnet` and `--setinet`), `--mtu`,
+  `--setudpcall`, `--blockcall` (blocked callsigns), `--remotemgmt` and `--rmstrictsecurity` (remote management over LoRa) and
+  the APRS-IS weather report (`--aprswx`, `--aprswxint`, `--aprswxcall`, `--sendaprswx`).
+- **System:** `--autoupdate`, `--updchan` and `--update` (firmware update, ESP32 only), `--settz` (time zone), `--id`, `--stor`,
+  `--gpiocontrol`, `--charge led` and the display commands of the T-Deck (`--bl`, `--bl auto`, `--bl mode`, `--theme`,
+  `--chatfont`).
+- **Sensors:** `--uv`, `--wind`, `--windpin`, `--windcal`.
+
+> **Careful:** `--update` with *install* or *apply* starts a firmware update and reboots the node – without further
+> confirmation. Not every node knows every command; some exist only on certain boards (e.g. T-Deck or ESP32). A command that is
+> not supported is answered with an error message from the node.
+
 ## Log files
 
 WebDesk writes daily log files into the folder `logs` (how long they are kept you set under **Settings → System → Logging**).

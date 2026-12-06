@@ -1,6 +1,6 @@
 {
-  "tag": "v4.40a.11.22",
-  "checked": "2026-11-28",
+  "tag": "v4.41a",
+  "checked": "2026-12-06",
   "hardware": [
     "no info",
     "TLORA_V2",
@@ -37,7 +37,10 @@
     "HELTEC_E213",
     "ESP32_LORAPRS_E22",
     "ESP32_LORAPRS_RA01",
-    "T_WATCH_S3"
+    "T_WATCH_S3",
+    "FAKETEC_V4",
+    "EBYTE_EORA_S3",
+    "KFR_LR2012_V1"
   ],
   "variants": [
     "E22-DevKitC",
@@ -51,6 +54,7 @@
     "T-ETH-ELITE_1262",
     "esp32-loraprs-e22",
     "esp32-loraprs-ra01",
+    "faketec_v4",
     "heltec_t114",
     "heltec_wifi_lora_32_V2",
     "heltec_wifi_lora_32_V3",

@@ -48,29 +48,52 @@ public sealed class CalendarBeaconService : BackgroundService
         // for events that happen to fall exactly now.
         SeedCurrentSlots();
 
+        // Last wall-clock minute that has been checked. The loop wakes up just after every full
+        // minute and checks every minute since then – a fixed 60 s delay drifts through the minute
+        // and now and then skips one completely, which would silently drop a beacon scheduled in it.
+        var lastChecked = TruncateToMinute(DateTime.Now);
+
         while (!stoppingToken.IsCancellationRequested)
         {
             try
             {
-                await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken);
+                var nextMinute = lastChecked.AddMinutes(1);
+                var wait       = nextMinute - DateTime.Now + WakeOffset;
+                if (wait < TimeSpan.Zero) wait = TimeSpan.Zero;
+                if (wait > TimeSpan.FromMinutes(2)) wait = TimeSpan.FromMinutes(1);   // clock was set back
+                await Task.Delay(wait, stoppingToken);
             }
             catch (OperationCanceledException) { break; }
 
-            await CheckAndSendAsync(stoppingToken);
+            var current = TruncateToMinute(DateTime.Now);
+            if (current <= lastChecked) continue;   // woke up early / clock set back
+
+            for (var minute = lastChecked.AddMinutes(1); minute <= current; minute = minute.AddMinutes(1))
+            {
+                // After a long pause (suspend, clock jump) do not announce things that are long over.
+                if (current - minute > MaxCatchUp) continue;
+                await CheckAndSendAsync(minute, stoppingToken);
+            }
+            lastChecked = current;
         }
     }
 
+    private static readonly TimeSpan WakeOffset = TimeSpan.FromMilliseconds(500);
+    private static readonly TimeSpan MaxCatchUp = TimeSpan.FromMinutes(5);
+
+    private static DateTime TruncateToMinute(DateTime t) =>
+        new(t.Year, t.Month, t.Day, t.Hour, t.Minute, 0, t.Kind);
+
     /// <summary>
-    /// Calculates and fires any pending announcements for the current minute.
-    /// Called once per minute from the loop.
+    /// Calculates and fires any pending announcements for the given minute.
+    /// Called for every minute from the loop.
     /// </summary>
-    private async Task CheckAndSendAsync(CancellationToken stoppingToken)
+    private async Task CheckAndSendAsync(DateTime now, CancellationToken stoppingToken)
     {
         var settings = _optionsMonitor.CurrentValue;
         var entries  = settings.CalendarBeacons;
         if (entries.Count == 0) return;
 
-        var now      = DateTime.Now;
         var cooldown = TimeSpan.FromSeconds(Math.Max(0, settings.TxCooldownSeconds));
         bool lastSent = false;
 

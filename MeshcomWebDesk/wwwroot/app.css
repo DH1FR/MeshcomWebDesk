@@ -890,9 +890,11 @@ html[data-display="compact"] .var-list { max-height: 34vh; }
 }
 .emoji-btn:hover { background: var(--btn-hover-bg); }
 html[data-display="compact"] .emoji-grid { height: 34vh; }
-/* Phones and tablets (primary input = touch, no hover) have their own emoji keyboard – no button needed.
-   A touch notebook (primary input = mouse/trackpad) keeps it. */
-@media (hover: none) and (pointer: coarse) { .btn-emoji { display: none; } }
+/* Phones have their own emoji keyboard – no button needed. The input media features cannot tell a touch
+   notebook from a tablet: a Surface Pro with keyboard and mouse reports hover:none, pointer:coarse and
+   any-pointer:fine = false in Chrome. So only touch devices with a narrow viewport (phones) lose the button;
+   tablets and touch notebooks keep it. */
+@media (any-hover: none) and (any-pointer: coarse) and (max-width: 700px) { .btn-emoji { display: none; } }
 
 /* ⚡ Button in SendBar */
 .btn-quicktext {
@@ -5045,6 +5047,9 @@ html[data-display="compact"] .settings-header {
 @media (max-width: 1023px) { .app-nav-qr { display: none !important; } }       /* only on wide enough screens */
 html[data-display="compact"] .app-nav-qr { display: none !important; }
 .remote-modal { max-width: 440px; }
+/* The dialog lives inside the header, whose z-index (100) traps it below the map (Leaflet panes/controls use 400-1000).
+   Lift the header above everything while the dialog is open. */
+header.app-header:has(.remote-modal) { z-index: 10000; }
 .qr-box { background: #fff; padding: 14px; border-radius: 10px; width: 240px; height: 240px; margin: .6rem auto; box-sizing: border-box; }
 .qr-box svg { width: 100%; height: 100%; display: block; }
 .remote-select { width: 100%; margin: .2rem 0; padding: .3rem; background: var(--bg-input); color: var(--text); border: 1px solid var(--border-strong); border-radius: 6px; font-size: .8rem; }
@@ -5252,6 +5257,11 @@ html[data-display="compact"] .app-nav-qr { display: none !important; }
 .chart-grid { stroke: var(--border-strong); stroke-width: 1; opacity: .5; }
 .chart-tick { fill: var(--text-dim); font-size: 11px; }
 .chart-pt:hover { stroke: var(--text); stroke-width: 1.5; }
+.chart-svg { cursor: crosshair; }
+.chart-sel { pointer-events: none; }
+.chart-sel-line { stroke: var(--text-dim); stroke-width: 1; stroke-dasharray: 3 3; }
+.chart-sel-bg { fill: var(--bg-panel); stroke: var(--border-strong); opacity: .96; }
+.chart-sel-text { fill: var(--text); font-size: 12px; font-weight: 600; }
 .chart-foot { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; font-size: 12px; color: var(--text-dim); }
 .chart-stat b { color: var(--text); margin-right: 4px; }
 .chart-src { margin-left: auto; }

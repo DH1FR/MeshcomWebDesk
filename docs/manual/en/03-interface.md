@@ -74,11 +74,11 @@ Hovering over a callsign (on a phone: tapping it) shows a **station card** with 
 account needed; only entries that look like a first name). With the QRZ.com integration switched on the home location is
 added, and where the network has no name the QRZ.com first name fills in.
 
-The card (and the hover popup of a callsign in the chat) also shows small **trend lines for the last 24 hours**: temperature 🌡️, humidity 💧, pressure 🧭, battery 🔋, RSSI and SNR, each with the latest value. Rows without enough data are left out. The data comes from the configured database; without a database WebDesk uses a built-in local history (15-minute averages, kept for 7 days).
+The card (and the hover popup of a callsign in the chat) also shows small **trend lines for the last 24 hours**: temperature 🌡️ (and, if the node reports a second probe, temperature 2 🌡️₂ – e.g. OneWire/outdoor), humidity 💧, pressure 🧭, battery 🔋, RSSI and SNR, each with the latest value. Rows without enough data are left out. The data comes from the configured database; without a database WebDesk uses a built-in local history (15-minute averages, kept for 7 days).
 
 ## Charts 📈
 
-The menu entry **📈 Charts** shows large line charts. Choose one or more measurements (temperature, humidity, pressure, battery, RSSI, SNR), pick up to five stations from the list (sorted by latest data) and compare them in one chart. **➕ Add another chart** adds further blocks below, each with its own stations and measurements; all share the time range (24 hours up to 90 days). Hover over a point for the exact value and time. Your selection is remembered in the browser.
+The menu entry **📈 Charts** shows large line charts. Choose one or more measurements (temperature, humidity, pressure, battery, RSSI, SNR), pick up to five stations from the list (sorted by latest data) and compare them in one chart. **➕ Add another chart** adds further blocks below, each with its own stations and measurements; all share the time range (24 hours up to 90 days). Click (or tap) a point to mark it: the station, time and value with unit appear in a label; click it again to clear. Hovering shows the same as a tooltip. Your selection is remembered in the browser.
 
 ## Web pages 🌐
 

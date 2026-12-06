@@ -102,6 +102,7 @@ public sealed class ConsoleCommandHelperService : IDisposable
             // Einstellungsänderung: CurrentValues leeren damit der nächste
             // Refresh frische Werte vom neuen Ziel liefert.
             CurrentValues.Clear();
+            Interlocked.Exchange(ref _initialRefreshDone, 0);
             _globalParseFromIndex = 0;
             OnChange?.Invoke();
         });
@@ -224,6 +225,26 @@ public sealed class ConsoleCommandHelperService : IDisposable
         }
     }
 
+    /// <summary>
+    /// Fragt den Status einmalig ab, sobald die Console verbunden ist – damit die Werte im Befehls-Helper
+    /// beim ersten Öffnen gefüllt sind. Danach passiert nichts mehr, bis die Verbindung getrennt oder die
+    /// Einstellungen geändert wurden (dann gilt wieder „erster Aufruf“). Ist die Console nicht verbunden,
+    /// wird nichts verbraucht; der nächste Aufruf versucht es erneut.
+    /// </summary>
+    public async Task EnsureInitialRefreshAsync()
+    {
+        if (!IsConnected) return;
+        if (Interlocked.Exchange(ref _initialRefreshDone, 1) == 1) return;
+        try { await RefreshAsync(); }
+        catch (Exception ex)
+        {
+            Interlocked.Exchange(ref _initialRefreshDone, 0); // beim nächsten Öffnen nochmal versuchen
+            _logger.LogDebug(ex, "CCH initial refresh failed");
+        }
+    }
+
+    private int _initialRefreshDone;
+
     // ── Parsing ──────────────────────────────────────────────────────────
 
     private void HandleConsoleChange()
@@ -234,6 +255,7 @@ public sealed class ConsoleCommandHelperService : IDisposable
         // Bei Verbindungstrennung alle offenen Requests verwerfen
         if (!console.IsConnected)
         {
+            Interlocked.Exchange(ref _initialRefreshDone, 0);
             lock (_pendingLock)
             {
                 foreach (var p in _pending) p.Cts.Cancel();

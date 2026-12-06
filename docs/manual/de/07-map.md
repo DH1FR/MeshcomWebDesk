@@ -14,7 +14,7 @@ aktualisiert sich laufend, sobald neue Positionspakete eintreffen.
 - Ein Klick auf einen Marker öffnet ein **Fenster** mit Rufzeichen, Vorname und Ort (wenn die QRZ.com-Anbindung an ist),
   letzter Nachricht, Signalstärke, Akkustand, Höhe, QTH-Locator, Koordinaten (Link zu OpenStreetMap) und einem Link zu
   **aprs.fi**.
-- Hat der Node Telemetrie gesendet, zeigt das Fenster auch Temperatur, Luftdruck und Feuchte.
+- Hat der Node Telemetrie gesendet, zeigt das Fenster auch Temperatur (bei zweitem Fühler zusätzlich 🌡️₂), Luftdruck und Feuchte. Werte von Sensoren, die der Node nicht hat (Meldung „0“), werden weggelassen.
 
 ## Suchen und Merken
 

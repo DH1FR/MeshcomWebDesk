@@ -79,6 +79,9 @@ public class ConnectionStatus
     /// <summary>Temperature (°C) from the last transmitted telemetry, if a unit of C/°C was found.</summary>
     public double? OwnTemp { get; set; }
 
+    /// <summary>Second temperature (°C, OneWire / outdoor probe) from the last transmitted telemetry, if a mapping entry has the role "temp2".</summary>
+    public double? OwnTemp2 { get; set; }
+
     /// <summary>Relative humidity (%) from the last transmitted telemetry, if a unit of % was found.</summary>
     public double? OwnHumidity { get; set; }
 
