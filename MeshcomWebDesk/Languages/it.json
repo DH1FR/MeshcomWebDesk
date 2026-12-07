@@ -1661,6 +1661,17 @@
     "Weather & nature": "Meteo e natura",
     "Travel & places": "Viaggi e luoghi",
     "Food & drink": "Cibo e bevande",
-    "Symbols": "Simboli"
+    "Symbols": "Simboli",
+    "Main node temperature": "Temperatura del nodo principale",
+    "Main node temperature 2 (OneWire)": "Temperatura 2 del nodo principale (OneWire)",
+    "Main node humidity": "Umidità del nodo principale",
+    "Main node air pressure": "Pressione atmosferica del nodo principale",
+    "Main node battery level": "Livello batteria del nodo principale",
+    "Main node altitude": "Altitudine del nodo principale",
+    "Partner temperature": "Temperatura dell'interlocutore",
+    "Partner temperature 2 (OneWire)": "Temperatura 2 dell'interlocutore (OneWire)",
+    "Partner humidity": "Umidità dell'interlocutore",
+    "Partner air pressure": "Pressione atmosferica dell'interlocutore",
+    "Partner battery level": "Livello batteria dell'interlocutore"
   }
 }

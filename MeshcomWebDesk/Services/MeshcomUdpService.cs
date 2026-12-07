@@ -825,6 +825,25 @@ public partial class MeshcomUdpService : BackgroundService, IMeshcomSender, IMes
         };
         var myEirp = _settings.TxPowerDbm - cableLossPerM * _settings.CableLengthM + _settings.AntennaGainDbi;
 
+        // Measured values reported by the nodes' own `tele` packets: {node-*} = primary node,
+        // {dest-*} = chat partner. Values older than MaxMeasuredAge are left out (no stale numbers).
+        HeardStation? ownMh = null;
+        int? nodeBatt = null;
+        if (template.Contains("{node-", StringComparison.OrdinalIgnoreCase))
+        {
+            var primaryCall = _nodeManager.GetPrimaryCallsign();
+            ownMh = _chatService.MhList.FirstOrDefault(s =>
+                string.Equals(s.Callsign, primaryCall, StringComparison.OrdinalIgnoreCase));
+            var primary = _nodeManager.PrimaryNode;
+            nodeBatt = primary is null
+                ? Status.OwnBattery   // legacy single-node setup
+                : (_nodeManager.GetLastSeen(primary.Id) is { } seen && DateTime.UtcNow - seen <= MaxMeasuredAge
+                    ? _nodeManager.GetNodeBattery(primary.Id)
+                    : null);
+        }
+        var ownFresh  = HasFreshTelemetry(ownMh);
+        var destFresh = HasFreshTelemetry(station);
+
         var telemetry = template.Contains("{telemetry}", StringComparison.OrdinalIgnoreCase)
             ? BuildTelemetryString(_settings, out _, out _, out _, out _) ?? string.Empty
             : string.Empty;
@@ -849,6 +868,17 @@ public partial class MeshcomUdpService : BackgroundService, IMeshcomSender, IMes
             .Replace("{srctype}",       srcType,                                            StringComparison.OrdinalIgnoreCase)
             .Replace("{date}",             now.ToString("dd.MM.yyyy"),                         StringComparison.OrdinalIgnoreCase)
             .Replace("{time}",             now.ToString("HH:mm"),                              StringComparison.OrdinalIgnoreCase)
+            .Replace("{node-temp2}",       ownFresh ? FormatTemp(ownMh!.Temp2)   : string.Empty, StringComparison.OrdinalIgnoreCase)
+            .Replace("{node-temp}",        ownFresh ? FormatTemp(ownMh!.Temp1)   : string.Empty, StringComparison.OrdinalIgnoreCase)
+            .Replace("{node-hum}",         ownFresh ? FormatHumidity(ownMh!.Humidity) : string.Empty, StringComparison.OrdinalIgnoreCase)
+            .Replace("{node-press}",       ownFresh ? FormatPressure(ownMh!.Pressure) : string.Empty, StringComparison.OrdinalIgnoreCase)
+            .Replace("{node-batt}",        nodeBatt.HasValue ? $"{nodeBatt}%"    : string.Empty, StringComparison.OrdinalIgnoreCase)
+            .Replace("{node-alt}",         ownMh?.Altitude is { } alt ? $"{alt} m" : string.Empty, StringComparison.OrdinalIgnoreCase)
+            .Replace("{dest-temp2}",       destFresh ? FormatTemp(station!.Temp2) : string.Empty, StringComparison.OrdinalIgnoreCase)
+            .Replace("{dest-temp}",        destFresh ? FormatTemp(station!.Temp1) : string.Empty, StringComparison.OrdinalIgnoreCase)
+            .Replace("{dest-hum}",         destFresh ? FormatHumidity(station!.Humidity) : string.Empty, StringComparison.OrdinalIgnoreCase)
+            .Replace("{dest-press}",       destFresh ? FormatPressure(station!.Pressure) : string.Empty, StringComparison.OrdinalIgnoreCase)
+            .Replace("{dest-batt}",        station?.Battery is { } sb && IsRecent(station.LastHeard) ? $"{sb}%" : string.Empty, StringComparison.OrdinalIgnoreCase)
             .Replace("{my-tx-power}",      $"{_settings.TxPowerDbm} dBm",                     StringComparison.OrdinalIgnoreCase)
             .Replace("{my-eirp}",          $"{myEirp:F2} dBm",                                StringComparison.OrdinalIgnoreCase)
             .Replace("{my-antenna}",       $"{_settings.AntennaGainDbi} dBi",                 StringComparison.OrdinalIgnoreCase)
@@ -858,6 +888,28 @@ public partial class MeshcomUdpService : BackgroundService, IMeshcomSender, IMes
 
         return ExpandTelemetryVariables(expanded);
     }
+
+    /// <summary>Measured values from heard `tele` packets older than this are not offered as variables.</summary>
+    private static readonly TimeSpan MaxMeasuredAge = TimeSpan.FromHours(2);
+
+    /// <summary>True when <paramref name="t"/> (local or UTC) lies within <see cref="MaxMeasuredAge"/>.</summary>
+    private static bool IsRecent(DateTime t)
+    {
+        var local = t.Kind == DateTimeKind.Utc ? t.ToLocalTime() : t;
+        return DateTime.Now - local <= MaxMeasuredAge;
+    }
+
+    private static bool HasFreshTelemetry(HeardStation? s) =>
+        s?.LastTelemetryTime is { } t && IsRecent(t);
+
+    private static string FormatTemp(double? v) =>
+        v.HasValue ? v.Value.ToString("F1", System.Globalization.CultureInfo.InvariantCulture) + "°C" : string.Empty;
+
+    private static string FormatHumidity(double? v) =>
+        v.HasValue ? v.Value.ToString("F0", System.Globalization.CultureInfo.InvariantCulture) + "%" : string.Empty;
+
+    private static string FormatPressure(double? v) =>
+        v.HasValue ? v.Value.ToString("F1", System.Globalization.CultureInfo.InvariantCulture) + " hPa" : string.Empty;
 
     /// <summary>
     /// Matches the single-value telemetry variables: <c>{tele:Label}</c> (by mapping label) and the
