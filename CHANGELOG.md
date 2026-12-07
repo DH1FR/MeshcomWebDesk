@@ -1,5 +1,14 @@
 ﻿# Changelog
 
+## [1.19.4] – unreleased
+
+### Improvements
+- **🌡️ Single telemetry values as variables** – the values of the telemetry mapping can now be used one by one in texts, not only as the whole `{telemetry}` string: `{tele:Label}` gives one value with its unit (e.g. `{tele:temp.out}` → `22.5°C`), and entries that have a *role* in the mapping also get a short name – `{temp}`, `{humidity}`, `{pressure}`, `{temp2}`, `{qnh}`, `{gasres}`, `{co2}`. A value that is not available (not configured, file missing or stale) becomes empty. They work wherever variables work: send bar, beacon, calendar beacon, auto-reply, bot commands, quick texts.
+- **{} picker and variable tables show the telemetry values** – the **{}** picker in the send bar lists *Telemetry: Label* rows with the current value (only for values that are configured **and** present), and the variable reference tables in Settings (auto-reply, bot commands, quick texts) show the same rows with their current value.
+- **One variable list** – the variables are now defined in a single place; the **{}** picker and the three reference tables in Settings are generated from it, so they always list the same variables (the quick-text table now also has `{srctype}` and `{srctype-label}`).
+
+---
+
 ## [1.19.3] – 2026-12-06
 
 ### Improvements

@@ -31,9 +31,13 @@ Beim Senden werden alle Variablen in jedem Fall ersetzt.
 | `{date}` / `{time}` | Aktuelles Datum / Uhrzeit |
 | `{last-qso}` | Datum und Uhrzeit des **vorigen** Kontakts mit diesem Rufzeichen (`kein QSO`, wenn es keinen gab) |
 | `{telemetry}` | Telemetrie-Text |
+| `{tele:Label}` | Ein einzelner Telemetrie-Wert mit Einheit, z. B. `{tele:temp.out}` → `22.5°C` (Label aus dem Telemetrie-Mapping) |
+| `{temp}`, `{humidity}`, `{pressure}`, `{temp2}`, `{qnh}`, `{gasres}`, `{co2}` | Kurzform für den Telemetrie-Wert mit der jeweiligen **Rolle** im Mapping |
 | `{node-firmware}` / `{node-hw}` | Firmware / Hardware deines Nodes |
 | `{version}` | Version von WebDesk |
 | `{my-tx-power}`, `{my-eirp}`, `{my-antenna}`, `{my-antenna-type}`, `{my-antenna-height}`, `{my-freq}` | Angaben zu deiner Station (aus den Einstellungen) |
+
+Die Telemetrie-Einzelwerte gibt es nur, wenn sie im Telemetrie-Mapping eingerichtet sind **und** gerade ein Wert vorliegt; sonst bleibt die Variable leer. Die Auswahl **{}** in der Sendeleiste und die Variablentabellen in den Einstellungen zeigen nur die Werte, die gerade verfügbar sind.
 
 Dieselben Variablen gelten auch in Schnelltexten, Auto-Reply, Bot-Befehlen und Baken. Welche Werte WebDesk hat, hängt
 davon ab, was bekannt ist: Ohne QRZ.com-Anbindung gibt es zum Beispiel keinen Vornamen des Partners.

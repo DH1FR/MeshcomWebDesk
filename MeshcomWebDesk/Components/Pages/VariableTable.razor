@@ -1,0 +1,75 @@
+@* Reference table of all template variables. Generated from MeshcomVariables, plus one row per
+   telemetry value that is configured in the mapping and currently present in the telemetry file. *@
+@using MeshcomWebDesk.Helpers
+@inject MeshcomWebDesk.Services.LanguageService Loc
+@inject MeshcomWebDesk.Services.MeshcomUdpService UdpService
+@implements IDisposable
+
+@{
+    var now  = DateTime.Now;
+    var tele = UdpService.GetTelemetryValues();
+}
+<table class="telemetry-mapping-table" style="margin-top:0.5rem;font-size:12px">
+    <thead>
+        <tr>
+            <th>@Loc.T("Variable", "Variable")</th>
+            <th>@Loc.T("Beschreibung", "Description")</th>
+            <th>@Loc.T("Beispiel", "Example")</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var v in MeshcomVariables.All)
+        {
+            <tr>
+                <td><code>@v.Token</code></td>
+                <td>@Loc.T(v.De, v.En)</td>
+                <td style="font-family:monospace">@ExampleFor(v, now)@(v.QrzCached ? " ⚠️" : "")</td>
+            </tr>
+            if (v.Token == "{telemetry}")
+            {
+                foreach (var t in tele)
+                {
+                    <tr>
+                        <td>
+                            <code>{tele:@t.Label}</code>
+                            @if (t.ExplicitRole.Length > 0)
+                            {
+                                <text> / </text><code>{@t.ExplicitRole}</code>
+                            }
+                        </td>
+                        <td>@Loc.T("Telemetrie", "Telemetry"): @t.Label</td>
+                        <td style="font-family:monospace">@t.Text</td>
+                    </tr>
+                }
+            }
+        }
+    </tbody>
+</table>
+<p style="font-size:11px;color:#8b949e;margin-top:4px">
+    ⚠️ @Loc.T(
+        "{dest-name} und {dest-loc} sind nur verfügbar, wenn das Rufzeichen bereits im QRZ-Cache liegt.",
+        "{dest-name} and {dest-loc} are only available if the callsign is already in the QRZ cache.")
+</p>
+
+@code {
+    /// <summary>Own callsign, shown as the example for <c>{mycall}</c>.</summary>
+    [Parameter] public string MyCall { get; set; } = string.Empty;
+
+    private static readonly string _version =
+        System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "?";
+
+    private string ExampleFor(VariableDef v, DateTime now) => v.Token switch
+    {
+        "{mycall}"   => MyCall,
+        "{version}"  => _version,
+        "{date}"     => now.ToString("dd.MM.yyyy"),
+        "{time}"     => now.ToString("HH:mm"),
+        "{last-qso}" => now.ToString("dd.MM.yyyy HH:mm"),
+        _            => v.Example,
+    };
+
+    private void OnLocChange() => _ = InvokeAsync(StateHasChanged);
+
+    protected override void OnInitialized() => Loc.OnChange += OnLocChange;
+    public void Dispose() => Loc.OnChange -= OnLocChange;
+}

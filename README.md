@@ -33,6 +33,15 @@ Built with **.NET 10** and **Blazor Interactive Server**.
 
 ---
 
+## 🆕 What's New in v1.19.4 *(unreleased – `dev` branch)*
+
+### 🔧 Improvements
+- **🌡️ Single telemetry values as variables** – the values of the telemetry mapping can now be used one by one in texts, not only as the whole `{telemetry}` string: `{tele:Label}` gives one value with its unit (e.g. `{tele:temp.out}` → `22.5°C`), and entries that have a *role* in the mapping also get a short name – `{temp}`, `{humidity}`, `{pressure}`, `{temp2}`, `{qnh}`, `{gasres}`, `{co2}`. A value that is not available (not configured, file missing or stale) becomes empty. They work wherever variables work: send bar, beacon, calendar beacon, auto-reply, bot commands, quick texts.
+- **{} picker and variable tables show the telemetry values** – the **{}** picker in the send bar lists *Telemetry: Label* rows with the current value (only for values that are configured **and** present), and the variable reference tables in Settings (auto-reply, bot commands, quick texts) show the same rows with their current value.
+- **One variable list** – the variables are now defined in a single place; the **{}** picker and the three reference tables in Settings are generated from it, so they always list the same variables (the quick-text table now also has `{srctype}` and `{srctype-label}`).
+
+---
+
 ## 🆕 What's New in v1.19.3
 
 ### 🔧 Improvements
@@ -124,6 +133,7 @@ The application runs on **Windows** or **Linux** and makes a full web client for
 - **🔊 Voice announcements** – incoming direct messages are read aloud using the browser's built-in **Web Speech API** (no plugin or audio file required); toggle with the 🔊/🔇 button in the status bar; state is saved in `localStorage` and restored on reload; language passed to the speech synthesiser matches the current UI language
 - **⚡ Quick Texts** – configurable one-click text buttons in the send bar; clicking a button loads the predefined text into the input field for review before sending; supports all `{variable}` placeholders (`{mycall}`, `{mylocator}`, `{callsign}`, `{locator}`, `{rssi}`, `{time}`, `{date}`, `{telemetry}`, …); buttons can be **reordered by drag & drop** in the flyout; new order is saved immediately; configured in **Settings → ⚡ Quick Texts**
 - **Variable expansion in the send bar** – type any `{variable}` directly in the message input field (e.g. `{telemetry}`, `{mycall}`, `{date}`); press **Tab** to expand as a live preview; variables are always expanded automatically on send
+- **🌡️ Telemetry values as variables** – besides `{telemetry}` (all values) every telemetry mapping entry can be inserted on its own: `{tele:Label}` (e.g. `{tele:temp.out}` → `22.5°C`) and, for entries with a role, the short names `{temp}`, `{humidity}`, `{pressure}`, `{temp2}`, `{qnh}`, `{gasres}`, `{co2}`; the **{}** picker and the variable tables in Settings list the values that are currently available
 - **Browser spell-check** – the message input field has `spellcheck="true"`; the browser's built-in spell checker underlines misspelled words when spell-checking is enabled in the browser settings
 - **Tab bar on phones** – up to 600 px width the tabs sit in one swipeable row (instead of wrapping onto several rows); the active tab scrolls into view, the search buttons and **+** stay in reach. Reordering by long press works there as well
 - **Draggable tabs** – chat tabs can be reordered by drag & drop; order is saved in `localStorage` and restored on every visit

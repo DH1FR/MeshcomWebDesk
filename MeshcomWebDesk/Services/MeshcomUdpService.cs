@@ -829,7 +829,7 @@ public partial class MeshcomUdpService : BackgroundService, IMeshcomSender, IMes
             ? BuildTelemetryString(_settings, out _, out _, out _, out _) ?? string.Empty
             : string.Empty;
 
-        return template
+        var expanded = template
             .Replace("{telemetry}",     telemetry,                                          StringComparison.OrdinalIgnoreCase)
             .Replace("{version}",       AppVersion,                                         StringComparison.OrdinalIgnoreCase)
             .Replace("{mycall}",        _settings.MyCallsign,                               StringComparison.OrdinalIgnoreCase)
@@ -855,7 +855,48 @@ public partial class MeshcomUdpService : BackgroundService, IMeshcomSender, IMes
             .Replace("{my-antenna-type}",  _settings.AntennaType,                             StringComparison.OrdinalIgnoreCase)
             .Replace("{my-antenna-height}",$"{_settings.AntennaHeightM} m",                   StringComparison.OrdinalIgnoreCase)
             .Replace("{my-freq}",          $"{_settings.FrequencyMhz} MHz",                   StringComparison.OrdinalIgnoreCase);
+
+        return ExpandTelemetryVariables(expanded);
     }
+
+    /// <summary>
+    /// Matches the single-value telemetry variables: <c>{tele:Label}</c> (by mapping label) and the
+    /// role aliases <c>{temp}</c>, <c>{humidity}</c>, <c>{pressure}</c>, <c>{temp2}</c>, <c>{qnh}</c>,
+    /// <c>{gasres}</c>, <c>{co2}</c> (by the <see cref="TelemetryMappingEntry.WeatherRole"/> of a mapping entry).
+    /// </summary>
+    private static readonly Regex TelemetryVarRegex = new(
+        @"\{(?:tele:(?<label>[^{}]+)|(?<role>temp2|temp|humidity|pressure|qnh|gasres|co2))\}",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    /// <summary>
+    /// Resolves <c>{tele:Label}</c> and the role aliases against the telemetry file. The file is only
+    /// read when such a variable is present. A value that is not available (not configured, file missing
+    /// or stale) becomes an empty string, like every other variable without a value.
+    /// </summary>
+    private string ExpandTelemetryVariables(string text)
+    {
+        if (!TelemetryVarRegex.IsMatch(text)) return text;
+
+        var values = ReadTelemetryValues(_settings) ?? [];
+        return TelemetryVarRegex.Replace(text, m =>
+        {
+            if (m.Groups["label"].Success)
+            {
+                var label = m.Groups["label"].Value.Trim();
+                return values.FirstOrDefault(v => string.Equals(v.Label, label, StringComparison.OrdinalIgnoreCase))?.Text
+                       ?? string.Empty;
+            }
+            var role = m.Groups["role"].Value.ToLowerInvariant();
+            return values.FirstOrDefault(v => v.ExplicitRole == role)?.Text ?? string.Empty;
+        });
+    }
+
+    /// <summary>
+    /// The telemetry values that are currently available (configured in the mapping <b>and</b> present
+    /// in the telemetry file). Empty when no file is configured, it is missing or stale.
+    /// Used by the variable picker and the variable reference tables.
+    /// </summary>
+    public IReadOnlyList<TelemetryValue> GetTelemetryValues() => ReadTelemetryValues(_settings) ?? [];
 
     /// <summary>
     /// Async variant of <see cref="ExpandVariables"/> that additionally resolves <c>{last-qso}</c>
@@ -1138,17 +1179,12 @@ public partial class MeshcomUdpService : BackgroundService, IMeshcomSender, IMes
     private static bool IsPlausiblePressure(double hpa) => hpa is >= 540 and <= 1080;
 
     /// <summary>
-    /// Reads the telemetry JSON file and builds the flat "key=value unit" string
-    /// from the configured <see cref="MeshcomSettings.TelemetryMapping"/>.
-    /// Returns <c>null</c> when the file does not exist, cannot be parsed, or yields no values.
-    /// Also returns captured weather roles via out parameters so the caller can update
-    /// <see cref="ServiceStatus"/> without re-reading the file.
+    /// Reads the telemetry JSON file and resolves every <see cref="MeshcomSettings.TelemetryMapping"/>
+    /// entry that has a numeric value in it. Returns <c>null</c> when the file is not configured, does not
+    /// exist, cannot be parsed or is stale; an empty list when the file holds none of the mapped keys.
     /// </summary>
-    private string? BuildTelemetryString(MeshcomSettings s,
-        out double? ownTemp, out double? ownHumidity, out double? ownPressure, out double? ownTemp2)
+    private List<TelemetryValue>? ReadTelemetryValues(MeshcomSettings s)
     {
-        ownTemp = null; ownHumidity = null; ownPressure = null; ownTemp2 = null;
-
         try
         {
             if (string.IsNullOrWhiteSpace(s.TelemetryFilePath) || !File.Exists(s.TelemetryFilePath))
@@ -1180,7 +1216,7 @@ public partial class MeshcomUdpService : BackgroundService, IMeshcomSender, IMes
                 }
             }
 
-            var parts = new List<string>();
+            var values = new List<TelemetryValue>();
 
             foreach (var entry in s.TelemetryMapping)
             {
@@ -1188,10 +1224,10 @@ public partial class MeshcomUdpService : BackgroundService, IMeshcomSender, IMes
                 if (!root.TryGetProperty(entry.JsonKey, out var valueProp)) continue;
                 if (!TryParseTelemetryValue(valueProp, out var value)) continue;
 
-                // Capture well-known weather values for map popup.
                 // Explicit WeatherRole takes precedence; unit-based detection is the fallback
                 // for entries that were configured before the Role field was introduced.
-                var role = entry.WeatherRole.Trim().ToLowerInvariant();
+                var explicitRole = entry.WeatherRole.Trim().ToLowerInvariant();
+                var role = explicitRole;
                 if (role == string.Empty)
                 {
                     var unitNorm = entry.Unit.Trim().TrimStart('°').ToLowerInvariant();
@@ -1199,23 +1235,48 @@ public partial class MeshcomUdpService : BackgroundService, IMeshcomSender, IMes
                     else if (unitNorm is "%")                      role = "humidity";
                     else if (unitNorm is "hpa" or "mbar" or "mb")  role = "pressure";
                 }
-                if      (role == "temp")     ownTemp     ??= value;
-                else if (role == "humidity") ownHumidity ??= value;
-                else if (role == "pressure") ownPressure ??= value;
-                else if (role == "temp2")    ownTemp2    ??= value;
 
                 var decimals  = Math.Max(0, entry.Decimals);
                 var formatted = value.ToString($"F{decimals}", System.Globalization.CultureInfo.InvariantCulture);
                 var label     = string.IsNullOrWhiteSpace(entry.Label) ? entry.JsonKey : entry.Label;
-                parts.Add($"{label}={formatted}{entry.Unit}");
+                values.Add(new TelemetryValue(label, explicitRole, role, value, formatted + entry.Unit));
             }
 
-            return parts.Count > 0 ? string.Join(" ", parts) : null;
+            return values;
         }
         catch
         {
             return null;
         }
+    }
+
+    /// <summary>
+    /// Reads the telemetry JSON file and builds the flat "key=value unit" string
+    /// from the configured <see cref="MeshcomSettings.TelemetryMapping"/>.
+    /// Returns <c>null</c> when the file does not exist, cannot be parsed, or yields no values.
+    /// Also returns captured weather roles via out parameters so the caller can update
+    /// <see cref="ServiceStatus"/> without re-reading the file.
+    /// </summary>
+    private string? BuildTelemetryString(MeshcomSettings s,
+        out double? ownTemp, out double? ownHumidity, out double? ownPressure, out double? ownTemp2)
+    {
+        ownTemp = null; ownHumidity = null; ownPressure = null; ownTemp2 = null;
+
+        var values = ReadTelemetryValues(s);
+        if (values == null || values.Count == 0) return null;
+
+        var parts = new List<string>(values.Count);
+        foreach (var v in values)
+        {
+            // Capture well-known weather values for the map popup.
+            if      (v.EffectiveRole == "temp")     ownTemp     ??= v.Value;
+            else if (v.EffectiveRole == "humidity") ownHumidity ??= v.Value;
+            else if (v.EffectiveRole == "pressure") ownPressure ??= v.Value;
+            else if (v.EffectiveRole == "temp2")    ownTemp2    ??= v.Value;
+
+            parts.Add($"{v.Label}={v.Text}");
+        }
+        return string.Join(" ", parts);
     }
 
     /// <summary>
