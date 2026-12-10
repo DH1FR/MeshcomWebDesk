@@ -8,6 +8,9 @@
 - **One variable list** – the variables are now defined in a single place; the **{}** picker and the three reference tables in Settings are generated from it, so they always list the same variables (the quick-text table now also has `{srctype}` and `{srctype-label}`).
 - **📟 Measured values of the main node and of the chat partner as variables** – the values the nodes report in their own telemetry packets can now be used in texts: `{node-temp}`, `{node-temp2}` (OneWire probe), `{node-hum}`, `{node-press}`, `{node-batt}` (battery) and `{node-alt}` (altitude) for the **main node**, and `{dest-temp}`, `{dest-temp2}`, `{dest-hum}`, `{dest-press}`, `{dest-batt}` for the **chat partner** (e.g. an auto-reply “it is {dest-temp} at your place”). Values that were reported more than 2 hours ago, or never, stay empty instead of showing old numbers. They also appear in the **{}** picker and in the variable tables in Settings. These are independent of the telemetry file: `{temp}` and `{tele:…}` stay your own sensors, `{node-…}` is what the node itself reports.
 
+### Bugfixes
+- **📢 CQ detection: fewer false alarms** – a message that only talks *about* CQ (e.g. “is that a CQ?”) was treated as a CQ call, because any standalone “CQ” anywhere in the text counted. Now the message has to *open* with the call: “CQ” must be among the first three words (a leading callsign is fine, e.g. `IY6GM CQ 144300`), must not be followed directly by a question mark (“CQ?”) and must not follow an article or negation (“a CQ”, “no CQ”, “kein CQ”, “un CQ”). Calls like `CQ de OE6TZD` or `CQ, CQ, CQ de DL1ABC anybody?` are still detected; `CQ/DL` and `CQ-DL` stay ignored.
+
 ---
 
 ## [1.19.3] – released

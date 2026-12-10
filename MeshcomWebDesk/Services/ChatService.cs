@@ -251,12 +251,36 @@ public class ChatService
     /// <summary>Records the current UTC time as the last transmission time.</summary>
     public void RecordTx() => LastTxTime = DateTime.UtcNow;
 
-    // Compiled regex: matches messages that contain "CQ" as a standalone word/abbreviation.
-    // Examples matched: "CQ de OE6TZD", "cq cq de DF7AX", "IY6GM CQ 144300", "cQ DO7PAW".
-    // Not matched: "CQ/DL" or "CQ-DL" (the magazine) - CQ glued to '/' or '-' is not a call.
-    private static readonly Regex CqRegex = new(
-        @"(?<![A-Z0-9/\-])CQ(?![A-Z0-9/\-])",
-        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    // A real CQ call opens the message: "CQ de OE6TZD", "cq cq de DF7AX", "IY6GM CQ 144300", "cQ DO7PAW".
+    // A message that only talks ABOUT CQ ("is that a CQ?", "this was no CQ") is not a call. So "CQ" must be
+    //  - a standalone token (not "CQ/DL", "CQ-DL" - the magazine),
+    //  - among the first CqMaxLeadingTokens words (a leading callsign is fine),
+    //  - not followed directly by '?' (that asks about CQ, it does not call),
+    //  - not preceded by an article / negation ("a CQ", "no CQ", "kein CQ").
+    private const int CqMaxLeadingTokens = 3;
+    private static readonly HashSet<string> CqBlockingWords = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "a", "an", "the", "this", "that", "no", "not", "any", "your", "my",
+        "ein", "eine", "einen", "der", "die", "das", "dieser", "kein", "keine", "nicht", "dein", "mein",
+        "un", "una", "le", "la", "el", "il", "lo", "ce", "cette", "pas", "ningun", "nessun"
+    };
+
+    internal static bool IsCqCall(string text)
+    {
+        var tokens = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        var limit = Math.Min(tokens.Length, CqMaxLeadingTokens);
+        for (var i = 0; i < limit; i++)
+        {
+            // "CQ," / "CQ:" / "(CQ" still count, "CQ?" / "CQ/DL" / "CQ-DL" do not
+            var t = tokens[i].Trim(',', '.', ':', ';', '!', '(', ')', '"', '\'', '*');
+            if (!t.Equals("CQ", StringComparison.OrdinalIgnoreCase)) continue;
+            if (tokens[i].Contains('?')) return false;
+            if (i > 0 && CqBlockingWords.Contains(tokens[i - 1].Trim(',', '.', ':', ';', '!', '(', ')', '"', '\'')))
+                return false;
+            return true;
+        }
+        return false;
+    }
 
     /// <summary>
     /// The key of the last tab the user actively selected.
@@ -1883,8 +1907,8 @@ public class ChatService
     /// Rules:
     ///  - Only group messages (tabKey starts with '#') that pass the group filter, or messages to everybody
     ///    (tabKey "*", not ACK/position/telemetry) when <see cref="MeshcomSettings.CqOnBroadcastEnabled"/> is on.
-    ///  - Message text must contain "CQ" as a standalone token (case-insensitive),
-    ///    not glued to '/' or '-' (e.g. magazine "CQ/DL").
+    ///  - Message text must open with "CQ" as a standalone token (case-insensitive, see <see cref="IsCqCall"/>),
+    ///    not glued to '/' or '-' (e.g. magazine "CQ/DL"), not "CQ?" and not "a CQ" / "no CQ".
     ///  - Messages addressed to a station ("@CALL ...") are ignored.
     ///  - Own callsign is suppressed.
     /// </summary>
@@ -1914,7 +1938,7 @@ public class ChatService
         // "@DH1FR ..." is addressed to one specific station - a conversation, not a general CQ call
         if (message.Text.TrimStart().StartsWith('@')) return;
 
-        if (!CqRegex.IsMatch(message.Text)) return;
+        if (!IsCqCall(message.Text)) return;
 
         // Extract group number from tabKey (strip '#')
         var group = toEverybody ? "*" : tabKey.TrimStart('#');
