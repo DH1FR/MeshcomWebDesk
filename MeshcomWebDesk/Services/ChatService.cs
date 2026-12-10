@@ -1911,9 +1911,11 @@ public class ChatService
     ///    not glued to '/' or '-' (e.g. magazine "CQ/DL"), not "CQ?" and not "a CQ" / "no CQ".
     ///  - Messages addressed to a station ("@CALL ...") are ignored.
     ///  - Own callsign is suppressed.
+    ///  - Nothing at all when <see cref="MeshcomSettings.CqAlertEnabled"/> is off.
     /// </summary>
     private void CheckCq(MeshcomMessage message, string tabKey, string myCallsign)
     {
+        if (!_settings.CqAlertEnabled) return;
         bool toEverybody = tabKey == "*";
         if (toEverybody)
         {

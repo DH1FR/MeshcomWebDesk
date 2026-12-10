@@ -33,8 +33,9 @@ as one of them is heard.
 
 WebDesk detects **CQ calls** in groups and also **CQ to everybody** (it lands in the **All** tab). A yellow notice **CQ**
 appears with the callsign and group (visible for 60 seconds by default), plus a CQ tone in Morse code and, if voice output
-is on, an announcement such as "C Q C Q from … in group 262". Your own calls and words like "FREQUENCY" trigger nothing. The
-switch **CQ calls to everybody** is in the same Watchlist card (on by default).
+is on, an announcement such as "C Q C Q from … in group 262". Your own calls, words like "FREQUENCY" and talk *about* CQ
+("is that a CQ?") trigger nothing – the message has to open with "CQ". The switch **CQ detection active** turns the whole
+evaluation off (on by default); **CQ calls to everybody** is in the same Watchlist card (on by default).
 
 ## Mentions with `@`
 

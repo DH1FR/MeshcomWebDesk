@@ -1560,6 +1560,8 @@
     "Test notification": "Notificación de prueba",
     "Test: this is what a notification looks like.": "Prueba: así se ve una notificación.",
     "to everybody": "a todos",
+    "Detect CQ calls in groups and raise the CQ alert – toast, tone, voice announcement, desktop notification. When off, CQ calls are not evaluated at all": "Detectar llamadas CQ en grupos y activar el aviso CQ – aviso, tono, anuncio de voz, notificación de escritorio. Si está desactivado, las llamadas CQ no se evalúan en absoluto",
+    "CQ detection active": "Detección de CQ activa",
     "CQ calls to everybody": "Llamadas CQ a todos",
     "A CQ in the \"All\" tab (not sent to a group) also raises the CQ alert – toast, tone, voice announcement": "Un CQ en la pestaña \"Todos\" (no enviado a un grupo) también activa el aviso CQ – aviso, tono, anuncio de voz",
     "CQ alert for \"All\" as well": "Aviso CQ también para \"Todos\"",
