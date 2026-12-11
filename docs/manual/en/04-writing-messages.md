@@ -28,6 +28,7 @@ When sending, all variables are replaced in any case.
 | `{hw}` | Hardware type of the partner |
 | `{route}` / `{hops}` | Relay path / number of relay hops |
 | `{date}` / `{time}` | Current date / time |
+| `{hour}`, `{minute}`, `{weekday}`, `{day}`, `{month}` | Hour (00–23), minute (00–59), weekday (1 = Monday … 7 = Sunday), day of month, month – meant for conditions (see “Conditions in texts” below) |
 | `{last-qso}` | Date and time of the **previous** contact with this callsign (`no QSO` if there was none) |
 | `{telemetry}` | Telemetry text |
 | `{tele:Label}` | A single telemetry value with its unit, e.g. `{tele:temp.out}` → `22.5°C` (label from the telemetry mapping) |
@@ -44,6 +45,42 @@ The single telemetry values exist only if they are set up in the telemetry mappi
 
 The same variables work in quick texts, auto-reply, bot commands and beacons. Which values WebDesk has depends on what
 is known: without the QRZ.com integration, for example, there is no first name of the partner.
+
+## Conditions in texts: `{= … }`
+
+A text can decide by itself what to say. A block that starts with `{=` and ends with `}` is **calculated**; the result
+takes its place in the text:
+
+```
+{=if({tele:Rain} > 0, 'it is raining', 'dry')}
+{=if({node-temp} < 3, 'black ice', '')}
+{=if({dest-batt} < 20, 'battery of {callsign} is low', '')}
+{=if({hour} >= 22 or {hour} < 6, 'QRT time', 'on air')}
+```
+
+The first one gives *it is raining* as long as the telemetry value *Rain* is above 0, otherwise *dry*. It works everywhere
+variables work: beacon, calendar beacon, auto-reply, bot commands, quick texts, send bar.
+
+- **Variables** are written inside the block as usual, in braces: `{node-temp}`. In a block, a **measured value is just the
+  number** – `{node-temp}` is `22.5`, not `22.5°C`. Text variables such as `{callsign}` stay text. Outside a block nothing changes.
+- **Texts** go between single quotes: `'dry'`. Variables inside the quotes are filled in afterwards, so
+  `'battery of {callsign} is low'` works. To put a variable in front of or behind text, put it **inside** the quotes
+  – a `+` between text and number does not work.
+- **Missing values:** a measurement that is not available (node never reported it, older than 2 hours, telemetry file
+  missing) counts as *empty*. A comparison with an empty value is *false*. `has({node-temp})` asks whether there is a
+  value: `{=if(has({node-temp}), 'it is {node-temp}', 'no temperature')}`.
+- **Comparing:** `<`, `>`, `<=`, `>=`, `=`, `!=`; combining: `and`, `or`, `not`. Text is compared with `=`:
+  `{=if({callsign} = 'OE1KBC-1', 'welcome back', '')}`.
+- **Several branches:** `ifs(condition1, text1, condition2, text2, …, otherwise)`, e.g.
+  `{=ifs({hour} < 6, 'night', {hour} < 12, 'morning', 'day')}`.
+- **Calculating:** `+ - * /` and functions such as `Round(x, 1)`, `Min`, `Max`, `Abs`, `Floor`, `Ceiling`, `Sqrt`, `Pow`. Decimals are written with a **point**: `0.5`.
+- **Calendar beacon:** `{days_until}` and `{hours_until}` are numbers in a block, `{title}`, `{event_date}` and `{event_time}` are text.
+- Not available in a block: `{last-qso}` (it needs a database query).
+
+A block that does not work (typo, unknown variable) gives an **empty text**, and the reason is written to the log. In
+**Settings**, a line below the text field shows a **preview** of the finished text (without a chat partner, so
+`{callsign}` and `{dest-…}` are empty there) – or says what is wrong in which block. The length counter shows the length of the *finished* text,
+not of the formula.
 
 ## Quick texts ⚡
 

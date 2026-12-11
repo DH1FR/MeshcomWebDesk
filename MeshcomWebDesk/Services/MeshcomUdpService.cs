@@ -765,8 +765,107 @@ public partial class MeshcomUdpService : BackgroundService, IMeshcomSender, IMes
     /// Substitutes all supported template variables in <paramref name="template"/>.
     /// When <paramref name="callsign"/> is provided, caller-specific variables are resolved.
     /// Variables with no value available are replaced with an empty string.
+    /// Expression blocks <c>{=if({node-temp} &lt; 3, 'Glatteis', '')}</c> are evaluated first
+    /// (<see cref="TemplateExpressions"/>), then the remaining variables are substituted.
     /// </summary>
-    public string ExpandVariables(string template, string? callsign = null)
+    public string ExpandVariables(string template, string? callsign = null, IReadOnlyDictionary<string, object?>? extra = null) =>
+        ExpandVariablesCore(template, callsign, extra, logErrors: true);
+
+    /// <summary>
+    /// Same as <see cref="ExpandVariables"/> for the preview in Settings, which re-renders constantly:
+    /// a faulty expression block is not written to the log (the preview shows the error itself).
+    /// </summary>
+    public string PreviewVariables(string template, string? callsign = null, IReadOnlyDictionary<string, object?>? extra = null) =>
+        ExpandVariablesCore(template, callsign, extra, logErrors: false);
+
+    private string ExpandVariablesCore(string template, string? callsign, IReadOnlyDictionary<string, object?>? extra, bool logErrors)
+    {
+        if (TemplateExpressions.ContainsExpression(template))
+        {
+            template = TemplateExpressions.Expand(
+                template,
+                (string name, out object? value) => TryResolveExpressionVariable(name, callsign, extra, out value),
+                logErrors
+                    ? (expr, reason) => _logger.LogWarning("Expression {{={Expression}}} not evaluated: {Reason}", expr, reason)
+                    : null);
+        }
+
+        var expanded = ExpandPlain(template, callsign);
+        if (extra is not null)
+            foreach (var (name, value) in extra)
+                expanded = expanded.Replace("{" + name + "}",
+                    Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty,
+                    StringComparison.OrdinalIgnoreCase);
+        return expanded;
+    }
+
+    /// <summary>
+    /// Checks the expression blocks in <paramref name="template"/> (syntax, unknown variables, trial evaluation
+    /// with the current values). One message per faulty block; empty when the text is fine or has no expressions.
+    /// <paramref name="extra"/> are the additional variables the caller offers (e.g. <c>title</c>), with example values.
+    /// </summary>
+    public IReadOnlyList<string> CheckExpressions(string template, IReadOnlyDictionary<string, object?>? extra = null) =>
+        TemplateExpressions.Check(
+            template,
+            (string name, out object? value) => TryResolveExpressionVariable(name, null, extra, out value));
+
+    /// <summary>Role aliases that <see cref="TelemetryVarRegex"/> accepts as <c>{role}</c>.</summary>
+    private static readonly HashSet<string> TelemetryRoleNames =
+        new(["temp2", "temp", "humidity", "pressure", "qnh", "gasres", "co2"], StringComparer.OrdinalIgnoreCase);
+
+    private static readonly Regex LeadingNumberRegex = new(
+        @"^\s*([+-]?\d+(?:[.,]\d+)?)", RegexOptions.Compiled);
+
+    /// <summary>
+    /// Value of the variable <paramref name="name"/> for use inside an expression: a number for numeric
+    /// variables (the unit is dropped), text for the others, <c>null</c> when there is no value.
+    /// Returns false for names that are not variables (and for <c>{last-qso}</c>, which needs a database query).
+    /// </summary>
+    private bool TryResolveExpressionVariable(string name, string? callsign, IReadOnlyDictionary<string, object?>? extra, out object? value)
+    {
+        value = null;
+        name  = name.Trim();
+
+        // Variables the caller brings along (calendar beacon: title, days_until, …) win over the built-in ones.
+        if (extra is not null)
+        {
+            foreach (var (key, v) in extra)
+            {
+                if (!string.Equals(key, name, StringComparison.OrdinalIgnoreCase)) continue;
+                value = v is string { Length: 0 } ? null : v;
+                return true;
+            }
+        }
+
+        // Telemetry values: {tele:Label} and the role aliases – numeric straight from the telemetry file.
+        var isTele = name.StartsWith("tele:", StringComparison.OrdinalIgnoreCase);
+        if (isTele || TelemetryRoleNames.Contains(name))
+        {
+            var values = GetTelemetryValues();
+            var hit = isTele
+                ? values.FirstOrDefault(v => string.Equals(v.Label, name[5..].Trim(), StringComparison.OrdinalIgnoreCase))
+                : values.FirstOrDefault(v => v.ExplicitRole == name.ToLowerInvariant());
+            value = hit is null ? null : hit.Value;
+            return true;
+        }
+
+        var def = MeshcomVariables.Find(name);
+        if (def is null || def.Token == "{last-qso}") return false;
+
+        var text = ExpandPlain(def.Token, callsign).Trim();
+        if (text.Length == 0) return true;   // known variable without a value → null
+
+        if (def.Numeric && LeadingNumberRegex.Match(text) is { Success: true } m
+            && double.TryParse(m.Groups[1].Value.Replace(',', '.'), System.Globalization.NumberStyles.Float,
+                               System.Globalization.CultureInfo.InvariantCulture, out var number))
+            value = number;
+        else
+            value = text;
+        return true;
+    }
+
+    /// <summary>Substitutes the plain <c>{variable}</c> placeholders (no expression blocks).</summary>
+    private string ExpandPlain(string template, string? callsign)
     {
         var now     = DateTime.Now;
         var station = callsign != null
@@ -868,6 +967,11 @@ public partial class MeshcomUdpService : BackgroundService, IMeshcomSender, IMes
             .Replace("{srctype}",       srcType,                                            StringComparison.OrdinalIgnoreCase)
             .Replace("{date}",             now.ToString("dd.MM.yyyy"),                         StringComparison.OrdinalIgnoreCase)
             .Replace("{time}",             now.ToString("HH:mm"),                              StringComparison.OrdinalIgnoreCase)
+            .Replace("{hour}",             now.ToString("HH"),                                 StringComparison.OrdinalIgnoreCase)
+            .Replace("{minute}",           now.ToString("mm"),                                 StringComparison.OrdinalIgnoreCase)
+            .Replace("{weekday}",          (now.DayOfWeek == DayOfWeek.Sunday ? 7 : (int)now.DayOfWeek).ToString(), StringComparison.OrdinalIgnoreCase)
+            .Replace("{day}",              now.Day.ToString(),                                 StringComparison.OrdinalIgnoreCase)
+            .Replace("{month}",            now.Month.ToString(),                               StringComparison.OrdinalIgnoreCase)
             .Replace("{node-temp2}",       ownFresh ? FormatTemp(ownMh!.Temp2)   : string.Empty, StringComparison.OrdinalIgnoreCase)
             .Replace("{node-temp}",        ownFresh ? FormatTemp(ownMh!.Temp1)   : string.Empty, StringComparison.OrdinalIgnoreCase)
             .Replace("{node-hum}",         ownFresh ? FormatHumidity(ownMh!.Humidity) : string.Empty, StringComparison.OrdinalIgnoreCase)

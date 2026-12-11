@@ -1,5 +1,15 @@
 ﻿# Changelog
 
+## [1.19.5] – unreleased
+
+### Improvements
+- **🔀 Conditions in texts** – a text can now decide what it says. A block `{= … }` is calculated and replaced by its result, e.g. `{=if({tele:Rain} > 0, 'it is raining', 'dry')}` or `{=if({node-temp} < 3, 'black ice', '')}`. Inside a block the variables are written as usual (`{node-temp}`), a measured value is the bare number there (`22.5`, not `22.5°C`), text goes between single quotes, and a value that is not available is *empty* – `has({node-temp})` asks for it. Comparisons (`< > <= >= = !=`), `and` / `or` / `not`, `if`, `ifs` (several branches), calculating and `Round`, `Min`, `Max`, `Abs` … are available (the expressions are evaluated by the small NCalc library – no scripting, no access to anything but the variables). Works in beacon, calendar beacon, auto-reply, bot commands, quick texts and the send bar. A block that cannot be evaluated gives an empty text and a log entry; in **Settings** a line under the text field shows a **preview** of the finished text or says what is wrong, and the length counter / packet warning counts the *finished* text. Values from outside (callsigns, names, measured values) are handed to the expression as data, never pasted into it.
+- **🕐 Time variables** – `{hour}`, `{minute}`, `{weekday}` (1 = Monday … 7 = Sunday), `{day}` and `{month}` for such conditions, e.g. a beacon that only says *QRT time* at night.
+- **📅 Calendar beacon variables in conditions** – `{days_until}` and `{hours_until}` are numbers inside a block (`{=if({days_until} < 2, 'tomorrow', 'soon')}`), `{title}`, `{event_date}` and `{event_time}` text.
+- **⚡ Longer quick-text source** – the quick-text field accepts up to 400 characters (was 149) so that a condition fits; the counter shows the length of the finished text, which must still fit into 149.
+
+---
+
 ## [1.19.4] – 2026-12-11
 
 ### Improvements

@@ -1,0 +1,40 @@
+@* Shown under a template text field. Only visible when the text contains an expression block {= … }:
+   either the faulty blocks (syntax error, unknown variable) or a preview of the finished text. *@
+@using MeshcomWebDesk.Helpers
+@inject MeshcomWebDesk.Services.LanguageService Loc
+@inject MeshcomWebDesk.Services.MeshcomUdpService UdpService
+@implements IDisposable
+
+@if (TemplateExpressions.ContainsExpression(Text))
+{
+    var errors = UdpService.CheckExpressions(Text, Extra);
+    <div class="settings-hint" style="margin-top:4px">
+        @if (errors.Count > 0)
+        {
+            foreach (var err in errors)
+            {
+                <div class="char-warn">⚠ @err</div>
+            }
+        }
+        else
+        {
+            var preview = UdpService.PreviewVariables(Text, null, Extra);
+            <span>👁 @Loc.T("Vorschau (ohne Gesprächspartner)", "Preview (without chat partner)"):</span>
+            <code>@(preview.Length == 0 ? Loc.T("(leer)", "(empty)") : preview)</code>
+            <span>(@preview.Length @Loc.T("Zeichen", "characters"))</span>
+        }
+    </div>
+}
+
+@code {
+    /// <summary>The template text as typed.</summary>
+    [Parameter] public string Text { get; set; } = string.Empty;
+
+    /// <summary>Additional variables of this field with example values (e.g. the calendar beacon's <c>title</c>).</summary>
+    [Parameter] public IReadOnlyDictionary<string, object?>? Extra { get; set; }
+
+    private void OnLocChange() => _ = InvokeAsync(StateHasChanged);
+
+    protected override void OnInitialized() => Loc.OnChange += OnLocChange;
+    public void Dispose() => Loc.OnChange -= OnLocChange;
+}

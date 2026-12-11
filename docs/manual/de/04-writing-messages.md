@@ -29,6 +29,7 @@ Beim Senden werden alle Variablen in jedem Fall ersetzt.
 | `{hw}` | Hardware-Typ des Partners |
 | `{route}` / `{hops}` | Relay-Weg / Anzahl der Relay-Hops |
 | `{date}` / `{time}` | Aktuelles Datum / Uhrzeit |
+| `{hour}`, `{minute}`, `{weekday}`, `{day}`, `{month}` | Stunde (00–23), Minute (00–59), Wochentag (1 = Montag … 7 = Sonntag), Tag im Monat, Monat – gedacht für Bedingungen (siehe „Bedingungen in Texten“ unten) |
 | `{last-qso}` | Datum und Uhrzeit des **vorigen** Kontakts mit diesem Rufzeichen (`kein QSO`, wenn es keinen gab) |
 | `{telemetry}` | Telemetrie-Text |
 | `{tele:Label}` | Ein einzelner Telemetrie-Wert mit Einheit, z. B. `{tele:temp.out}` → `22.5°C` (Label aus dem Telemetrie-Mapping) |
@@ -45,6 +46,42 @@ Die Telemetrie-Einzelwerte gibt es nur, wenn sie im Telemetrie-Mapping eingerich
 
 Dieselben Variablen gelten auch in Schnelltexten, Auto-Reply, Bot-Befehlen und Baken. Welche Werte WebDesk hat, hängt
 davon ab, was bekannt ist: Ohne QRZ.com-Anbindung gibt es zum Beispiel keinen Vornamen des Partners.
+
+## Bedingungen in Texten: `{= … }`
+
+Ein Text kann selbst entscheiden, was er sagt. Ein Block, der mit `{=` beginnt und mit `}` endet, wird **berechnet**; das
+Ergebnis steht dann an seiner Stelle im Text:
+
+```
+{=if({tele:Regen} > 0, 'es regnet', 'trocken')}
+{=if({node-temp} < 3, 'Glatteisgefahr', '')}
+{=if({dest-batt} < 20, 'Akku von {callsign} schwach', '')}
+{=if({hour} >= 22 or {hour} < 6, 'QRT-Zeit', 'QRV')}
+```
+
+Der erste liefert *es regnet*, solange der Telemetrie-Wert *Regen* über 0 liegt, sonst *trocken*. Das funktioniert überall,
+wo Variablen funktionieren: Bake, Termin-Bake, Auto-Reply, Bot-Befehle, Schnelltexte, Sendeleiste.
+
+- **Variablen** schreibst du im Block wie gewohnt in geschweiften Klammern: `{node-temp}`. Ein **Messwert ist im Block nur
+  die Zahl** – `{node-temp}` ist `22.5`, nicht `22.5°C`. Text-Variablen wie `{callsign}` bleiben Text. Außerhalb eines Blocks ändert sich nichts.
+- **Texte** stehen in einfachen Anführungszeichen: `'trocken'`. Variablen innerhalb der Anführungszeichen werden danach
+  eingesetzt, `'Akku von {callsign} schwach'` funktioniert also. Soll eine Variable vor oder hinter einem Text stehen, setze sie
+  **in** die Anführungszeichen – ein `+` zwischen Text und Zahl geht nicht.
+- **Fehlende Werte:** Ein Messwert, der nicht vorliegt (Node hat ihn nie gemeldet, älter als 2 Stunden, Telemetrie-Datei
+  fehlt), zählt als *leer*. Ein Vergleich mit einem leeren Wert ist *falsch*. `has({node-temp})` fragt, ob ein Wert da ist:
+  `{=if(has({node-temp}), 'es hat {node-temp}', 'keine Temperatur')}`.
+- **Vergleichen:** `<`, `>`, `<=`, `>=`, `=`, `!=`; verknüpfen: `and`, `or`, `not`. Text vergleichst du mit `=`:
+  `{=if({callsign} = 'OE1KBC-1', 'schön, dass du wieder da bist', '')}`.
+- **Mehrere Zweige:** `ifs(Bedingung1, Text1, Bedingung2, Text2, …, sonst)`, z. B.
+  `{=ifs({hour} < 6, 'Nacht', {hour} < 12, 'Morgen', 'Tag')}`.
+- **Rechnen:** `+ - * /` und Funktionen wie `Round(x, 1)`, `Min`, `Max`, `Abs`, `Floor`, `Ceiling`, `Sqrt`, `Pow`. Dezimalzahlen schreibt man mit **Punkt**: `0.5`.
+- **Termin-Bake:** `{days_until}` und `{hours_until}` sind im Block Zahlen, `{title}`, `{event_date}` und `{event_time}` Text.
+- Im Block nicht verfügbar: `{last-qso}` (braucht eine Datenbankabfrage).
+
+Ein Block, der nicht funktioniert (Tippfehler, unbekannte Variable), ergibt einen **leeren Text**, der Grund steht im Log. In den
+**Einstellungen** zeigt eine Zeile unter dem Textfeld eine **Vorschau** des fertigen Textes (ohne Gesprächspartner, daher sind
+`{callsign}` und `{dest-…}` dort leer) – oder sagt, was in welchem Block falsch ist. Der Längenzähler zeigt die Länge des *fertigen* Textes,
+nicht die der Formel.
 
 ## Schnelltexte ⚡
 

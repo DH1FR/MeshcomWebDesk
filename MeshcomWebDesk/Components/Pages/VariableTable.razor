@@ -50,6 +50,11 @@
         "{dest-name} und {dest-loc} sind nur verfügbar, wenn das Rufzeichen bereits im QRZ-Cache liegt.",
         "{dest-name} and {dest-loc} are only available if the callsign is already in the QRZ cache.")
 </p>
+<p style="font-size:11px;color:#8b949e;margin-top:4px">
+    🔀 @Loc.T(
+        "Bedingungen: Ein Block {=…} liefert ein berechnetes Ergebnis, z. B. {=if({node-temp} < 3, 'Glatteisgefahr', '')} oder {=if({tele:Regen} > 0, 'es regnet', 'trocken')}. Darin schreibst du die Variablen wie gewohnt in {…}; Messwerte sind dort reine Zahlen ohne Einheit, ein fehlender Wert ist leer – has({node-temp}) prüft, ob einer da ist. Weiter möglich: ifs(Bedingung1, Text1, Bedingung2, Text2, sonst), and, or, not, Round(x, 1), Min, Max, Abs. Dezimalzahlen mit Punkt. Ein fehlerhafter Block ergibt einen leeren Text. {hour}, {minute}, {weekday} (1 = Montag), {day} und {month} sind für solche Bedingungen gedacht.",
+        "Conditions: a {=…} block gives a calculated result, e.g. {=if({node-temp} < 3, 'Black ice', '')} or {=if({tele:Rain} > 0, 'raining', 'dry')}. Inside it you write the variables as usual in {…}; measured values are plain numbers without a unit there, a missing value is empty – has({node-temp}) tells whether there is one. Also possible: ifs(condition1, text1, condition2, text2, otherwise), and, or, not, Round(x, 1), Min, Max, Abs. Decimals with a point. A faulty block gives an empty text. {hour}, {minute}, {weekday} (1 = Monday), {day} and {month} are meant for such conditions.")
+</p>
 
 @code {
     /// <summary>Own callsign, shown as the example for <c>{mycall}</c>.</summary>

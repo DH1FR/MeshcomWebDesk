@@ -1698,6 +1698,15 @@
     "Partner temperature 2 (OneWire)": "Température 2 de l'interlocuteur (OneWire)",
     "Partner humidity": "Humidité de l'interlocuteur",
     "Partner air pressure": "Pression atmosphérique de l'interlocuteur",
-    "Partner battery level": "Niveau de batterie de l'interlocuteur"
+    "Partner battery level": "Niveau de batterie de l'interlocuteur",
+    "Current hour (00–23)": "Heure actuelle (00–23)",
+    "Current minute (00–59)": "Minute actuelle (00–59)",
+    "Weekday (1 = Monday … 7 = Sunday)": "Jour de la semaine (1 = lundi … 7 = dimanche)",
+    "Day of month (1–31)": "Jour du mois (1–31)",
+    "Month (1–12)": "Mois (1–12)",
+    "Preview (without chat partner)": "Aperçu (sans interlocuteur)",
+    "(empty)": "(vide)",
+    "characters": "caractères",
+    "Conditions: a {=…} block gives a calculated result, e.g. {=if({node-temp} < 3, 'Black ice', '')} or {=if({tele:Rain} > 0, 'raining', 'dry')}. Inside it you write the variables as usual in {…}; measured values are plain numbers without a unit there, a missing value is empty – has({node-temp}) tells whether there is one. Also possible: ifs(condition1, text1, condition2, text2, otherwise), and, or, not, Round(x, 1), Min, Max, Abs. Decimals with a point. A faulty block gives an empty text. {hour}, {minute}, {weekday} (1 = Monday), {day} and {month} are meant for such conditions.": "Conditions : un bloc {=…} donne un résultat calculé, p. ex. {=if({node-temp} < 3, 'Verglas', '')} ou {=if({tele:Rain} > 0, 'il pleut', 'sec')}. À l'intérieur, les variables s'écrivent comme d'habitude dans {…} ; les valeurs mesurées y sont de simples nombres sans unité, une valeur absente est vide – has({node-temp}) indique s'il y en a une. Également possibles : ifs(condition1, texte1, condition2, texte2, sinon), and, or, not, Round(x, 1), Min, Max, Abs. Décimales avec un point. Un bloc défectueux donne un texte vide. {hour}, {minute}, {weekday} (1 = lundi), {day} et {month} sont prévus pour ces conditions."
   }
 }

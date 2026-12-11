@@ -955,6 +955,7 @@
                 <label>Auto-Reply Text</label>
                 <div class="settings-input-hint">
                     <input type="text" @bind="_model.AutoReplyText" />
+                    <ExpressionHint Text="@_model.AutoReplyText" />
                     <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
                         <span class="settings-hint">@Loc.T("Variablen verfügbar:", "Variables available:")</span>
                         <button type="button" class="btn-add" style="padding:2px 10px;font-size:12px"
@@ -1054,6 +1055,7 @@
                                                     else
                                                     {
                                                         <input type="text" @bind="cmd.Response" placeholder="QTH: Wien, 73 de {mycall}" style="width:100%" />
+                                                        <ExpressionHint Text="@cmd.Response" />
                                                     }
                                                 </td>
                                                 <td>
@@ -1150,7 +1152,8 @@
                 <label>@Loc.T("Bakentext", "Beacon Text")</label>
                 <div class="settings-input-hint">
                     <input type="text" @bind="_model.BeaconText" />
-                    @{ var _bParts = MessageValidator.CountParts(_model.BeaconText); }
+                    <ExpressionHint Text="@_model.BeaconText" />
+                    @{ var _bParts = MessageValidator.CountParts(ExpandedForCount(_model.BeaconText)); }
                     @if (_bParts > 1)
                     {
                         <span class="settings-hint char-warn">⚠ @Loc.T("Text zu lang", "Text too long") – @_bParts @Loc.T("Pakete (wird automatisch aufgeteilt)", "packets (split automatically)")</span>
@@ -1255,7 +1258,8 @@
                             <label>@Loc.T("Bakentext","Beacon Text")</label>
                             <div class="settings-input-hint">
                                 <input type="text" @bind="e.Text" />
-                                @{ var _eCalParts = MessageValidator.CountParts(e.Text); }
+                                <ExpressionHint Text="@e.Text" Extra="@CalendarExampleVariables(e)" />
+                                @{ var _eCalParts = MessageValidator.CountParts(ExpandedForCount(e.Text, CalendarExampleVariables(e))); }
                                 @if (_eCalParts > 1)
                                 {
                                     <span class="settings-hint char-warn">⚠ @Loc.T("Text zu lang", "Text too long") – @_eCalParts @Loc.T("Pakete (wird automatisch aufgeteilt)", "packets (split automatically)")</span>
@@ -2516,11 +2520,12 @@
                                 <td><input type="text" @bind="qt.Label" placeholder="@Loc.T("z. B. 73", "e.g. 73")" style="width:100%" /></td>
                                 <td>
                                     <div style="display:flex;align-items:center;gap:6px">
-                                        <input type="text" @bind="qt.Text" maxlength="149"
+                                        <input type="text" @bind="qt.Text" maxlength="400"
                                                placeholder="@Loc.T("Nachrichtentext…", "Message text…")"
                                                style="width:100%" />
-                                        <span style="font-size:11px;color:#6e7681;white-space:nowrap">@qt.Text.Length/149</span>
+                                        <span style="font-size:11px;color:#6e7681;white-space:nowrap">@ExpandedForCount(qt.Text).Length/149</span>
                                     </div>
+                                    <ExpressionHint Text="@qt.Text" />
                                 </td>
                                 <td><button type="button" class="btn-remove" @onclick="() => _model.QuickTexts.Remove(qt)">✕</button></td>
                             </tr>
@@ -3536,6 +3541,29 @@
             _botTesting = false;
         }
     }
+
+    /// <summary>
+    /// The text as it will be sent when it contains an expression block, otherwise unchanged – so the
+    /// packet count / length shown in Settings reflects the result, not the longer expression source.
+    /// </summary>
+    private string ExpandedForCount(string? text, IReadOnlyDictionary<string, object?>? extra = null)
+    {
+        text ??= string.Empty;
+        return MeshcomWebDesk.Helpers.TemplateExpressions.ContainsExpression(text)
+            ? UdpService.PreviewVariables(text, null, extra)
+            : text;
+    }
+
+    /// <summary>Example values for the calendar beacon's own variables, for the preview under the text field.</summary>
+    private static IReadOnlyDictionary<string, object?> CalendarExampleVariables(CalendarBeaconEntry e) =>
+        new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["title"]       = e.Title,
+            ["event_date"]  = DateTime.Today.AddDays(1).ToString("dd.MM.yyyy"),
+            ["event_time"]  = e.EventTime,
+            ["days_until"]  = 1.0,
+            ["hours_until"] = 24.0,
+        };
 
     private async Task SendBeaconNowAsync()
     {
