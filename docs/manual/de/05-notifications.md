@@ -32,8 +32,9 @@ meldet, sobald eines davon gehört wird.
 
 WebDesk erkennt **CQ-Rufe** in Gruppen und auch **CQ an alle** (landet im Tab **All**). Es erscheint eine gelbe Meldung
 **CQ** mit Rufzeichen und Gruppe (Standard 60 Sekunden sichtbar), dazu ein CQ-Ton in Morsezeichen und, wenn die
-Sprachausgabe an ist, eine Ansage wie „C Q C Q von … in Gruppe 262“. Eigene Rufe und Wörter wie „FREQUENCY“ lösen nichts
-aus. Der Schalter **CQ-Rufe an Alle** steht in derselben Watchlist-Karte (standardmäßig an).
+Sprachausgabe an ist, eine Ansage wie „C Q C Q von … in Gruppe 262“. Eigene Rufe, Wörter wie „FREQUENCY“ und Gerede *über* CQ
+(„is that a CQ?“) lösen nichts aus – die Nachricht muss mit „CQ“ beginnen. Der Schalter **CQ-Erkennung aktiv** schaltet die
+gesamte Auswertung ab (standardmäßig an); **CQ-Rufe an Alle** steht in derselben Watchlist-Karte (standardmäßig an).
 
 ## Erwähnungen mit `@`
 

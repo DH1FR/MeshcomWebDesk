@@ -1,5 +1,19 @@
 ﻿# Changelog
 
+## [1.19.4] – 2026-12-11
+
+### Improvements
+- **🌡️ Single telemetry values as variables** – the values of the telemetry mapping can now be used one by one in texts, not only as the whole `{telemetry}` string: `{tele:Label}` gives one value with its unit (e.g. `{tele:temp.out}` → `22.5°C`), and entries that have a *role* in the mapping also get a short name – `{temp}`, `{humidity}`, `{pressure}`, `{temp2}`, `{qnh}`, `{gasres}`, `{co2}`. A value that is not available (not configured, file missing or stale) becomes empty. They work wherever variables work: send bar, beacon, calendar beacon, auto-reply, bot commands, quick texts.
+- **{} picker and variable tables show the telemetry values** – the **{}** picker in the send bar lists *Telemetry: Label* rows with the current value (only for values that are configured **and** present), and the variable reference tables in Settings (auto-reply, bot commands, quick texts) show the same rows with their current value.
+- **One variable list** – the variables are now defined in a single place; the **{}** picker and the three reference tables in Settings are generated from it, so they always list the same variables (the quick-text table now also has `{srctype}` and `{srctype-label}`).
+- **📟 Measured values of the main node and of the chat partner as variables** – the values the nodes report in their own telemetry packets can now be used in texts: `{node-temp}`, `{node-temp2}` (OneWire probe), `{node-hum}`, `{node-press}`, `{node-batt}` (battery) and `{node-alt}` (altitude) for the **main node**, and `{dest-temp}`, `{dest-temp2}`, `{dest-hum}`, `{dest-press}`, `{dest-batt}` for the **chat partner** (e.g. an auto-reply “it is {dest-temp} at your place”). Values that were reported more than 2 hours ago, or never, stay empty instead of showing old numbers. They also appear in the **{}** picker and in the variable tables in Settings. These are independent of the telemetry file: `{temp}` and `{tele:…}` stay your own sensors, `{node-…}` is what the node itself reports.
+- **🔕 CQ detection can be switched off** – new switch **CQ detection active** in **Settings → Watchlist** (on by default). When it is off, CQ calls are not evaluated at all – no toast, tone, voice announcement or desktop notification, neither in groups nor to everybody (the *CQ calls to everybody* switch is greyed out then). The switch is part of the settings backup.
+
+### Bugfixes
+- **📢 CQ detection: fewer false alarms** – a message that only talks *about* CQ (e.g. “is that a CQ?”) was treated as a CQ call, because any standalone “CQ” anywhere in the text counted. Now the message has to *open* with the call: “CQ” must be among the first three words (a leading callsign is fine, e.g. `IY6GM CQ 144300`), must not be followed directly by a question mark (“CQ?”) and must not follow an article or negation (“a CQ”, “no CQ”, “kein CQ”, “un CQ”). Calls like `CQ de OE6TZD` or `CQ, CQ, CQ de DL1ABC anybody?` are still detected; `CQ/DL` and `CQ-DL` stay ignored.
+
+---
+
 ## [1.19.3] – 2026-12-06
 
 ### Improvements

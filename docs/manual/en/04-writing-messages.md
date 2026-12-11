@@ -30,9 +30,17 @@ When sending, all variables are replaced in any case.
 | `{date}` / `{time}` | Current date / time |
 | `{last-qso}` | Date and time of the **previous** contact with this callsign (`no QSO` if there was none) |
 | `{telemetry}` | Telemetry text |
+| `{tele:Label}` | A single telemetry value with its unit, e.g. `{tele:temp.out}` → `22.5°C` (label from the telemetry mapping) |
+| `{temp}`, `{humidity}`, `{pressure}`, `{temp2}`, `{qnh}`, `{gasres}`, `{co2}` | Short form for the telemetry value that has this **role** in the mapping |
+| `{node-temp}`, `{node-temp2}`, `{node-hum}`, `{node-press}`, `{node-batt}`, `{node-alt}` | Values that your **main node** reports itself: temperature, temperature 2 (OneWire), humidity, air pressure, battery level, altitude |
+| `{dest-temp}`, `{dest-temp2}`, `{dest-hum}`, `{dest-press}`, `{dest-batt}` | Values that the **chat partner** has reported |
 | `{node-firmware}` / `{node-hw}` | Firmware / hardware of your node |
 | `{version}` | WebDesk version |
 | `{my-tx-power}`, `{my-eirp}`, `{my-antenna}`, `{my-antenna-type}`, `{my-antenna-height}`, `{my-freq}` | Details of your station (from the settings) |
+
+The node values (`{node-…}`, `{dest-…}`) come from the telemetry packets of the nodes and are independent of your telemetry file. If they are older than 2 hours or were never reported, they stay empty.
+
+The single telemetry values exist only if they are set up in the telemetry mapping **and** a value is currently available; otherwise the variable stays empty. The **{}** picker in the send bar and the variable tables in the settings show only the values that are available right now.
 
 The same variables work in quick texts, auto-reply, bot commands and beacons. Which values WebDesk has depends on what
 is known: without the QRZ.com integration, for example, there is no first name of the partner.

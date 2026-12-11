@@ -966,50 +966,7 @@
                     </div>
                     @if (_showAutoReplyVars)
                     {
-                        var ver  = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "?";
-                        var now  = DateTime.Now;
-                        <table class="telemetry-mapping-table" style="margin-top:0.5rem;font-size:12px">
-                            <thead>
-                                <tr>
-                                    <th>@Loc.T("Variable", "Variable")</th>
-                                    <th>@Loc.T("Bedeutung", "Meaning")</th>
-                                    <th>@Loc.T("Beispiel", "Example")</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr><td><code>{version}</code></td>  <td>@Loc.T("App-Version",           "App version")</td>          <td style="font-family:monospace">@ver</td></tr>
-                                <tr><td><code>{mycall}</code></td>   <td>@Loc.T("Eigenes Rufzeichen",   "Own callsign")</td>    <td style="font-family:monospace">@_model.MyCallsign</td></tr>
-                                <tr><td><code>{node-firmware}</code></td><td>@Loc.T("Node-Firmware", "Node firmware")</td><td style="font-family:monospace">4.35</td></tr>
-                                <tr><td><code>{node-hw}</code></td>  <td>@Loc.T("Node-Hardware",        "Node hardware")</td>   <td style="font-family:monospace">T-BEAM</td></tr>
-                                <tr><td><code>{callsign}</code></td> <td>@Loc.T("Anrufendes Rufzeichen","Caller's callsign")</td>  <td style="font-family:monospace">OE1KBC-1</td></tr>
-                                <tr><td><code>{mylocator}</code></td> <td>@Loc.T("Eigener QTH-Locator", "Own QTH Locator")</td>         <td style="font-family:monospace">JN48qn</td></tr>
-                                <tr><td><code>{dest-name}</code></td><td>@Loc.T("QRZ-Vorname",          "QRZ first name")</td>           <td style="font-family:monospace;color:#7ee787">@Loc.T("Max ⚠️ nur wenn gecacht","Max ⚠️ if cached")</td></tr>
-                                <tr><td><code>{dest-loc}</code></td> <td>@Loc.T("QRZ-Ort",              "QRZ location")</td>            <td style="font-family:monospace;color:#7ee787">@Loc.T("Wien ⚠️ nur wenn gecacht","Wien ⚠️ if cached")</td></tr>
-                                <tr><td><code>{locator}</code></td>  <td>@Loc.T("QTH-Locator (Gesprächspartner)", "QTH Locator (partner)")</td> <td style="font-family:monospace">JN48qn</td></tr>
-                                <tr><td><code>{rssi}</code></td>     <td>@Loc.T("RSSI (dBm)",           "RSSI (dBm)")</td>           <td style="font-family:monospace">-85</td></tr>
-                                <tr><td><code>{snr}</code></td>      <td>@Loc.T("SNR (dB)",             "SNR (dB)")</td>             <td style="font-family:monospace">9.5</td></tr>
-                                <tr><td><code>{hw}</code></td>       <td>@Loc.T("Hardware-Name",        "Hardware name")</td>      <td style="font-family:monospace">T-BEAM</td></tr>
-                                <tr><td><code>{route}</code></td>    <td>@Loc.T("Relay-Pfad (leer = direkt)","Relay path (empty = direct)")</td> <td style="font-family:monospace">OE1KBC → DB0TAW</td></tr>
-                                <tr><td><code>{hops}</code></td>     <td>@Loc.T("Anzahl Relay-Hops (0 = direkt)","Relay hop count (0 = direct)")</td> <td style="font-family:monospace">1</td></tr>
-                                <tr><td><code>{srctype}</code></td>  <td>@Loc.T("Verbindungstyp (roh)","Connection type (raw)")</td> <td style="font-family:monospace">lora</td></tr>
-                                <tr><td><code>{srctype-label}</code></td><td>@Loc.T("Verbindungstyp (lesbar)","Connection type (readable)")</td><td style="font-family:monospace">LoRa / UDP/Gateway</td></tr>
-                                <tr><td><code>{date}</code></td>     <td>@Loc.T("Aktuelles Datum",      "Current date")</td>         <td style="font-family:monospace">@now.ToString("dd.MM.yyyy")</td></tr>
-                                <tr><td><code>{time}</code></td>     <td>@Loc.T("Aktuelle Uhrzeit",     "Current time")</td>          <td style="font-family:monospace">@now.ToString("HH:mm")</td></tr>
-                                <tr><td><code>{telemetry}</code></td><td>@Loc.T("Telemetrie-String (aus JSON-Datei)", "Telemetry string (from JSON file)")</td><td style="font-family:monospace">Temp=22.5°C Hum=60%</td></tr>
-                                <tr><td><code>{last-qso}</code></td> <td>@Loc.T("Letztes QSO mit diesem Rufzeichen (Datum+Uhrzeit)", "Last QSO with this callsign (date+time)")</td><td style="font-family:monospace">@DateTime.Now.ToString("dd.MM.yyyy HH:mm")</td></tr>
-                                <tr><td><code>{my-tx-power}</code></td><td>@Loc.T("Sendeleistung der eigenen Station","Own station TX power")</td><td style="font-family:monospace">22 dBm</td></tr>
-                                <tr><td><code>{my-eirp}</code></td>    <td>@Loc.T("Effektive Strahlungsleistung (EIRP)","Effective isotropic radiated power (EIRP)")</td><td style="font-family:monospace">23.50 dBm</td></tr>
-                                <tr><td><code>{my-antenna}</code></td> <td>@Loc.T("Antennengewinn der eigenen Station","Own station antenna gain")</td><td style="font-family:monospace">2.5 dBi</td></tr>
-                                <tr><td><code>{my-antenna-type}</code></td><td>@Loc.T("Antennentyp der eigenen Station","Own station antenna type")</td><td style="font-family:monospace">Dipol</td></tr>
-                                <tr><td><code>{my-antenna-height}</code></td><td>@Loc.T("Antennenhöhe der eigenen Station","Own station antenna height")</td><td style="font-family:monospace">10 m</td></tr>
-                                <tr><td><code>{my-freq}</code></td>    <td>@Loc.T("Sendefrequenz der eigenen Station","Own station frequency")</td><td style="font-family:monospace">433.175 MHz</td></tr>
-                            </tbody>
-                        </table>
-                        <p style="font-size:11px;color:#8b949e;margin-top:4px">
-                            ⚠️ @Loc.T(
-                                "{dest-name} und {dest-loc} sind nur verfügbar, wenn das Rufzeichen bereits im QRZ-Cache liegt.",
-                                "{dest-name} and {dest-loc} are only available if the callsign is already in the QRZ cache.")
-                        </p>
+                        <VariableTable MyCall="@_model.MyCallsign" />
                     }
                 </div>
 
@@ -1139,45 +1096,7 @@
                                 }
                                 @if (_showBotVars)
                                 {
-                                    var ver = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "?";
-                                    var now = DateTime.Now;
-                                    <table class="telemetry-mapping-table" style="margin-top:0.5rem;font-size:12px">
-                                        <thead>
-                                            <tr>
-                                                <th>@Loc.T("Variable", "Variable")</th>
-                                                <th>@Loc.T("Bedeutung", "Meaning")</th>
-                                                <th>@Loc.T("Beispiel", "Example")</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr><td><code>{version}</code></td>  <td>@Loc.T("App-Version",           "App version")</td>       <td style="font-family:monospace">@ver</td></tr>
-                                            <tr><td><code>{mycall}</code></td>   <td>@Loc.T("Eigenes Rufzeichen",     "Own callsign")</td> <td style="font-family:monospace">@_model.MyCallsign</td></tr>
-                                            <tr><td><code>{node-firmware}</code></td><td>@Loc.T("Node-Firmware",     "Node firmware")</td> <td style="font-family:monospace">4.35</td></tr>
-                                            <tr><td><code>{node-hw}</code></td>  <td>@Loc.T("Node-Hardware",         "Node hardware")</td> <td style="font-family:monospace">T-BEAM</td></tr>
-                                            <tr><td><code>{callsign}</code></td>  <td>@Loc.T("Anrufendes Rufzeichen",       "Caller's callsign")</td> <td style="font-family:monospace">OE1KBC-1</td></tr>
-                                            <tr><td><code>{mylocator}</code></td>   <td>@Loc.T("Eigener QTH-Locator", "Own QTH Locator")</td> <td style="font-family:monospace">JN48qn</td></tr>
-                                            <tr><td><code>{dest-name}</code></td><td>@Loc.T("Vorname (QRZ, Anrufer)",    "First name (QRZ, caller)")</td><td style="font-family:monospace">Max</td></tr>
-                                            <tr><td><code>{dest-loc}</code></td> <td>@Loc.T("Standort (QRZ, Anrufer)",   "Location (QRZ, caller)")</td> <td style="font-family:monospace">Wien</td></tr>
-                                            <tr><td><code>{locator}</code></td>   <td>@Loc.T("QTH-Locator (Gesprächspartner)", "QTH Locator (partner)")</td> <td style="font-family:monospace">JN48qn</td></tr>
-                                            <tr><td><code>{rssi}</code></td>     <td>@Loc.T("RSSI (dBm)",                "RSSI (dBm)")</td>           <td style="font-family:monospace">-85</td></tr>
-                                            <tr><td><code>{snr}</code></td>      <td>@Loc.T("SNR (dB)",               "SNR (dB)")</td>          <td style="font-family:monospace">9.5</td></tr>
-                                            <tr><td><code>{hw}</code></td>       <td>@Loc.T("Hardware-Name",          "Hardware name")</td>   <td style="font-family:monospace">T-BEAM</td></tr>
-                                            <tr><td><code>{route}</code></td>    <td>@Loc.T("Relay-Pfad",             "Relay path")</td>        <td style="font-family:monospace">OE1KBC → DB0TAW</td></tr>
-                                            <tr><td><code>{hops}</code></td>     <td>@Loc.T("Anzahl Relay-Hops",      "Relay hop count")</td>     <td style="font-family:monospace">1</td></tr>
-                                            <tr><td><code>{srctype}</code></td>  <td>@Loc.T("Verbindungstyp (roh)",   "Connection type (raw)")</td> <td style="font-family:monospace">lora</td></tr>
-                                            <tr><td><code>{srctype-label}</code></td><td>@Loc.T("Verbindungstyp (lesbar)", "Connection type (readable)")</td><td style="font-family:monospace">LoRa / UDP/Gateway</td></tr>
-                                            <tr><td><code>{date}</code></td>     <td>@Loc.T("Aktuelles Datum",        "Current date")</td>      <td style="font-family:monospace">@now.ToString("dd.MM.yyyy")</td></tr>
-                                            <tr><td><code>{time}</code></td>     <td>@Loc.T("Aktuelle Uhrzeit",       "Current time")</td>       <td style="font-family:monospace">@now.ToString("HH:mm")</td></tr>
-                                            <tr><td><code>{telemetry}</code></td><td>@Loc.T("Telemetrie-String (aus JSON-Datei)", "Telemetry string (from JSON file)")</td><td style="font-family:monospace">Temp=22.5°C Hum=60%</td></tr>
-                                            <tr><td><code>{last-qso}</code></td> <td>@Loc.T("Letztes QSO mit diesem Rufzeichen", "Last QSO with this callsign")</td><td style="font-family:monospace">@now.ToString("dd.MM.yyyy HH:mm")</td></tr>
-                                            <tr><td><code>{my-tx-power}</code></td><td>@Loc.T("Sendeleistung der eigenen Station","Own station TX power")</td><td style="font-family:monospace">22 dBm</td></tr>
-                                            <tr><td><code>{my-eirp}</code></td>    <td>@Loc.T("Effektive Strahlungsleistung (EIRP)","Effective isotropic radiated power (EIRP)")</td><td style="font-family:monospace">23.50 dBm</td></tr>
-                                            <tr><td><code>{my-antenna}</code></td> <td>@Loc.T("Antennengewinn der eigenen Station","Own station antenna gain")</td><td style="font-family:monospace">2.5 dBi</td></tr>
-                                            <tr><td><code>{my-antenna-type}</code></td><td>@Loc.T("Antennentyp der eigenen Station","Own station antenna type")</td><td style="font-family:monospace">Dipol</td></tr>
-                                            <tr><td><code>{my-antenna-height}</code></td><td>@Loc.T("Antennenhöhe der eigenen Station","Own station antenna height")</td><td style="font-family:monospace">10 m</td></tr>
-                                            <tr><td><code>{my-freq}</code></td>    <td>@Loc.T("Sendefrequenz der eigenen Station","Own station frequency")</td><td style="font-family:monospace">433.175 MHz</td></tr>
-                                        </tbody>
-                                    </table>
+                                    <VariableTable MyCall="@_model.MyCallsign" />
                                 }
                             </div>
 
@@ -1244,7 +1163,9 @@
                         <code>{node-firmware}</code>,
                         <code>{node-hw}</code>,
                         <code>{date}</code>,
-                        <code>{time}</code>
+                        <code>{time}</code>,
+                        <code>{telemetry}</code>,
+                        <code>{tele:…}</code>
                     </span>
                 </div>
 
@@ -1887,11 +1808,20 @@
                 </label>
 
                 <label>
+                    @Loc.T("CQ-Rufe", "CQ calls")<br />
+                    <small>@Loc.T("CQ-Rufe in Gruppen erkennen und die CQ-Meldung auslösen – Toast, Signalton, Sprachansage, Desktop-Benachrichtigung. Ausgeschaltet werden CQ-Rufe gar nicht ausgewertet", "Detect CQ calls in groups and raise the CQ alert – toast, tone, voice announcement, desktop notification. When off, CQ calls are not evaluated at all")</small>
+                </label>
+                <label style="display:flex;align-items:center;gap:6px;font-weight:normal">
+                    <input type="checkbox" @bind="_model.CqAlertEnabled" />
+                    @Loc.T("CQ-Erkennung aktiv", "CQ detection active")
+                </label>
+
+                <label>
                     @Loc.T("CQ-Rufe an Alle", "CQ calls to everybody")<br />
                     <small>@Loc.T("Ein CQ im Tab „Alle“ (nicht an eine Gruppe) löst auch die CQ-Meldung aus – Toast, Signalton, Sprachansage", "A CQ in the \"All\" tab (not sent to a group) also raises the CQ alert – toast, tone, voice announcement")</small>
                 </label>
                 <label style="display:flex;align-items:center;gap:6px;font-weight:normal">
-                    <input type="checkbox" @bind="_model.CqOnBroadcastEnabled" />
+                    <input type="checkbox" @bind="_model.CqOnBroadcastEnabled" disabled="@(!_model.CqAlertEnabled)" />
                     @Loc.T("CQ-Meldung auch für „Alle“", "CQ alert for \"All\" as well")
                 </label>
 
@@ -2624,44 +2554,7 @@
             }
             @if (_showQuickTextVars)
             {
-                var now = DateTime.Now;
-                <div style="margin-top:0.75rem;overflow-x:auto">
-                    <table class="telemetry-mapping-table" style="font-size:12px">
-                        <thead>
-                            <tr>
-                                <th>@Loc.T("Variable", "Variable")</th>
-                                <th>@Loc.T("Beschreibung", "Description")</th>
-                                <th>@Loc.T("Beispiel", "Example")</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr><td><code>{mycall}</code></td>    <td>@Loc.T("Eigenes Rufzeichen",       "Own callsign")</td>      <td style="font-family:monospace">@SettingsMonitor.CurrentValue.MyCallsign</td></tr>
-                            <tr><td><code>{node-firmware}</code></td><td>@Loc.T("Node-Firmware",          "Node firmware")</td>      <td style="font-family:monospace">4.35</td></tr>
-                            <tr><td><code>{node-hw}</code></td>    <td>@Loc.T("Node-Hardware",            "Node hardware")</td>      <td style="font-family:monospace">T-BEAM</td></tr>
-                            <tr><td><code>{callsign}</code></td>  <td>@Loc.T("Rufzeichen Gesprächspartner", "Chat partner callsign")</td> <td style="font-family:monospace">OE1KBC-1</td></tr>
-                            <tr><td><code>{mylocator}</code></td>   <td>@Loc.T("Eigener QTH-Locator", "Own QTH Locator")</td>             <td style="font-family:monospace">JN48qn</td></tr>
-                            <tr><td><code>{dest-name}</code></td> <td>@Loc.T("Vorname (QRZ)",            "First name (QRZ)")</td>           <td style="font-family:monospace">Max</td></tr>
-                            <tr><td><code>{dest-loc}</code></td>  <td>@Loc.T("Standort (QRZ)",           "Location (QRZ)")</td>        <td style="font-family:monospace">Vienna, AT</td></tr>
-                            <tr><td><code>{locator}</code></td>   <td>@Loc.T("QTH-Locator (Gesprächspartner)", "QTH Locator (partner)")</td> <td style="font-family:monospace">JN48qn</td></tr>
-                            <tr><td><code>{rssi}</code></td>      <td>@Loc.T("RSSI (letzter Empfang)",   "RSSI (last RX)")</td>       <td style="font-family:monospace">-85</td></tr>
-                            <tr><td><code>{snr}</code></td>       <td>@Loc.T("SNR (letzter Empfang)",    "SNR (last RX)")</td>        <td style="font-family:monospace">6.5</td></tr>
-                            <tr><td><code>{hw}</code></td>        <td>@Loc.T("Hardware-Typ",             "Hardware type")</td>           <td style="font-family:monospace">T-Beam</td></tr>
-                            <tr><td><code>{route}</code></td>     <td>@Loc.T("Relay-Pfad",               "Relay path")</td>              <td style="font-family:monospace">OE1KBC → DB0TAW</td></tr>
-                            <tr><td><code>{hops}</code></td>      <td>@Loc.T("Anzahl Relay-Hops",        "Relay hop count")</td>           <td style="font-family:monospace">1</td></tr>
-                            <tr><td><code>{version}</code></td>   <td>@Loc.T("App-Version",              "App version")</td>             <td style="font-family:monospace">1.0.0</td></tr>
-                            <tr><td><code>{date}</code></td>      <td>@Loc.T("Aktuelles Datum",          "Current date")</td>            <td style="font-family:monospace">@now.ToString("dd.MM.yyyy")</td></tr>
-                            <tr><td><code>{time}</code></td>      <td>@Loc.T("Aktuelle Uhrzeit",         "Current time")</td>             <td style="font-family:monospace">@now.ToString("HH:mm")</td></tr>
-                            <tr><td><code>{telemetry}</code></td> <td>@Loc.T("Telemetrie-String (aus JSON-Datei)", "Telemetry string (from JSON file)")</td><td style="font-family:monospace">Temp=22.5°C Hum=60%</td></tr>
-                            <tr><td><code>{last-qso}</code></td>  <td>@Loc.T("Letztes QSO mit diesem Rufzeichen", "Last QSO with this callsign")</td><td style="font-family:monospace">@now.ToString("dd.MM.yyyy HH:mm")</td></tr>
-                            <tr><td><code>{my-tx-power}</code></td><td>@Loc.T("Sendeleistung der eigenen Station","Own station TX power")</td><td style="font-family:monospace">22 dBm</td></tr>
-                            <tr><td><code>{my-eirp}</code></td>    <td>@Loc.T("Effektive Strahlungsleistung (EIRP)","Effective isotropic radiated power (EIRP)")</td><td style="font-family:monospace">23.50 dBm</td></tr>
-                            <tr><td><code>{my-antenna}</code></td> <td>@Loc.T("Antennengewinn der eigenen Station","Own station antenna gain")</td><td style="font-family:monospace">2.5 dBi</td></tr>
-                            <tr><td><code>{my-antenna-type}</code></td><td>@Loc.T("Antennentyp der eigenen Station","Own station antenna type")</td><td style="font-family:monospace">Dipol</td></tr>
-                            <tr><td><code>{my-antenna-height}</code></td><td>@Loc.T("Antennenhöhe der eigenen Station","Own station antenna height")</td><td style="font-family:monospace">10 m</td></tr>
-                            <tr><td><code>{my-freq}</code></td>    <td>@Loc.T("Sendefrequenz der eigenen Station","Own station frequency")</td><td style="font-family:monospace">433.175 MHz</td></tr>
-                        </tbody>
-                    </table>
-                </div>
+                <VariableTable MyCall="@_model.MyCallsign" />
             }
             </div>
             }
@@ -4218,6 +4111,7 @@
             WatchOnAck          = s.WatchOnAck,
             MentionAlertEnabled = s.MentionAlertEnabled,
             TabTitleUnreadEnabled = s.TabTitleUnreadEnabled,
+            CqAlertEnabled = s.CqAlertEnabled,
             CqOnBroadcastEnabled = s.CqOnBroadcastEnabled,
             DesktopNotifyEnabled = s.DesktopNotifyEnabled,
             DesktopNotifyWatchlist = s.DesktopNotifyWatchlist,
@@ -5096,6 +4990,7 @@
                 WatchOnAck          = s.WatchOnAck,
                 MentionAlertEnabled = s.MentionAlertEnabled,
                 TabTitleUnreadEnabled = s.TabTitleUnreadEnabled,
+                CqAlertEnabled = s.CqAlertEnabled,
                 CqOnBroadcastEnabled = s.CqOnBroadcastEnabled,
                 DesktopNotifyEnabled = s.DesktopNotifyEnabled,
                 DesktopNotifyWatchlist = s.DesktopNotifyWatchlist,
@@ -5290,6 +5185,7 @@
         public bool   WatchOnAck          { get; set; } = false;
         public bool   MentionAlertEnabled { get; set; } = true;
         public bool   TabTitleUnreadEnabled { get; set; } = true;
+        public bool   CqAlertEnabled { get; set; } = true;
         public bool   CqOnBroadcastEnabled { get; set; } = true;
         public bool   DesktopNotifyEnabled { get; set; } = false;
         public bool   DesktopNotifyWatchlist { get; set; } = true;
@@ -5506,6 +5402,7 @@
             WatchOnAck          = WatchOnAck,
             MentionAlertEnabled = MentionAlertEnabled,
             TabTitleUnreadEnabled = TabTitleUnreadEnabled,
+            CqAlertEnabled = CqAlertEnabled,
             CqOnBroadcastEnabled = CqOnBroadcastEnabled,
             DesktopNotifyEnabled = DesktopNotifyEnabled,
             DesktopNotifyWatchlist = DesktopNotifyWatchlist,

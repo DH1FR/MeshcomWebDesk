@@ -112,6 +112,12 @@ public class MeshcomSettings
     public bool TabTitleUnreadEnabled { get; set; } = true;
 
     /// <summary>
+    /// Detect CQ calls at all and raise the CQ alert (toast, tone, voice, desktop notification) (default: true).
+    /// When off, CQ calls are not evaluated - neither in groups nor to everybody.
+    /// </summary>
+    public bool CqAlertEnabled { get; set; } = true;
+
+    /// <summary>
     /// Also detect CQ calls that are sent to everybody (the "All" tab), not only CQ in groups (default: true).
     /// Raises the same CQ alert (toast, tone, voice, desktop notification).
     /// </summary>
