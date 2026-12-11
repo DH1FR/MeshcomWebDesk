@@ -5317,3 +5317,24 @@ html .tab-bar.tabs-wrap > .tab-new-wrap:first-child,
 html .tab-bar.tabs-wrap > .tab-new-wrap:last-child {
     position: static;
 }
+
+/* ── Log viewer (Settings → Logging) ─────────────────────────────────── */
+.log-viewer { margin-top: 1rem; padding-top: .75rem; border-top: 1px solid var(--btn-border); }
+.log-viewer-head { display: flex; align-items: center; gap: .75rem; margin-bottom: .4rem; }
+.log-files { display: flex; flex-direction: column; gap: 2px; max-height: 180px; overflow-y: auto; margin-bottom: .6rem; }
+.log-file { display: flex; align-items: center; gap: .75rem; padding: 2px 6px; border-radius: 4px; }
+.log-file-sel { background: var(--btn-bg); }
+.log-file-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left;
+                 background: none; border: 0; padding: 0; color: var(--link, #58a6ff); cursor: pointer; font: inherit; }
+.log-file-name:hover { text-decoration: underline; }
+.log-file-meta { color: var(--text-dim); font-size: 11px; white-space: nowrap; }
+.log-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: .4rem; }
+.log-controls .log-filter { flex: 1; min-width: 140px; }
+.log-auto { display: flex; align-items: center; gap: .3rem; font-size: 12px; color: var(--text-dim); }
+/* column-reverse keeps the scroll position at the bottom, where the newest entries are */
+.log-view { display: flex; flex-direction: column-reverse; max-height: 420px; overflow: auto; margin-top: .3rem;
+            border: 1px solid var(--btn-border); border-radius: 4px; padding: 4px 6px; }
+.log-entry { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; line-height: 1.35;
+             white-space: pre-wrap; word-break: break-word; padding: 1px 0; }
+.log-wrn { color: var(--warn); }
+.log-err { color: var(--error-soft); }

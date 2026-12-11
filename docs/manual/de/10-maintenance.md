@@ -93,6 +93,12 @@ WebDesk schreibt tägliche Logdateien in den Ordner `logs` (wie lange sie aufbew
 **Einstellungen → System → Logging** ein). Optional gibt es ein Protokoll des UDP-Verkehrs für die Analyse. Unter Linux mit
 systemd zeigt `journalctl -u meshcom-webdesk -f` das laufende Log.
 
+Die Logdateien kannst du auch im Browser lesen: **Einstellungen → System → Logging** listet sie mit Größe und Datum auf. Ein
+Klick auf den Namen zeigt die letzten Einträge (200 bis 2000 wählbar); Warnungen sind gelb, Fehler rot, ein Stacktrace bleibt
+bei seinem Eintrag. Du kannst nach Text oder Stufe filtern (*Warnungen und Fehler*, *Nur Fehler*) oder *Automatisch* anhaken, um
+dem laufenden Log zu folgen. Mit **⬇** lädst du die ganze Datei herunter – dein Betriebssystem öffnet sie im Standard-Editor.
+So liest du auch das Log eines WebDesk auf einem Server (Docker), ohne dich dort anzumelden.
+
 ## Fehlersuche
 
 ### Es kommen keine Nachrichten an

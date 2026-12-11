@@ -1707,6 +1707,23 @@
     "Preview (without chat partner)": "Aperçu (sans interlocuteur)",
     "(empty)": "(vide)",
     "characters": "caractères",
-    "Conditions: a {=…} block gives a calculated result, e.g. {=if({node-temp} < 3, 'Black ice', '')} or {=if({tele:Rain} > 0, 'raining', 'dry')}. Inside it you write the variables as usual in {…}; measured values are plain numbers without a unit there, a missing value is empty – has({node-temp}) tells whether there is one. Also possible: ifs(condition1, text1, condition2, text2, otherwise), and, or, not, Round(x, 1), Min, Max, Abs. Decimals with a point. A faulty block gives an empty text. {hour}, {minute}, {weekday} (1 = Monday), {day} and {month} are meant for such conditions.": "Conditions : un bloc {=…} donne un résultat calculé, p. ex. {=if({node-temp} < 3, 'Verglas', '')} ou {=if({tele:Rain} > 0, 'il pleut', 'sec')}. À l'intérieur, les variables s'écrivent comme d'habitude dans {…} ; les valeurs mesurées y sont de simples nombres sans unité, une valeur absente est vide – has({node-temp}) indique s'il y en a une. Également possibles : ifs(condition1, texte1, condition2, texte2, sinon), and, or, not, Round(x, 1), Min, Max, Abs. Décimales avec un point. Un bloc défectueux donne un texte vide. {hour}, {minute}, {weekday} (1 = lundi), {day} et {month} sont prévus pour ces conditions."
+    "Conditions: a {=…} block gives a calculated result, e.g. {=if({node-temp} < 3, 'Black ice', '')} or {=if({tele:Rain} > 0, 'raining', 'dry')}. Inside it you write the variables as usual in {…}; measured values are plain numbers without a unit there, a missing value is empty – has({node-temp}) tells whether there is one. Also possible: ifs(condition1, text1, condition2, text2, otherwise), and, or, not, Round(x, 1), Min, Max, Abs. Decimals with a point. A faulty block gives an empty text. {hour}, {minute}, {weekday} (1 = Monday), {day} and {month} are meant for such conditions.": "Conditions : un bloc {=…} donne un résultat calculé, p. ex. {=if({node-temp} < 3, 'Verglas', '')} ou {=if({tele:Rain} > 0, 'il pleut', 'sec')}. À l'intérieur, les variables s'écrivent comme d'habitude dans {…} ; les valeurs mesurées y sont de simples nombres sans unité, une valeur absente est vide – has({node-temp}) indique s'il y en a une. Également possibles : ifs(condition1, texte1, condition2, texte2, sinon), and, or, not, Round(x, 1), Min, Max, Abs. Décimales avec un point. Un bloc défectueux donne un texte vide. {hour}, {minute}, {weekday} (1 = lundi), {day} et {month} sont prévus pour ces conditions.",
+    "Log files": "Fichiers journaux",
+    "No log files found.": "Aucun fichier journal trouvé.",
+    "Download file (opens in your default editor)": "Télécharger le fichier (s'ouvre dans votre éditeur par défaut)",
+    "Filter (text)": "Filtre (texte)",
+    "All levels": "Tous les niveaux",
+    "Warnings and errors": "Avertissements et erreurs",
+    "Errors only": "Erreurs uniquement",
+    "Last 200": "200 dernières",
+    "Last 500": "500 dernières",
+    "Last 1000": "1000 dernières",
+    "Last 2000": "2000 dernières",
+    "Auto refresh (5 s)": "Actualisation automatique (5 s)",
+    "entries": "entrées",
+    "showing the last": "affichage des dernières",
+    "File is very large, only the last 64 MB are searched.": "Le fichier est très volumineux, seuls les 64 derniers Mo sont analysés.",
+    "No matching entries.": "Aucune entrée correspondante.",
+    "File cannot be read.": "Le fichier ne peut pas être lu."
   }
 }

@@ -653,6 +653,7 @@ Automatically announces recurring events (e.g. club meetings) to a configured gr
 ### 📝 Logging (Serilog)
 - Rolling daily log files with configurable retention
 - Optional UDP traffic log (`LogUdpTraffic`) for offline analysis
+- **Log viewer in the browser** – **Settings → System → Logging** lists the log files, shows the newest entries of a file (text filter, level filter, optional auto refresh) and offers a download button (the downloaded file opens in your default editor)
 
 ### 🗄️ Database integration
 - Optional persistent storage of all monitor data to an external database
