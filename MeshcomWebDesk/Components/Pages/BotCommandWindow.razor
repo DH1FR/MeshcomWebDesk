@@ -1,0 +1,68 @@
+@page "/botcommands"
+@rendermode InteractiveServer
+@layout Layout.PopupLayout
+@using MeshcomWebDesk.Models
+@using Microsoft.Extensions.Options
+@inject MeshcomWebDesk.Services.LanguageService Loc
+@inject IOptionsMonitor<MeshcomSettings> SettingsMonitor
+@inject MeshcomWebDesk.Services.SettingsService SettingsService
+@implements IDisposable
+
+<PageTitle>@Loc.T("Bot-Befehle", "Bot Commands") – MeshCom WebDesk</PageTitle>
+
+<div class="popup-head">
+    <h2>🤖 @Loc.T("Eigene Befehle", "Custom Commands")</h2>
+</div>
+<div class="settings-notice" style="background:#1a2535;border-color:#3a5a8a;margin-bottom:0.75rem">
+    ℹ️ @Loc.T(
+        "Eingehende Direkt-Nachrichten, die mit > oder -- beginnen, werden als Befehle interpretiert. Bot aktiv, Verzeichnis externer Befehle und der Befehlstest stehen in den Einstellungen unter Bot.",
+        "Incoming direct messages starting with > or -- are interpreted as commands. Bot active, the external commands directory and the command test are in Settings under Bot.")
+</div>
+
+<BotCommandEditor @bind-Items="_items" MyCallsign="@SettingsMonitor.CurrentValue.MyCallsign" InWindow="true" OnSave="SaveAsync" />
+
+<div style="margin-top:1rem">
+    @if (_error != null)
+    {
+        <div class="settings-error">❌ @Loc.T("Fehler:", "Error:") @_error</div>
+    }
+    @if (_saved)
+    {
+        <div class="settings-success">✅ @Loc.T("Bot-Befehle gespeichert.", "Bot commands saved.")</div>
+    }
+    <button class="btn-save" @onclick="SaveAsync">💾 @Loc.T("Speichern", "Save")</button>
+</div>
+
+@code {
+    private List<BotCommandEntry> _items = [];
+    private bool _saved;
+    private string? _error;
+
+    protected override void OnInitialized()
+    {
+        Loc.OnChange += OnLocChange;
+        _items = SettingsMonitor.CurrentValue.BotCommands.Select(c => new BotCommandEntry
+        {
+            Name = c.Name, Response = c.Response, Description = c.Description,
+            IsExternal = c.IsExternal, ExternalFileName = c.ExternalFileName, TimeoutSeconds = c.TimeoutSeconds
+        }).ToList();
+    }
+
+    private async Task SaveAsync()
+    {
+        _saved = false;
+        _error = null;
+        try
+        {
+            await SettingsService.SaveBotCommandsAsync(SettingsMonitor.CurrentValue, _items);
+            _saved = true;
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+        }
+    }
+
+    private void OnLocChange() => _ = InvokeAsync(StateHasChanged);
+    public void Dispose() => Loc.OnChange -= OnLocChange;
+}

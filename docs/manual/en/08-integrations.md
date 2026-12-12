@@ -42,6 +42,8 @@ With an AI account (e.g. OpenAI or Azure OpenAI) and a MySQL database the QSO di
 | **AI summary** | Summarises the latest messages of a contact |
 | **AI search** | Answers a question in your own words and names the times of the findings |
 
+Instead of a cloud account you can use an **own server on your network** (Ollama, LM Studio, vLLM, MLX … – anything with the OpenAI interface): choose the provider *OpenAI*, enter its address under **Own server** (e.g. `http://192.168.1.22:8000/v1`) and the model name of that server. The API key can stay empty, and the QSO texts never leave your network.
+
 Without an AI account these two tabs are greyed out; history and search still work. The [map](07-map.md) also uses the AI
 for the description of a station.
 

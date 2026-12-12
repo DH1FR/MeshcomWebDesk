@@ -1,0 +1,19 @@
+@inherits LayoutComponentBase
+@inject MeshcomWebDesk.Services.LanguageService Loc
+@implements IDisposable
+
+@* Bare layout for pages that open in an own browser window (see OwnWindowButton): no header, no navigation.
+   On touch devices (iPad, tablets) there is no window frame to close it with, and an installed app has no browser
+   bar at all, so a close button is shown there. It closes the window when a script opened it, otherwise (a tab,
+   an installed app) the link leads back to Settings. *@
+<div class="popup-window">
+    <a class="popup-close" href="settings"
+       onclick="if (window.opener && !window.opener.closed) { window.close(); return false; }">✕ @Loc.T("Schließen", "Close")</a>
+    @Body
+</div>
+
+@code {
+    protected override void OnInitialized() => Loc.OnChange += OnLocChange;
+    private void OnLocChange() => _ = InvokeAsync(StateHasChanged);
+    public void Dispose() => Loc.OnChange -= OnLocChange;
+}

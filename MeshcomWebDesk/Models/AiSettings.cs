@@ -27,6 +27,25 @@ public class AiSettings
     /// </summary>
     public string Model { get; set; } = "gpt-4o-mini";
 
+    // ── OpenAI-compatible server (local LLM) ──────────────────────────────
+
+    /// <summary>
+    /// Optional base URL of an OpenAI-compatible server (Ollama, LM Studio, vLLM, llama.cpp, MLX …),
+    /// e.g. "http://192.168.1.22:8000/v1". Empty = api.openai.com.
+    /// Only used when Provider = "openai". The API key is optional for such servers.
+    /// </summary>
+    public string OpenAiEndpoint { get; set; } = string.Empty;
+
+    /// <summary>True when the OpenAI provider points to an own (e.g. local) server instead of api.openai.com.</summary>
+    public bool HasCustomEndpoint =>
+        Provider == ProviderOpenAi && !string.IsNullOrWhiteSpace(OpenAiEndpoint);
+
+    /// <summary>
+    /// True when requests can be sent: an API key is set, or an own server is configured
+    /// (local servers usually need no key).
+    /// </summary>
+    public bool IsConfigured => !string.IsNullOrWhiteSpace(ApiKey) || HasCustomEndpoint;
+
     // ── Azure OpenAI specific ─────────────────────────────────────────────
 
     /// <summary>
@@ -77,6 +96,13 @@ public class AiSettings
     {
         ProviderGrok        => "https://api.x.ai/v1/chat/completions",
         ProviderAzureOpenAi => $"{AzureEndpoint.TrimEnd('/')}/openai/deployments/{Model}/chat/completions?api-version={AzureApiVersion}",
-        _                   => "https://api.openai.com/v1/chat/completions"
+        _                   => HasCustomEndpoint ? CustomChatUrl() : "https://api.openai.com/v1/chat/completions"
     };
+
+    // "http://host:8000/v1" and "http://host:8000/v1/" → ".../v1/chat/completions"; a full ".../chat/completions" is kept.
+    private string CustomChatUrl()
+    {
+        var b = OpenAiEndpoint.Trim().TrimEnd('/');
+        return b.EndsWith("/chat/completions", StringComparison.OrdinalIgnoreCase) ? b : b + "/chat/completions";
+    }
 }

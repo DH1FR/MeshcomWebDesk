@@ -222,17 +222,21 @@ public sealed class CalendarBeaconService : BackgroundService
         }
 
         // Static text with placeholder expansion
-        var text    = _expander.ExpandVariables(entry.Text);
         var eventDt = eventDate.ToDateTime(entry.EventTimeParsed);
         var dDays   = daysUntil  ?? (int)Math.Max(0, Math.Round((eventDt - now).TotalDays));
         var dHours  = hoursUntil ?? (int)Math.Max(0, Math.Round((eventDt - now).TotalHours));
 
-        return text
-            .Replace("{title}",       entry.Title,                      StringComparison.OrdinalIgnoreCase)
-            .Replace("{event_date}",  eventDate.ToString("dd.MM.yyyy"), StringComparison.OrdinalIgnoreCase)
-            .Replace("{event_time}",  entry.EventTime,                  StringComparison.OrdinalIgnoreCase)
-            .Replace("{days_until}",  dDays.ToString(),                 StringComparison.OrdinalIgnoreCase)
-            .Replace("{hours_until}", dHours.ToString(),                StringComparison.OrdinalIgnoreCase);
+        // The entry's own variables go to the expander so that they also work inside {= … } expressions
+        // (e.g. {=if({days_until} < 2, 'morgen', 'bald')}). days_until / hours_until are numbers there.
+        var extra = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["title"]       = entry.Title,
+            ["event_date"]  = eventDate.ToString("dd.MM.yyyy"),
+            ["event_time"]  = entry.EventTime,
+            ["days_until"]  = (double)dDays,
+            ["hours_until"] = (double)dHours,
+        };
+        return _expander.ExpandVariables(entry.Text, null, extra);
     }
 
     // ── Recurrence calculation ────────────────────────────────────────────

@@ -161,6 +161,31 @@ public class SettingsService
         return string.Empty;
     }
 
+    /// <summary>
+    /// Saves only a new quick-text list (used by the own quick-text window): everything else stays as it is now.
+    /// <paramref name="current"/> is the currently loaded configuration, which is written back with the new list.
+    /// </summary>
+    public async Task SaveQuickTextsAsync(MeshcomSettings current, IEnumerable<QuickTextEntry> quickTexts)
+    {
+        var old = current.QuickTexts;
+        current.QuickTexts = quickTexts.Select(q => new QuickTextEntry { Label = q.Label, Text = q.Text }).ToList();
+        try { await SaveMeshcomSettingsAsync(current); }
+        catch { current.QuickTexts = old; throw; }
+    }
+
+    /// <summary>Saves only a new bot-command list (used by the own bot-command window); everything else stays as it is now.</summary>
+    public async Task SaveBotCommandsAsync(MeshcomSettings current, IEnumerable<BotCommandEntry> commands)
+    {
+        var old = current.BotCommands;
+        current.BotCommands = commands.Select(c => new BotCommandEntry
+        {
+            Name = c.Name, Response = c.Response, Description = c.Description,
+            IsExternal = c.IsExternal, ExternalFileName = c.ExternalFileName, TimeoutSeconds = c.TimeoutSeconds
+        }).ToList();
+        try { await SaveMeshcomSettingsAsync(current); }
+        catch { current.BotCommands = old; throw; }
+    }
+
     public async Task SaveMeshcomSettingsAsync(MeshcomSettings s)
     {
         var root = new JsonObject
@@ -344,6 +369,7 @@ public class SettingsService
                     ["Provider"]         = s.Ai.Provider,
                     ["ApiKey"]           = Encrypt(s.Ai.ApiKey),
                     ["Model"]            = s.Ai.Model,
+                    ["OpenAiEndpoint"]   = s.Ai.OpenAiEndpoint,
                     ["AzureEndpoint"]    = s.Ai.AzureEndpoint,
                     ["AzureApiVersion"]  = s.Ai.AzureApiVersion,
                     ["ThresholdDays"]    = s.Ai.ThresholdDays,

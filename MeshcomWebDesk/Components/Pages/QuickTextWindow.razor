@@ -1,0 +1,65 @@
+@page "/quicktexts"
+@rendermode InteractiveServer
+@layout Layout.PopupLayout
+@using MeshcomWebDesk.Models
+@using Microsoft.Extensions.Options
+@inject MeshcomWebDesk.Services.LanguageService Loc
+@inject IOptionsMonitor<MeshcomSettings> SettingsMonitor
+@inject MeshcomWebDesk.Services.SettingsService SettingsService
+@implements IDisposable
+
+<PageTitle>@Loc.T("Schnelltexte", "Quick Texts") – MeshCom WebDesk</PageTitle>
+
+<div class="popup-head">
+    <h2>⚡ @Loc.T("Schnelltexte", "Quick Texts")</h2>
+</div>
+<div class="settings-notice" style="background:#1a2535;border-color:#3a5a8a;margin-bottom:0.75rem">
+    ℹ️ @Loc.T(
+        "Schnelltexte erscheinen als Buttons in der Sendeleiste (⚡). Klick lädt den Text in das Eingabefeld – Du kannst ihn noch anpassen, bevor Du sendest.",
+        "Quick texts appear as buttons in the send bar (⚡). A click loads the text into the input field – you can still edit before sending.")
+</div>
+
+<QuickTextEditor @bind-Items="_items" MyCallsign="@SettingsMonitor.CurrentValue.MyCallsign" InWindow="true" OnSave="SaveAsync" />
+
+<div style="margin-top:1rem">
+    @if (_error != null)
+    {
+        <div class="settings-error">❌ @Loc.T("Fehler:", "Error:") @_error</div>
+    }
+    @if (_saved)
+    {
+        <div class="settings-success">✅ @Loc.T("Schnelltexte gespeichert.", "Quick texts saved.")</div>
+    }
+    <button class="btn-save" @onclick="SaveAsync">💾 @Loc.T("Speichern", "Save")</button>
+</div>
+
+@code {
+    private List<QuickTextEntry> _items = [];
+    private bool _saved;
+    private string? _error;
+
+    protected override void OnInitialized()
+    {
+        Loc.OnChange += OnLocChange;
+        _items = SettingsMonitor.CurrentValue.QuickTexts
+            .Select(q => new QuickTextEntry { Label = q.Label, Text = q.Text }).ToList();
+    }
+
+    private async Task SaveAsync()
+    {
+        _saved = false;
+        _error = null;
+        try
+        {
+            await SettingsService.SaveQuickTextsAsync(SettingsMonitor.CurrentValue, _items);
+            _saved = true;
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+        }
+    }
+
+    private void OnLocChange() => _ = InvokeAsync(StateHasChanged);
+    public void Dispose() => Loc.OnChange -= OnLocChange;
+}

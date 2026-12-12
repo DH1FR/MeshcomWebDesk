@@ -1,0 +1,176 @@
+@* Log files in Settings → Logging: list, view in the browser (last entries, filter, auto refresh), download. *@
+@using MeshcomWebDesk.Services
+@inject MeshcomWebDesk.Services.LanguageService Loc
+@inject MeshcomWebDesk.Services.LogFileService Logs
+@implements IDisposable
+
+<div class="log-viewer@(InWindow ? " log-viewer-window" : "")">
+    <div class="log-viewer-head">
+        <strong>@Loc.T("Log-Dateien", "Log files")</strong>
+        <button type="button" class="btn-small" @onclick="RefreshList">🔄 @Loc.T("Aktualisieren", "Refresh")</button>
+    </div>
+
+    @if (_files.Count == 0)
+    {
+        <small style="color:#8b949e">@Loc.T("Keine Log-Dateien gefunden.", "No log files found.")</small>
+    }
+    else
+    {
+        <div class="log-files">
+            @foreach (var f in _files)
+            {
+                var name = f.Name;
+                <div class="log-file @(name == _selected ? "log-file-sel" : "")">
+                    <button type="button" class="log-file-name" @onclick="() => Select(name)">@name</button>
+                    <span class="log-file-meta">@FormatSize(f.Size) · @f.Modified.ToString("dd.MM.yyyy HH:mm")</span>
+                    <a class="btn-small" href="api/logs/download?name=@Uri.EscapeDataString(name)" download="@name"
+                       title="@Loc.T("Datei herunterladen (öffnet im Standard-Editor)", "Download file (opens in your default editor)")">⬇</a>
+                </div>
+            }
+        </div>
+    }
+
+    @if (_selected != null)
+    {
+        <div class="log-controls">
+            <input type="text" class="log-filter" placeholder="@Loc.T("Filter (Text)", "Filter (text)")"
+                   @bind="_filter" @bind:event="oninput" @bind:after="LoadAsync" />
+            <select @bind="_level" @bind:after="LoadAsync">
+                <option value="@LogLevelFilter.All">@Loc.T("Alle Stufen", "All levels")</option>
+                <option value="@LogLevelFilter.Warnings">@Loc.T("Warnungen und Fehler", "Warnings and errors")</option>
+                <option value="@LogLevelFilter.Errors">@Loc.T("Nur Fehler", "Errors only")</option>
+            </select>
+            <select @bind="_max" @bind:after="LoadAsync">
+                <option value="200">@Loc.T("Letzte 200", "Last 200")</option>
+                <option value="500">@Loc.T("Letzte 500", "Last 500")</option>
+                <option value="1000">@Loc.T("Letzte 1000", "Last 1000")</option>
+                <option value="2000">@Loc.T("Letzte 2000", "Last 2000")</option>
+            </select>
+            <button type="button" class="btn-small" @onclick="LoadAsync">🔄</button>
+            @if (!InWindow)
+            {
+                <OwnWindowButton Href="@($"logs?name={Uri.EscapeDataString(_selected)}")" WindowName="meshcom-log" Width="1100" Height="760"
+                                 Title="@Loc.T("Diese Log-Datei in einem eigenen Browserfenster öffnen", "Open this log file in a separate browser window")" />
+            }
+            <label class="log-auto">
+                <input type="checkbox" checked="@_auto" @onchange="OnAutoChanged" />
+                @Loc.T("Automatisch (5 s)", "Auto refresh (5 s)")
+            </label>
+        </div>
+
+        @if (_error != null)
+        {
+            <div class="char-warn">⚠ @_error</div>
+        }
+        else
+        {
+            <small style="color:#8b949e">
+                @_matches @Loc.T("Einträge", "entries")@if (_matches > _entries.Count) {<text>, @Loc.T("angezeigt: die letzten", "showing the last") @_entries.Count</text>}
+                @if (_truncated) {<text> · @Loc.T("Datei sehr groß, durchsucht wird nur das Ende (64 MB).", "File is very large, only the last 64 MB are searched.")</text>}
+            </small>
+            <div class="log-view">
+                <div>
+                    @foreach (var e in _entries)
+                    {
+                        <div class="log-entry @(e.Level == LogLevelFilter.Errors ? "log-err" : e.Level == LogLevelFilter.Warnings ? "log-wrn" : "")">@e.Text</div>
+                    }
+                    @if (_entries.Count == 0)
+                    {
+                        <div class="log-entry" style="color:#8b949e">@Loc.T("Keine passenden Einträge.", "No matching entries.")</div>
+                    }
+                </div>
+            </div>
+        }
+    }
+</div>
+
+@code {
+    /// <summary>File to select first (default: the newest).</summary>
+    [Parameter] public string? InitialFile { get; set; }
+
+    /// <summary>True in the separate log window: fills the window, no "own window" button.</summary>
+    [Parameter] public bool InWindow { get; set; }
+
+    private IReadOnlyList<MeshcomWebDesk.Services.LogFileInfo> _files = [];
+    private IReadOnlyList<MeshcomWebDesk.Services.LogEntry> _entries = [];
+    private string? _selected;
+    private string _filter = string.Empty;
+    private LogLevelFilter _level = LogLevelFilter.All;
+    private int _max = 500;
+    private int _matches;
+    private bool _truncated;
+    private bool _auto;
+    private string? _error;
+    private Timer? _timer;
+
+    protected override void OnInitialized()
+    {
+        Loc.OnChange += OnLocChange;
+        _files = Logs.List();
+        // Open the requested file, else the newest one right away: that is what one usually wants to see.
+        if (_files.Count > 0)
+        {
+            _selected = _files.FirstOrDefault(f => f.Name == InitialFile)?.Name ?? _files[0].Name;
+            _ = LoadAsync();
+        }
+    }
+
+    private void OnLocChange() => _ = InvokeAsync(StateHasChanged);
+
+    private void RefreshList()
+    {
+        _files = Logs.List();
+        if (_selected != null && _files.All(f => f.Name != _selected)) _selected = null;
+        _ = LoadAsync();
+    }
+
+    private async Task Select(string name)
+    {
+        _selected = name;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        if (_selected is null) return;
+        var name = _selected;
+        var filter = _filter.Trim();
+        var result = await Task.Run(() =>
+        {
+            try { return Logs.Tail(name, _max, filter, _level); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
+        });
+        if (name != _selected) return;
+        if (result is null)
+        {
+            _error = Loc.T("Datei kann nicht gelesen werden.", "File cannot be read.");
+            _entries = [];
+        }
+        else
+        {
+            _error = null;
+            (_entries, _matches, _truncated) = result.Value;
+        }
+        StateHasChanged();
+    }
+
+    private void OnAutoChanged(ChangeEventArgs e)
+    {
+        _auto = e.Value is true;
+        _timer?.Dispose();
+        _timer = null;
+        if (_auto)
+            _timer = new Timer(_ => _ = InvokeAsync(LoadAsync), null, TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(5));
+    }
+
+    private static string FormatSize(long bytes) =>
+        bytes >= 1024 * 1024 ? $"{bytes / 1024.0 / 1024.0:F1} MB"
+        : bytes >= 1024 ? $"{bytes / 1024.0:F0} KB"
+        : $"{bytes} B";
+
+    public void Dispose()
+    {
+        Loc.OnChange -= OnLocChange;
+        _timer?.Dispose();
+    }
+}

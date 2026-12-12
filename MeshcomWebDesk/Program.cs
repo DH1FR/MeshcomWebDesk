@@ -266,6 +266,7 @@ builder.Services.AddSingleton<TelnetService>();
 builder.Services.AddSingleton<SerialConsoleService>();
 builder.Services.AddSingleton<HmacConsoleService>();
 builder.Services.AddSingleton<ConsoleLogService>();
+builder.Services.AddSingleton<LogFileService>();
 builder.Services.AddSingleton<ConsoleCommandHelperService>();
 builder.Services.AddHttpClient("MeshcomGateway").ConfigurePrimaryHttpMessageHandler(
     () => new HttpClientHandler
@@ -359,6 +360,12 @@ MeshcomWebDesk.Services.Update.UpdateEndpoints.MapUpdateEndpoints(app);
 app.MapGet("/help-img/{name}", (string name, ManualService manual) =>
     manual.OpenImage(name) is { } img
         ? Results.Stream(img.Stream, img.ContentType)
+        : Results.NotFound());
+// Download of a log file (Settings → Logging). Plain file names inside the log directories only; the access
+// protection middleware above covers this path like every other one.
+app.MapGet("/api/logs/download", (string? name, LogFileService logs) =>
+    logs.OpenRead(name) is { } stream
+        ? Results.File(stream, "text/plain; charset=utf-8", Path.GetFileName(name!))
         : Results.NotFound());
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();

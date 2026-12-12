@@ -537,6 +537,7 @@
                     <span>@(_model.ConsoleLogEnabled ? Loc.T("Aktiv", "Active") : Loc.T("Inaktiv", "Inactive"))</span>
                 </label>
             </div>
+            <LogViewer />
             }
         </div>
 
@@ -955,6 +956,7 @@
                 <label>Auto-Reply Text</label>
                 <div class="settings-input-hint">
                     <input type="text" @bind="_model.AutoReplyText" />
+                    <ExpressionHint Text="@_model.AutoReplyText" />
                     <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
                         <span class="settings-hint">@Loc.T("Variablen verfügbar:", "Variables available:")</span>
                         <button type="button" class="btn-add" style="padding:2px 10px;font-size:12px"
@@ -1019,85 +1021,7 @@
 
                             <div style="margin-top:1rem">
                                 <h3 style="font-size:1rem;margin-bottom:0.25rem">@Loc.T("Eigene Befehle", "Custom Commands")</h3>
-                                <p style="margin:0 0 0.5rem"><small>@Loc.T(
-                                    "Name: Befehlsname ohne > (z.\u00a0B. info). Antwort: Text oder {Variablen}. Beschreibung: erscheint in >help.",
-                                    "Name: command name without > (e.\u00a0g. info). Response: text or {variables}. Description: shown in >help.")</small>
-                                </p>
-                                <table class="telemetry-mapping-table">
-                                    <thead>
-                                        <tr>
-                                            <th>@Loc.T("Name (--…)", "Name (--…)")</th>
-                                            <th style="width:36px;text-align:center" title="@Loc.T("Externer Prozess", "External Process")">⚙️</th>
-                                            <th>@Loc.T("Antwort / Dateiname", "Response / Filename")</th>
-                                            <th style="width:60px" title="@Loc.T("Timeout (Sek.)", "Timeout (sec.)")">⏱</th>
-                                            <th>@Loc.T("Beschreibung (>help)", "Description (>help)")</th>
-                                            <th></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach (var cmd in _model.BotCommands)
-                                        {
-                                            <tr>
-                                                <td><input type="text" @bind="cmd.Name" placeholder="info" style="width:100%;font-family:monospace" /></td>
-                                                <td style="text-align:center">
-                                                    <input type="checkbox" @bind="cmd.IsExternal"
-                                                           title="@Loc.T("Externer Prozess aus dem konfigurierten Verzeichnis", "External process from the configured directory")" />
-                                                </td>
-                                                <td>
-                                                    @if (cmd.IsExternal)
-                                                    {
-                                                        <input type="text" @bind="cmd.ExternalFileName"
-                                                               placeholder="script.ps1"
-                                                               style="width:100%;font-family:monospace"
-                                                               title="@Loc.T("Dateiname im Verzeichnis externer Befehle (.exe .ps1 .bat .cmd .py)", "File name in external commands directory (.exe .ps1 .bat .cmd .py)")" />
-                                                    }
-                                                    else
-                                                    {
-                                                        <input type="text" @bind="cmd.Response" placeholder="QTH: Wien, 73 de {mycall}" style="width:100%" />
-                                                    }
-                                                </td>
-                                                <td>
-                                                    @if (cmd.IsExternal)
-                                                    {
-                                                        <input type="number" @bind="cmd.TimeoutSeconds" min="1" max="300" style="width:100%"
-                                                               title="@Loc.T("Maximale Wartezeit in Sekunden", "Maximum wait time in seconds")" />
-                                                    }
-                                                </td>
-                                                <td><input type="text" @bind="cmd.Description" placeholder="@Loc.T("Stationsinfo", "Station info")" style="width:100%" /></td>
-                                                <td><button type="button" class="btn-remove" @onclick="() => _model.BotCommands.Remove(cmd)">✕</button></td>
-                                            </tr>
-                                        }
-                                    </tbody>
-                                </table>
-                                <div style="margin-top:0.5rem;display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap">
-                                    <button type="button" class="btn-add"
-                                            @onclick="() => _model.BotCommands.Add(new BotCommandEntry())">
-                                        + @Loc.T("Befehl hinzufügen", "Add Command")
-                                    </button>
-                                    <button type="button" class="btn-add" style="padding:2px 10px;font-size:12px"
-                                            @onclick="() => _showBotVars = !_showBotVars">
-                                        📋 @(_showBotVars
-                                            ? Loc.T("Variablen ausblenden", "Hide Variables")
-                                            : Loc.T("Variablen anzeigen", "Show Variables"))
-                                    </button>
-                                    <input type="text" @bind="_filenameBotCommands" style="width:220px;font-size:12px;padding:2px 6px" />
-                                    <button type="button" class="btn-add" style="padding:2px 10px;font-size:12px" @onclick="ExportBotCommandsAsync">
-                                        📤 @Loc.T("Exportieren", "Export")
-                                    </button>
-                                    <label class="btn-add" style="padding:2px 10px;font-size:12px;cursor:pointer"
-                                           title="@Loc.T("JSON-Datei importieren (ersetzt vorhandene Einträge)", "Import JSON file (replaces existing entries)")">
-                                        📥 @Loc.T("Importieren", "Import")
-                                        <InputFile accept=".json" style="display:none" OnChange="ImportBotCommandsAsync" />
-                                    </label>
-                                </div>
-                                @if (_importError != null)
-                                {
-                                    <div class="settings-error" style="margin-top:0.4rem">❌ @_importError</div>
-                                }
-                                @if (_showBotVars)
-                                {
-                                    <VariableTable MyCall="@_model.MyCallsign" />
-                                }
+                                <BotCommandEditor @bind-Items="_model.BotCommands" MyCallsign="@_model.MyCallsign" OnSave="SaveAsync" />
                             </div>
 
                             <div class="settings-grid" style="margin-top:1rem">
@@ -1150,7 +1074,8 @@
                 <label>@Loc.T("Bakentext", "Beacon Text")</label>
                 <div class="settings-input-hint">
                     <input type="text" @bind="_model.BeaconText" />
-                    @{ var _bParts = MessageValidator.CountParts(_model.BeaconText); }
+                    <ExpressionHint Text="@_model.BeaconText" />
+                    @{ var _bParts = MessageValidator.CountParts(ExpandedForCount(_model.BeaconText)); }
                     @if (_bParts > 1)
                     {
                         <span class="settings-hint char-warn">⚠ @Loc.T("Text zu lang", "Text too long") – @_bParts @Loc.T("Pakete (wird automatisch aufgeteilt)", "packets (split automatically)")</span>
@@ -1255,7 +1180,8 @@
                             <label>@Loc.T("Bakentext","Beacon Text")</label>
                             <div class="settings-input-hint">
                                 <input type="text" @bind="e.Text" />
-                                @{ var _eCalParts = MessageValidator.CountParts(e.Text); }
+                                <ExpressionHint Text="@e.Text" Extra="@CalendarExampleVariables(e)" />
+                                @{ var _eCalParts = MessageValidator.CountParts(ExpandedForCount(e.Text, CalendarExampleVariables(e))); }
                                 @if (_eCalParts > 1)
                                 {
                                     <span class="settings-hint char-warn">⚠ @Loc.T("Text zu lang", "Text too long") – @_eCalParts @Loc.T("Pakete (wird automatisch aufgeteilt)", "packets (split automatically)")</span>
@@ -2501,61 +2427,7 @@
                         "Schnelltexte erscheinen als Buttons in der Sendeleiste (⚡). Klick lädt den Text in das Eingabefeld – Du kannst ihn noch anpassen, bevor Du sendest.",
                         "Quick texts appear as buttons in the send bar (⚡). A click loads the text into the input field – you can still edit before sending.")
                 </div>
-                <table class="telemetry-mapping-table">
-                    <thead>
-                        <tr>
-                            <th style="width:140px">@Loc.T("Bezeichnung", "Label")</th>
-                            <th>@Loc.T("Text (max. 149 Zeichen)", "Text (max. 149 characters)")</th>
-                            <th style="width:36px"></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var qt in _model.QuickTexts)
-                        {
-                            <tr>
-                                <td><input type="text" @bind="qt.Label" placeholder="@Loc.T("z. B. 73", "e.g. 73")" style="width:100%" /></td>
-                                <td>
-                                    <div style="display:flex;align-items:center;gap:6px">
-                                        <input type="text" @bind="qt.Text" maxlength="149"
-                                               placeholder="@Loc.T("Nachrichtentext…", "Message text…")"
-                                               style="width:100%" />
-                                        <span style="font-size:11px;color:#6e7681;white-space:nowrap">@qt.Text.Length/149</span>
-                                    </div>
-                                </td>
-                                <td><button type="button" class="btn-remove" @onclick="() => _model.QuickTexts.Remove(qt)">✕</button></td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            <div style="margin-top:0.5rem;display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap">
-                <button type="button" class="btn-add"
-                        @onclick="() => _model.QuickTexts.Add(new QuickTextEntry())">
-                    + @Loc.T("Schnelltext hinzufügen", "Add Quick Text")
-                </button>
-                <button type="button" class="btn-add" style="padding:2px 10px;font-size:12px"
-                        @onclick="() => _showQuickTextVars = !_showQuickTextVars">
-                    📋 @(_showQuickTextVars
-                        ? Loc.T("Variablen ausblenden", "Hide Variables")
-                        : Loc.T("Verfügbare Variablen", "Available Variables"))
-                </button>
-                <input type="text" @bind="_filenameQuickTexts" style="width:220px;font-size:12px;padding:2px 6px" />
-                <button type="button" class="btn-add" style="padding:2px 10px;font-size:12px" @onclick="ExportQuickTextsAsync">
-                    📤 @Loc.T("Exportieren", "Export")
-                </button>
-                <label class="btn-add" style="padding:2px 10px;font-size:12px;cursor:pointer"
-                       title="@Loc.T("JSON-Datei importieren (ersetzt vorhandene Einträge)", "Import JSON file (replaces existing entries)")">
-                    📥 @Loc.T("Importieren", "Import")
-                    <InputFile accept=".json" style="display:none" OnChange="ImportQuickTextsAsync" />
-                </label>
-            </div>
-            @if (_importError != null)
-            {
-                <div class="settings-error" style="margin-top:0.4rem">❌ @_importError</div>
-            }
-            @if (_showQuickTextVars)
-            {
-                <VariableTable MyCall="@_model.MyCallsign" />
-            }
+                <QuickTextEditor @bind-Items="_model.QuickTexts" MyCallsign="@_model.MyCallsign" OnSave="SaveAsync" />
             </div>
             }
         </div>
@@ -2656,6 +2528,19 @@
                 <input type="password" @bind="_model.AiApiKey" autocomplete="new-password"
                        placeholder="@(_model.AiProvider == "grok" ? "xai-..." : _model.AiProvider == "azure" ? "Azure API Key..." : "sk-...")" />
 
+                @if (_model.AiProvider == "openai")
+                {
+                    <label>@Loc.T("Eigener Server (optional)", "Own server (optional)")</label>
+                    <div>
+                        <input type="text" @bind="_model.AiOpenAiEndpoint" placeholder="http://192.168.1.22:8000/v1" />
+                        <div style="font-size:11px;color:#8b949e;margin-top:2px">@Loc.T("Leer = api.openai.com. Oder die URL eines OpenAI-kompatiblen Servers (Ollama, LM Studio, vLLM, MLX …) – der API-Key ist dann optional.", "Empty = api.openai.com. Or the URL of an OpenAI-compatible server (Ollama, LM Studio, vLLM, MLX …) – the API key is then optional.")</div>
+                        @if (!string.IsNullOrWhiteSpace(_model.AiOpenAiEndpoint) && !(_model.AiOpenAiEndpoint.Trim().StartsWith("http://", StringComparison.OrdinalIgnoreCase) || _model.AiOpenAiEndpoint.Trim().StartsWith("https://", StringComparison.OrdinalIgnoreCase)))
+                        {
+                            <div style="font-size:11px;color:#f0883e;margin-top:2px">⚠️ @Loc.T("Die Adresse muss mit http:// oder https:// beginnen.", "The address must start with http:// or https://.")</div>
+                        }
+                    </div>
+                }
+
                 @if (_model.AiProvider == "azure")
                 {
                     <label>@Loc.T("Azure Endpoint", "Azure Endpoint")</label>
@@ -2679,6 +2564,11 @@
                 {
                     <input type="text" @bind="_model.AiModel"
                            placeholder="@Loc.T("Deployment-Name aus Azure Portal", "Deployment name from Azure Portal")" />
+                }
+                else if (!string.IsNullOrWhiteSpace(_model.AiOpenAiEndpoint))
+                {
+                    <input type="text" @bind="_model.AiModel"
+                           placeholder="@Loc.T("Modellname des Servers, z. B. qwen3-30b", "Model name of the server, e.g. qwen3-30b")" />
                 }
                 else
                 {
@@ -2749,7 +2639,7 @@
                 </div>
 
                 <!-- Guthaben-Abfrage (nur OpenAI) -->
-                @if (_model.AiProvider == "openai")
+                @if (_model.AiProvider == "openai" && string.IsNullOrWhiteSpace(_model.AiOpenAiEndpoint))
                 {
                     <div style="margin-top:0.75rem;display:flex;flex-direction:column;gap:0.4rem">
                         <div style="display:flex;gap:8px;align-items:center">
@@ -2927,8 +2817,6 @@
     private bool    _autoReplySending;
     private string? _autoReplyResult;
     private bool    _showAutoReplyVars;
-    private bool    _showBotVars;
-    private bool    _showQuickTextVars;
     private string  _botTestCommand   = string.Empty;
     private string  _botTestCallsign  = string.Empty;
     private bool    _botTesting;
@@ -3537,6 +3425,29 @@
         }
     }
 
+    /// <summary>
+    /// The text as it will be sent when it contains an expression block, otherwise unchanged – so the
+    /// packet count / length shown in Settings reflects the result, not the longer expression source.
+    /// </summary>
+    private string ExpandedForCount(string? text, IReadOnlyDictionary<string, object?>? extra = null)
+    {
+        text ??= string.Empty;
+        return MeshcomWebDesk.Helpers.TemplateExpressions.ContainsExpression(text)
+            ? UdpService.PreviewVariables(text, null, extra)
+            : text;
+    }
+
+    /// <summary>Example values for the calendar beacon's own variables, for the preview under the text field.</summary>
+    private static IReadOnlyDictionary<string, object?> CalendarExampleVariables(CalendarBeaconEntry e) =>
+        new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["title"]       = e.Title,
+            ["event_date"]  = DateTime.Today.AddDays(1).ToString("dd.MM.yyyy"),
+            ["event_time"]  = e.EventTime,
+            ["days_until"]  = 1.0,
+            ["hours_until"] = 24.0,
+        };
+
     private async Task SendBeaconNowAsync()
     {
         _beaconSending = true;
@@ -3844,7 +3755,7 @@
             // Step 2: quick API ping (generate with max 1 message to test connectivity)
             var apiLine = string.Empty;
             var s = SettingsMonitor.CurrentValue.Ai;
-            if (!string.IsNullOrWhiteSpace(s.ApiKey))
+            if (s.IsConfigured)
             {
                 try
                 {
@@ -4231,6 +4142,7 @@
             AiProvider              = s.Ai.Provider,
             AiApiKey                = s.Ai.ApiKey,
             AiModel                 = s.Ai.Model,
+            AiOpenAiEndpoint        = s.Ai.OpenAiEndpoint,
             AiAzureEndpoint         = s.Ai.AzureEndpoint,
             AiAzureApiVersion       = s.Ai.AzureApiVersion,
             AiThresholdDays         = s.Ai.ThresholdDays,
@@ -4374,62 +4286,8 @@
     private string? _importError;
 
     // Export filenames (user-editable, with defaults)
-    private string _filenameBotCommands  = "MeshComWebDesk-bot-commands.json";
     private string _filenameGroupLabels  = "MeshComWebDesk-group-labels.json";
-    private string _filenameQuickTexts   = "MeshComWebDesk-quick-texts.json";
     private string _filenameBackup       = "MeshComWebDesk-settings.enc";
-
-    // ── Bot Commands ──────────────────────────────────────────────────────
-
-    private async Task ExportBotCommandsAsync()
-    {
-        try
-        {
-            var json = System.Text.Json.JsonSerializer.Serialize(
-                _model.BotCommands,
-                new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
-            var fn = string.IsNullOrWhiteSpace(_filenameBotCommands) ? "MeshComWebDesk-bot-commands.json" : _filenameBotCommands;
-            await JS.InvokeVoidAsync("meshcomChat.downloadJson", fn, json);
-        }
-        catch (Exception ex) { _importError = $"Export: {ex.Message}"; }
-    }
-
-    private async Task ImportBotCommandsAsync(InputFileChangeEventArgs e)
-    {
-        _importError = null;
-        try
-        {
-            using var stream = e.File.OpenReadStream(maxAllowedSize: 512 * 1024);
-            using var reader = new System.IO.StreamReader(stream);
-            var json = await reader.ReadToEndAsync();
-            if (string.IsNullOrWhiteSpace(json)) return;
-
-            var entries = System.Text.Json.JsonSerializer.Deserialize<List<BotCommandEntry>>(json,
-                new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-
-            if (entries is null)
-            {
-                _importError = Loc.T("Import fehlgeschlagen: Ungültiges JSON-Format.",
-                    "Import failed: invalid JSON format.");
-                return;
-            }
-
-            var invalid = entries.Where(e => string.IsNullOrWhiteSpace(e.Name)).ToList();
-            if (invalid.Count > 0)
-            {
-                _importError = Loc.TF("Import fehlgeschlagen: {0} Einträge ohne Name gefunden.", "Import failed: {0} entries without a name.", invalid.Count);
-                return;
-            }
-
-            _model.BotCommands = entries;
-            await SaveAsync();
-        }
-        catch (System.Text.Json.JsonException ex)
-        {
-            _importError = Loc.TF("Import fehlgeschlagen: JSON-Fehler – {0}", "Import failed: JSON error – {0}", ex.Message);
-        }
-        catch (Exception ex) { _importError = $"Import: {ex.Message}"; }
-    }
 
     // ── Group Labels ──────────────────────────────────────────────────────
 
@@ -4474,58 +4332,6 @@
             }
 
             _model.GroupLabels = entries;
-            await SaveAsync();
-        }
-        catch (System.Text.Json.JsonException ex)
-        {
-            _importError = Loc.TF("Import fehlgeschlagen: JSON-Fehler – {0}", "Import failed: JSON error – {0}", ex.Message);
-        }
-        catch (Exception ex) { _importError = $"Import: {ex.Message}"; }
-    }
-
-    // ── Quick Texts ───────────────────────────────────────────────────────
-
-    private async Task ExportQuickTextsAsync()
-    {
-        try
-        {
-            var json = System.Text.Json.JsonSerializer.Serialize(
-                _model.QuickTexts,
-                new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
-            var fn = string.IsNullOrWhiteSpace(_filenameQuickTexts) ? "MeshComWebDesk-quick-texts.json" : _filenameQuickTexts;
-            await JS.InvokeVoidAsync("meshcomChat.downloadJson", fn, json);
-        }
-        catch (Exception ex) { _importError = $"Export: {ex.Message}"; }
-    }
-
-    private async Task ImportQuickTextsAsync(InputFileChangeEventArgs e)
-    {
-        _importError = null;
-        try
-        {
-            using var stream = e.File.OpenReadStream(maxAllowedSize: 512 * 1024);
-            using var reader = new System.IO.StreamReader(stream);
-            var json = await reader.ReadToEndAsync();
-            if (string.IsNullOrWhiteSpace(json)) return;
-
-            var entries = System.Text.Json.JsonSerializer.Deserialize<List<QuickTextEntry>>(json,
-                new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-
-            if (entries is null)
-            {
-                _importError = Loc.T("Import fehlgeschlagen: Ungültiges JSON-Format.",
-                    "Import failed: invalid JSON format.");
-                return;
-            }
-
-            var invalid = entries.Where(e => string.IsNullOrWhiteSpace(e.Text)).ToList();
-            if (invalid.Count > 0)
-            {
-                _importError = Loc.TF("Import fehlgeschlagen: {0} Einträge ohne Text gefunden.", "Import failed: {0} entries without text.", invalid.Count);
-                return;
-            }
-
-            _model.QuickTexts = entries;
             await SaveAsync();
         }
         catch (System.Text.Json.JsonException ex)
@@ -5108,6 +4914,7 @@
                 AiProvider         = s.Ai.Provider,
                 AiApiKey           = s.Ai.ApiKey,
                 AiModel            = s.Ai.Model,
+                AiOpenAiEndpoint   = s.Ai.OpenAiEndpoint,
                 AiAzureEndpoint    = s.Ai.AzureEndpoint,
                 AiAzureApiVersion  = s.Ai.AzureApiVersion,
                 AiThresholdDays    = s.Ai.ThresholdDays,
@@ -5275,6 +5082,7 @@
         public string AiProvider         { get; set; } = MeshcomWebDesk.Models.AiSettings.ProviderOpenAi;
         public string AiApiKey           { get; set; } = string.Empty;
         public string AiModel            { get; set; } = "auto";
+        public string AiOpenAiEndpoint   { get; set; } = string.Empty;
         public string AiAzureEndpoint    { get; set; } = string.Empty;
         public string AiAzureApiVersion  { get; set; } = "2024-08-01-preview";
         public int    AiThresholdDays    { get; set; } = 7;
@@ -5485,6 +5293,7 @@
                 Provider         = AiProvider,
                 ApiKey           = AiApiKey,
                 Model            = AiModel,
+                OpenAiEndpoint   = AiOpenAiEndpoint?.Trim() ?? string.Empty,
                 AzureEndpoint    = AiAzureEndpoint,
                 AzureApiVersion  = string.IsNullOrWhiteSpace(AiAzureApiVersion) ? "2024-08-01-preview" : AiAzureApiVersion,
                 ThresholdDays = AiThresholdDays,

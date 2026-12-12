@@ -28,6 +28,7 @@ When sending, all variables are replaced in any case.
 | `{hw}` | Hardware type of the partner |
 | `{route}` / `{hops}` | Relay path / number of relay hops |
 | `{date}` / `{time}` | Current date / time |
+| `{hour}`, `{minute}`, `{weekday}`, `{day}`, `{month}` | Hour (00–23), minute (00–59), weekday (1 = Monday … 7 = Sunday), day of month, month – meant for conditions (see “Conditions in texts” below) |
 | `{last-qso}` | Date and time of the **previous** contact with this callsign (`no QSO` if there was none) |
 | `{telemetry}` | Telemetry text |
 | `{tele:Label}` | A single telemetry value with its unit, e.g. `{tele:temp.out}` → `22.5°C` (label from the telemetry mapping) |
@@ -44,6 +45,79 @@ The single telemetry values exist only if they are set up in the telemetry mappi
 
 The same variables work in quick texts, auto-reply, bot commands and beacons. Which values WebDesk has depends on what
 is known: without the QRZ.com integration, for example, there is no first name of the partner.
+
+## Conditions in texts: `{= … }`
+
+A text can decide by itself what to say. A block that starts with `{=` and ends with `}` is **calculated**; the result
+takes its place in the text:
+
+```
+{=if({tele:Rain} > 0, 'it is raining', 'dry')}
+{=if({node-temp} < 3, 'black ice', '')}
+{=if({dest-batt} < 20, 'battery of {callsign} is low', '')}
+{=if({hour} >= 22 or {hour} < 6, 'QRT time', 'on air')}
+```
+
+The first one gives *it is raining* as long as the telemetry value *Rain* is above 0, otherwise *dry*. It works everywhere
+variables work: beacon, calendar beacon, auto-reply, bot commands, quick texts, send bar.
+
+- **Variables** are written inside the block as usual, in braces: `{node-temp}`. In a block, a **measured value is just the
+  number** – `{node-temp}` is `22.5`, not `22.5°C`. Text variables such as `{callsign}` stay text. Outside a block nothing changes.
+- **Texts** go between single quotes: `'dry'`. Variables inside the quotes are filled in afterwards, so
+  `'battery of {callsign} is low'` works. To put a variable in front of or behind text, put it **inside** the quotes
+  – a `+` between text and number does not work.
+- **Missing values:** a measurement that is not available (node never reported it, older than 2 hours, telemetry file
+  missing) counts as *empty*. A comparison with an empty value is *false*. `has({node-temp})` asks whether there is a
+  value: `{=if(has({node-temp}), 'it is {node-temp}', 'no temperature')}`.
+- **Comparing:** `<`, `>`, `<=`, `>=`, `=`, `!=`; combining: `and`, `or`, `not`. Text is compared with `=`:
+  `{=if({callsign} = 'OE1KBC-1', 'welcome back', '')}`.
+- **Several branches:** `ifs(condition1, text1, condition2, text2, …, otherwise)`, e.g.
+  `{=ifs({hour} < 6, 'night', {hour} < 12, 'morning', 'day')}`.
+- **Calculating:** `+ - * /` and functions such as `Round(x, 1)`, `Min`, `Max`, `Abs`, `Floor`, `Ceiling`, `Sqrt`, `Pow`. Decimals are written with a **point**: `0.5`.
+- **Language:** the expressions are evaluated by the small **NCalc** library – no script, no access to files or the system, only to the
+  variables of the text. All operators and functions (`if`, `ifs`, `in`, `Round`, `Min`, `Max`, `Abs`, `Floor`, `Pow` …) and the syntax are described in the
+  [NCalc documentation](https://ncalc.github.io/ncalc/) (project: <https://github.com/ncalc/ncalc>). Unlike there, variables are written as `{name}` instead of `[name]`;
+  `has()` is an addition of MeshCom WebDesk.
+- **Calendar beacon:** `{days_until}` and `{hours_until}` are numbers in a block, `{title}`, `{event_date}` and `{event_time}` are text.
+- Not available in a block: `{last-qso}` (it needs a database query).
+
+- **Writing over several lines:** for longer conditions the text may span several lines in Settings (quick texts and bot responses are
+  multi-line fields). Line breaks and indentation are only for readability: when sending, each line break becomes one blank. The
+  **{=} Format** button next to the text field lays a long expression out over several lines by itself (one argument per line, indented by
+  nesting). The sent text stays the same; text in quotes and variables are left unchanged.
+
+**A complete example** – a beacon with a greeting by time of day, the temperature and, depending on the weather, an addition:
+
+```
+{=if({hour} < 11, 'Guten Morgen', if({hour} < 18, 'Guten Tag', 'Guten Abend'))} aus Neustadt/Hessen ({mylocator}) bei {tele:temp}{=if({tele:rain} > 0, ', Regen {tele:rain}', '')}{=if({tele:wind} > 5, ', Wind {tele:wind}', '')} 73 de Ralf, DH1FR
+```
+
+- At 9 a.m., dry and calm: *Guten Morgen aus Neustadt/Hessen (JO40aa) bei 12.5°C 73 de Ralf, DH1FR*
+- At 2 p.m., 0.4 rain and wind 8: *Guten Tag aus Neustadt/Hessen (JO40aa) bei 12.5°C, Regen 0.4 mm, Wind 8 km/h 73 de Ralf, DH1FR*
+
+The three blocks work independently: the first picks the greeting, the other two give a text only when their condition is true,
+otherwise nothing is left. `{mylocator}` and `{tele:temp}` are **outside** the blocks and are filled in as usual. The names after
+`tele:` are the labels from your telemetry mapping (here *temp*, *rain*, *wind*). The unit (°C, mm, km/h) comes from the mapping and is inserted too. If a measurement is missing, the comparison is false
+and the addition is left out.
+
+That is hard to read as one line. In Settings, **{=} Format** spreads the first block over several lines:
+
+```
+{=
+  if(
+    {hour} < 11,
+    'Guten Morgen',
+    if({hour} < 18, 'Guten Tag', 'Guten Abend')
+  )
+} aus Neustadt/Hessen ({mylocator}) bei {tele:temp}{= if({tele:rain} > 0, ', Regen {tele:rain}', '') }{= if({tele:wind} > 5, ', Wind {tele:wind}', '') } 73 de Ralf, DH1FR
+```
+
+Both versions send the same text.
+
+A block that does not work (typo, unknown variable) gives an **empty text**, and the reason is written to the log. In
+**Settings**, a line below the text field shows a **preview** of the finished text (without a chat partner, so
+`{callsign}` and `{dest-…}` are empty there) – or says what is wrong in which block. The length counter shows the length of the *finished* text,
+not of the formula.
 
 ## Quick texts ⚡
 

@@ -2485,9 +2485,15 @@ html.mon-animate .lower-pane {
 
 .settings-grid {
     display: grid;
-    grid-template-columns: 210px 1fr;
+    grid-template-columns: 210px minmax(0, 1fr);   /* minmax(0,…): a wide child must not push the column over the edge */
     gap: 0.65rem 1rem;
     align-items: center;
+}
+
+/* Long unbreakable text (file paths, URLs) in a cell wraps instead of running over the right edge */
+.settings-grid > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .settings-grid > label:not(.settings-toggle) {
@@ -2507,6 +2513,8 @@ html.mon-animate .lower-pane {
     font-size: 13px;
     font-family: inherit;
     width: 100%;
+    box-sizing: border-box;   /* padding + border stay inside the 100% - otherwise the field is ~22px too wide */
+    min-width: 0;
 }
 
 .settings-grid input[type="text"]:focus,
@@ -2738,6 +2746,27 @@ html.mon-animate .lower-pane {
     border: 1px solid var(--surface-alt);
     border-radius: 4px;
     padding: 3px 6px;
+}
+
+/* Multi-line field for texts / scripts (quick texts, bot responses) */
+.telemetry-mapping-table textarea.script-area {
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--bg-input);
+    color: var(--text);
+    border: 1px solid var(--surface-alt);
+    border-radius: 4px;
+    padding: 3px 6px;
+    font-family: ui-monospace, Consolas, "Cascadia Mono", monospace;   /* scripts read better in a fixed-width font */
+    font-size: 12.5px;
+    line-height: 1.4;
+    resize: vertical;
+    field-sizing: content;     /* grows with the text, wrapped lines included (Chrome / Edge); others use rows */
+    min-height: 2.4em;
+    max-height: 60vh;          /* very long scripts scroll inside the field instead of pushing the page away */
+    overflow-y: auto;
+    flex: 1;
+    min-width: 0;
 }
 
 .btn-add {
@@ -5317,3 +5346,71 @@ html .tab-bar.tabs-wrap > .tab-new-wrap:first-child,
 html .tab-bar.tabs-wrap > .tab-new-wrap:last-child {
     position: static;
 }
+
+/* ── Log viewer (Settings → Logging) ─────────────────────────────────── */
+.log-viewer { margin-top: 1rem; padding-top: .75rem; border-top: 1px solid var(--btn-border); }
+.log-viewer-head { display: flex; align-items: center; gap: .75rem; margin-bottom: .4rem; }
+.log-files { display: flex; flex-direction: column; gap: 2px; max-height: 180px; overflow-y: auto; margin-bottom: .6rem; }
+.log-file { display: flex; align-items: center; gap: .75rem; padding: 2px 6px; border-radius: 4px; }
+.log-file-sel { background: var(--btn-bg); }
+.log-file-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left;
+                 background: none; border: 0; padding: 0; color: var(--link, #58a6ff); cursor: pointer; font: inherit; }
+.log-file-name:hover { text-decoration: underline; }
+.log-file-meta { color: var(--text-dim); font-size: 11px; white-space: nowrap; }
+.log-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: .4rem; }
+.log-controls .log-filter { flex: 1; min-width: 140px; }
+.log-auto { display: flex; align-items: center; gap: .3rem; font-size: 12px; color: var(--text-dim); }
+/* column-reverse keeps the scroll position at the bottom, where the newest entries are */
+.log-view { display: flex; flex-direction: column-reverse; max-height: 420px; overflow: auto; margin-top: .3rem;
+            border: 1px solid var(--btn-border); border-radius: 4px; padding: 4px 6px; }
+.log-entry { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; line-height: 1.35;
+             white-space: pre-wrap; word-break: break-word; padding: 1px 0; }
+.log-wrn { color: var(--warn); }
+.log-err { color: var(--error-soft); }
+
+/* Pages in an own browser window (OwnWindowButton): bare layout, content fills the window */
+.popup-window {
+    height: 100vh;
+    height: 100dvh;   /* iOS: 100vh is taller than the visible area (the toolbar is not subtracted), the bottom would be cut off */
+    display: flex; flex-direction: column; box-sizing: border-box; overflow: auto;
+    padding: .6rem .8rem;
+    padding: calc(.6rem + env(safe-area-inset-top)) calc(.8rem + env(safe-area-inset-right)) calc(.6rem + env(safe-area-inset-bottom)) calc(.8rem + env(safe-area-inset-left));
+}
+.btn-own-window { display: inline-flex; align-items: center; gap: .35rem; text-decoration: none; white-space: nowrap; }
+.btn-own-window .own-window-icon { flex: none; }
+.popup-head { display: flex; align-items: center; gap: .75rem; margin: 0 0 .6rem; }
+.popup-head h2 { margin: 0; font-size: 1.05rem; }
+
+/* Close button of the own window: only on touch devices (no window frame, an installed app has no browser bar) */
+.popup-close { display: none; align-self: flex-end; margin: 0 0 .4rem; padding: .35rem .8rem; border: 1px solid var(--surface-alt); border-radius: 6px;
+               color: var(--text); background: var(--bg-input); text-decoration: none; font-size: 14px; white-space: nowrap; flex: none; }
+@media (any-hover: none) and (any-pointer: coarse) { .popup-close { display: inline-flex; align-items: center; } }
+
+/* Phones (small touch screens, also held sideways): no own window - a phone shows one page at a time anyway, and
+   from an installed app there would be no way back. Tablets (iPad) keep the button. */
+@media (any-hover: none) and (any-pointer: coarse) and (max-width: 700px),
+       (any-hover: none) and (any-pointer: coarse) and (max-height: 500px) { .btn-own-window { display: none; } }
+
+/* Editor tables (quick texts, bot commands) on narrow screens: one card per row instead of 5-6 squeezed columns
+   (at 360 px the response field was 93 px wide and the delete button lay outside the screen) */
+@media (max-width: 700px) {
+    .editor-table, .editor-table tbody, .editor-table tr, .editor-table td { display: block; width: 100% !important; box-sizing: border-box; }
+    .editor-table thead { display: none; }
+    .editor-table tr { position: relative; margin: 0 0 .7rem; padding: .5rem .6rem; border: 1px solid var(--surface-alt); border-radius: 8px; }
+    .editor-table td { padding: .2rem 0; border: 0; text-align: left !important; }
+    .editor-table td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 2px; font-size: 11px; color: #6e7681; }
+    .editor-table td.editor-empty { display: none; }
+    .editor-table tr > td:first-child { padding-right: 44px; }   /* room for the delete button in the corner */
+    .editor-table td.editor-check { display: flex; align-items: center; gap: .5rem; }
+    .editor-table td.editor-check::before { margin: 0; order: 2; }
+    .editor-table td.editor-remove { position: absolute; top: .3rem; right: .4rem; width: auto !important; padding: 0; }
+    .editor-table td.editor-remove .btn-remove { min-width: 36px; min-height: 36px; }
+    .editor-table .editor-field { flex-wrap: wrap; }
+    .editor-table .editor-field textarea { flex: 1 1 100%; }
+    .editor-table .editor-field-side { flex-direction: row !important; align-items: center !important; gap: .6rem !important; }
+}
+
+/* Own log window (/logs, opened from Settings → Logging): the entries fill the whole window */
+.log-viewer-window { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: 0; padding-top: 0; border-top: 0; }
+.log-viewer-window .log-files { max-height: 110px; flex: none; }
+.log-viewer-window .log-view { flex: 1; min-height: 0; max-height: none; }

@@ -1,0 +1,14 @@
+@page "/logs"
+@rendermode InteractiveServer
+@layout Layout.PopupLayout
+@inject MeshcomWebDesk.Services.LanguageService Loc
+
+<PageTitle>@(string.IsNullOrEmpty(Name) ? Loc.T("Log-Dateien", "Log files") : Name) – MeshCom WebDesk</PageTitle>
+
+<LogViewer InitialFile="@Name" InWindow="true" />
+
+@code {
+    /// <summary>Log file to show first (?name=…); empty = the newest one.</summary>
+    [SupplyParameterFromQuery(Name = "name")]
+    public string? Name { get; set; }
+}

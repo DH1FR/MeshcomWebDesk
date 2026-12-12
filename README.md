@@ -33,17 +33,19 @@ Built with **.NET 10** and **Blazor Interactive Server**.
 
 ---
 
-## 🆕 What's New in v1.19.4
+## 🆕 What's New in v1.20.0
 
-### 🔧 Improvements
-- **🌡️ Single telemetry values as variables** – the values of the telemetry mapping can now be used one by one in texts, not only as the whole `{telemetry}` string: `{tele:Label}` gives one value with its unit (e.g. `{tele:temp.out}` → `22.5°C`), and entries that have a *role* in the mapping also get a short name – `{temp}`, `{humidity}`, `{pressure}`, `{temp2}`, `{qnh}`, `{gasres}`, `{co2}`. A value that is not available (not configured, file missing or stale) becomes empty. They work wherever variables work: send bar, beacon, calendar beacon, auto-reply, bot commands, quick texts.
-- **{} picker and variable tables show the telemetry values** – the **{}** picker in the send bar lists *Telemetry: Label* rows with the current value (only for values that are configured **and** present), and the variable reference tables in Settings (auto-reply, bot commands, quick texts) show the same rows with their current value.
-- **One variable list** – the variables are now defined in a single place; the **{}** picker and the three reference tables in Settings are generated from it, so they always list the same variables (the quick-text table now also has `{srctype}` and `{srctype-label}`).
-- **📟 Measured values of the main node and of the chat partner as variables** – the values the nodes report in their own telemetry packets can now be used in texts: `{node-temp}`, `{node-temp2}` (OneWire probe), `{node-hum}`, `{node-press}`, `{node-batt}` (battery) and `{node-alt}` (altitude) for the **main node**, and `{dest-temp}`, `{dest-temp2}`, `{dest-hum}`, `{dest-press}`, `{dest-batt}` for the **chat partner** (e.g. an auto-reply “it is {dest-temp} at your place”). Values that were reported more than 2 hours ago, or never, stay empty instead of showing old numbers. They also appear in the **{}** picker and in the variable tables in Settings. These are independent of the telemetry file: `{temp}` and `{tele:…}` stay your own sensors, `{node-…}` is what the node itself reports.
-- **🔕 CQ detection can be switched off** – new switch **CQ detection active** in **Settings → Watchlist** (on by default). When it is off, CQ calls are not evaluated at all – no toast, tone, voice announcement or desktop notification, neither in groups nor to everybody (the *CQ calls to everybody* switch is greyed out then). The switch is part of the settings backup.
+### ✨ New
+- **🔀 Conditions in texts** – a block `{= … }` is calculated and replaced by its result, e.g. `{=if({tele:Rain} > 0, 'it is raining', 'dry')}` or `{=if({node-temp} < 3, 'black ice', '')}`. Works in beacon, calendar beacon, auto-reply, bot commands, quick texts and the send bar; **Settings** shows a preview of the finished text (or the error) under the field. New variables `{hour}`, `{minute}`, `{weekday}`, `{day}`, `{month}`, and `{days_until}` / `{hours_until}` in the calendar beacon. See *Features → Chat → Conditions in texts* and the manual (chapter *Writing messages*, with a worked example).
+- **📝 Log viewer in the browser** – **Settings → System → Logging** lists the log files, shows the last entries with text and level filter and optional auto refresh, and downloads a file (works with Docker on a server as well).
+- **↗ Own browser window** – log files, **quick texts** and **bot commands** can be opened in a separate window (`/logs`, `/quicktexts`, `/botcommands`), handy next to the chat on a second screen; both places edit the same list and stay in step.
+- **✍️ Multi-line quick texts and bot responses** (up to 2000 characters, line breaks become one blank when sent) and a **{=} Format** button that lays a long condition out readably – the sent text stays the same.
+- **🤖 Own / local LLM server** – with the provider *OpenAI* the new field **Own server** takes the base URL of any OpenAI-compatible server (Ollama, LM Studio, vLLM, llama.cpp, MLX …); API key optional, model name typed in freely (#34).
 
 ### 🔧 Bug Fixes
-- **📢 CQ detection: fewer false alarms** – a message that only talks *about* CQ (e.g. “is that a CQ?”) was treated as a CQ call, because any standalone “CQ” anywhere in the text counted. Now the message has to *open* with the call: “CQ” must be among the first three words (a leading callsign is fine, e.g. `IY6GM CQ 144300`), must not be followed directly by a question mark (“CQ?”) and must not follow an article or negation (“a CQ”, “no CQ”, “kein CQ”, “un CQ”). Calls like `CQ de OE6TZD` or `CQ, CQ, CQ de DL1ABC anybody?` are still detected; `CQ/DL` and `CQ-DL` stay ignored.
+- **📱 Own window on iPhone / iPad** – the pages had no way back and were cut off at the bottom. They now fit the visible screen and show a **✕ Close** button on touch devices; on phones the **Own window** button is hidden. The quick-text and bot-command lists show one card per entry on narrow screens (they pushed the delete button off the screen on Android and iPhone).
+- **Settings: fields and long paths ran over the right edge** – fixed.
+- **🐳 Docker** – `docker compose pull` failed because of a wrong image name in `docker-compose.yml` (#32); the compose files and the README now explain that `DATAPROTECTION_KEYPATH=/app/keys` is what keeps the keys in `./keys` (#33).
 
 ---
 
@@ -119,6 +121,7 @@ The application runs on **Windows** or **Linux** and makes a full web client for
 - **⚡ Quick Texts** – configurable one-click text buttons in the send bar; clicking a button loads the predefined text into the input field for review before sending; supports all `{variable}` placeholders (`{mycall}`, `{mylocator}`, `{callsign}`, `{locator}`, `{rssi}`, `{time}`, `{date}`, `{telemetry}`, …); buttons can be **reordered by drag & drop** in the flyout; new order is saved immediately; configured in **Settings → ⚡ Quick Texts**
 - **Variable expansion in the send bar** – type any `{variable}` directly in the message input field (e.g. `{telemetry}`, `{mycall}`, `{date}`); press **Tab** to expand as a live preview; variables are always expanded automatically on send
 - **🌡️ Telemetry values as variables** – besides `{telemetry}` (all values) every telemetry mapping entry can be inserted on its own: `{tele:Label}` (e.g. `{tele:temp.out}` → `22.5°C`) and, for entries with a role, the short names `{temp}`, `{humidity}`, `{pressure}`, `{temp2}`, `{qnh}`, `{gasres}`, `{co2}`; the **{}** picker and the variable tables in Settings list the values that are currently available
+- **🔀 Conditions in texts** – a block `{= … }` is calculated and replaced by its result: `{=if({tele:Rain} > 0, 'it is raining', 'dry')}`, `{=if({node-temp} < 3, 'black ice', '')}`, `{=ifs({hour} < 6, 'night', {hour} < 12, 'morning', 'day')}`. Variables inside keep the usual `{…}` syntax (a measured value is the bare number there), `has({node-temp})` asks whether a value exists, text goes between single quotes; comparisons, `and` / `or` / `not`, calculating and `Round`, `Min`, `Max`, `Abs` … work. Evaluated by the small [NCalc](https://github.com/ncalc/ncalc) library – no scripting, values from outside are passed as data and can never change the expression. Works in beacon, calendar beacon, auto-reply, bot commands, quick texts and the send bar; **Settings** shows a preview of the finished text (or the error) under the field. New variables `{hour}`, `{minute}`, `{weekday}`, `{day}`, `{month}`; `{days_until}` / `{hours_until}` are usable in conditions of the calendar beacon
 - **📟 Node and partner measured values as variables** – `{node-temp}`, `{node-temp2}`, `{node-hum}`, `{node-press}`, `{node-batt}`, `{node-alt}` (main node) and `{dest-temp}`, `{dest-temp2}`, `{dest-hum}`, `{dest-press}`, `{dest-batt}` (chat partner) from the nodes' own telemetry packets; values older than 2 hours stay empty
 - **Browser spell-check** – the message input field has `spellcheck="true"`; the browser's built-in spell checker underlines misspelled words when spell-checking is enabled in the browser settings
 - **Tab bar on phones** – up to 600 px width the tabs sit in one swipeable row (instead of wrapping onto several rows); the active tab scrolls into view, the search buttons and **+** stay in reach. Reordering by long press works there as well
@@ -126,6 +129,10 @@ The application runs on **Windows** or **Linux** and makes a full web client for
 - **Timestamps** – time is always shown as `HH:mm:ss`; for messages not from today a compact date (`dd.MM.yy`) is shown below the time without increasing row height
 - **🔎 QSO dialog** – every direct-chat tab shows a 🔎 button once the MySQL database is active; opens a four-tab modal with **KI-Zusammenfassung** (AI summary), **Verlauf** (history), **Suche** (text search) and **KI-Suche** (AI search); History and Search work without an AI API key – MySQL only required; **KI-Suche** supports an optional „Search all direct QSOs" mode to search across all 1:1 conversations at once
 - **📋 Recent QSO partners** – a 📋 button next to the **+** tab button opens a flyout listing the most recently contacted callsigns (sorted by last contact time); clicking a row opens the chat tab directly; populated from the MySQL database
+- **Multi-line quick texts** – a quick text is a multi-line field (up to 2000 characters), so a longer `{= … }` condition can be written readably over several lines; when sending, every line break (with its indentation) becomes a single blank – the finished text must still fit into 149 characters
+- **{=} Format button** – a quick text or bot response with a `{= … }` condition gets a **Format** button that lays a long expression out over several lines (one argument per line, indented by nesting); the sent text stays the same, quoted text and variables are untouched
+- **Own window on touch devices** – on a tablet (iPad) the own-window pages show a **✕ Close** button and fit the visible screen (safe areas, `100dvh`); on a phone the **Own window** button is hidden, and the quick-text and bot-command lists show one card per entry on narrow screens
+- **↗ Own window for quick texts** – the **Own window** button in *Settings → Quick Texts* opens the editor in a separate browser window (`/quicktexts`), handy next to the chat; both places edit the same list and stay in step. The same button opens the log files (see Log viewer)
 - **📤 Export / 📥 Import of Quick Texts** – export the quick-text list as `MeshComWebDesk-quick-texts.json`; import to replace the list; filename editable before export; share presets with other operators
 - **📋 Copy message to clipboard** – hovering over a message in a direct chat tab reveals a 📋 button; clicking it copies the message text to the clipboard (JS Clipboard API)
 - **{last-qso} variable** – expands to the date and time of the **previous** direct QSO with the current callsign (the contact that triggered the expansion is excluded); `kein QSO` / `no QSO` if no prior QSO exists; database-first with in-memory fallback; available in Auto-Reply, Bot commands, Beacon and Quick Texts
@@ -325,7 +332,7 @@ see the clamped `-15`.)
 - **ASCII banner** with version number printed to the console/terminal on every start
 - **Browser auto-open**: when launched directly as an executable the default browser opens automatically at `http://localhost:5162`
 - Skipped when running in Docker, as a Windows service, or under systemd
-- **Portable data paths**: all data (`data/`), logs (`logs/`) and keys (`data/keys/`) are stored next to the executable by default – no hard-coded `C:\Temp` paths
+- **Portable data paths**: all data (`data/`), logs (`logs/`) and keys (`data/keys/`) are stored next to the executable by default (Docker: keys in `./keys`, set by `DATAPROTECTION_KEYPATH` in the compose files) – no hard-coded `C:\Temp` paths
 
 ### 📖 User manual
 - Built-in manual in **German and English**, opened with **❓ Help** (`/help`) – works offline, always matches the installed version
@@ -515,6 +522,7 @@ Automatically announces recurring events (e.g. club meetings) to a configured gr
 
 - **Bot switched off** (default): `>ping`, `>rx`, `>version` and `>help` are still answered
 - **User-defined commands** fully configurable in **Settings → 🤖 Bot** – no code changes required:
+  - **↗ Own window**: the button next to the command table opens the editor in a separate browser window (`/botcommands`); the response is a multi-line field (up to 2000 characters, grows with its text, live preview and packet count) – line breaks and indentation only help reading a longer `{= … }` script and become one blank in the reply (output of external scripts is not touched)
   - `Name` – command name without `>` (e.g. `info`)
   - Response – reply text; supports all {variable} placeholders ({mycall}, {mylocator}, {callsign}, {locator}, {version}, {rssi}, {snr}, {hw}, {route}, {hops}, {srctype}, {srctype-label}, {date}, {time}, {telemetry}, {last-qso}, {my-tx-power}, {my-eirp}, {my-antenna}, {my-antenna-type}, {my-antenna-height}, {my-freq})
   - `Description` – optional short text shown in `>help` output
@@ -652,6 +660,7 @@ Automatically announces recurring events (e.g. club meetings) to a configured gr
 ### 📝 Logging (Serilog)
 - Rolling daily log files with configurable retention
 - Optional UDP traffic log (`LogUdpTraffic`) for offline analysis
+- **Log viewer in the browser** – **Settings → System → Logging** lists the log files, shows the newest entries of a file (text filter, level filter, optional auto refresh) and offers a download button (the downloaded file opens in your default editor); **↗ Own window** shows the file in a separate browser window (`/logs?name=…`) that fills the whole window – handy on a second screen
 
 ### 🗄️ Database integration
 - Optional persistent storage of all monitor data to an external database
@@ -724,6 +733,7 @@ Clicking it opens a modal dialog with **four tabs**:
   > **Model `auto` (Automatic)**: selects the best model based on prompt size - `gpt-4o-mini` for small prompts, `gpt-4.1-mini` for medium and `gpt-4.1` for large context windows. Recommended for AI Search.- **Token usage statistics** – current session prompt / completion / total tokens and request count shown in **Settings → 🤖 KI**
 - **OpenAI balance check** – queries the OpenAI billing API and shows remaining credit / monthly usage in Settings; falls back to a dashboard link when the billing endpoint is restricted (project keys)
 - **Azure OpenAI**: configurable resource endpoint and API version
+- **Own / local LLM server** (Ollama, LM Studio, vLLM, llama.cpp, MLX …): with provider `openai`, set **Own server** (`OpenAiEndpoint`, e.g. `http://192.168.1.22:8000/v1`) – every server with the OpenAI `POST /v1/chat/completions` API works, the API key is optional, the model name is typed in freely, and QSO logs stay on your network. The automatic model choice and the balance check apply to api.openai.com only and are skipped; requests wait up to 5 minutes for a slow local model
 
 #### 📜 Verlauf (History)
 - Paginated chronological message history for the current conversation (oldest first)
@@ -752,6 +762,7 @@ Clicking it opens a modal dialog with **four tabs**:
    - OpenAI: create a key at [platform.openai.com/api-keys](https://platform.openai.com/api-keys) (project key is sufficient for summaries)
    - Grok / xAI: create a key at [console.x.ai](https://console.x.ai/)
    - Azure OpenAI: enter resource endpoint + deployment name + API version
+   - Own / local server: leave the key empty (or any value) and enter the server address under *Own server*
 4. **Choose a model** - select *Automatic (recommended)* (`auto`) to let the app pick the best model based on prompt size, or choose a specific model (e.g. `gpt-4.1-mini` for large searches, `gpt-4o-mini` for cost efficiency)
 5. **Enable AI** - tick *"Aktiviert"* and click **💾 Save**; takes effect immediately without restart
 6. **Test** - enter a callsign in the test field and click **"DB + API testen"**; the test checks DB connectivity and makes a live API call
@@ -842,7 +853,7 @@ Clicking it opens a modal dialog with **four tabs**:
   | **Station / RF** | `TxPowerDbm`, `CableType`, `CableLengthM`, `AntennaGainDbi`, `AntennaType`, `AntennaHeightM`, `FrequencyMhz`, `SystemMarginDb` |
   | **Database** | Provider, MySQL connection string, InfluxDB URL/token/org/bucket, table name, log inserts flag |
   | **QRZ.com** | `Enabled`, `Username`, `Password`, cache settings |
-  | **AI** | `Enabled`, provider, API key, model, Azure endpoint/version, threshold/summary days, max messages |
+  | **AI** | `Enabled`, provider, API key, model, OpenAI own-server endpoint, Azure endpoint/version, threshold/summary days, max messages |
   | **Webhook** | `Enabled`, URL, event flags |
   | **MQTT** | All broker and topic settings including username/password |
   | **UI** | `Language`, `MonitorMaxMessages`, `MhMaxAgeHours`, `TimeOffsetHours` |
@@ -1071,7 +1082,8 @@ All settings in `MeshcomWebDesk/appsettings.json`:
     "Enabled":        false,           // enable AI-based QSO summary feature
     "Provider":       "openai",        // "openai" | "grok" | "azure"
     "ApiKey":         "",              // API key (stored encrypted after first UI save)
-    "Model":          "gpt-4o-mini",   // OpenAI: "gpt-4o-mini"/"gpt-4o"; Grok: "grok-3-mini"/"grok-3"; Azure: deployment name
+    "Model":          "gpt-4o-mini",   // OpenAI: "gpt-4o-mini"/"gpt-4o"; Grok: "grok-3-mini"/"grok-3"; Azure: deployment name; own server: its model name
+    "OpenAiEndpoint": "",              // optional base URL of an OpenAI-compatible server, e.g. "http://192.168.1.22:8000/v1" (only for Provider="openai"; empty = api.openai.com)
     "AzureEndpoint":  "",              // Azure OpenAI resource endpoint (only for Provider="azure")
     "AzureApiVersion":"2024-08-01-preview", // Azure OpenAI API version (only for Provider="azure")
     "ThresholdDays":  7,               // days since last QSO before the 🤖 icon appears (0 = always)
@@ -1467,8 +1479,8 @@ Two options – choose one:
 git clone https://github.com/DH1FR/MeshcomWebDesk.git
 cd MeshcomWebDesk
 
-# Pull latest image
-docker pull ghcr.io/dh1fr/meshcomwebdesk:latest
+# Pull latest image (docker-compose.yml uses exactly this image)
+docker compose pull
 
 # Create optional config file (overrides embedded defaults)
 cp deploy/appsettings.linux.json appsettings.json
