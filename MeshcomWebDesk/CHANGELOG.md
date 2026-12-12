@@ -10,6 +10,7 @@
 - **Own / local LLM server** for the AI features: provider *OpenAI* + new field **Own server** (`Ai.OpenAiEndpoint`, e.g. Ollama / LM Studio / MLX at `http://host:port/v1`); API key optional, free model name, no auto model / balance check (#34).
 
 ### Bugfixes
+- **Settings**: input fields and long paths (e.g. the effective log path) no longer run over the right edge.
 - **Docker**: `docker compose pull` works (`docker-compose.yml` now uses the published ghcr.io image name, #32); the `DATAPROTECTION_KEYPATH` / `./keys` relationship is documented (#33).
 
 ---

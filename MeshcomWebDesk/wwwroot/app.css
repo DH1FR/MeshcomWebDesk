@@ -2485,9 +2485,15 @@ html.mon-animate .lower-pane {
 
 .settings-grid {
     display: grid;
-    grid-template-columns: 210px 1fr;
+    grid-template-columns: 210px minmax(0, 1fr);   /* minmax(0,…): a wide child must not push the column over the edge */
     gap: 0.65rem 1rem;
     align-items: center;
+}
+
+/* Long unbreakable text (file paths, URLs) in a cell wraps instead of running over the right edge */
+.settings-grid > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .settings-grid > label:not(.settings-toggle) {
@@ -2507,6 +2513,8 @@ html.mon-animate .lower-pane {
     font-size: 13px;
     font-family: inherit;
     width: 100%;
+    box-sizing: border-box;   /* padding + border stay inside the 100% - otherwise the field is ~22px too wide */
+    min-width: 0;
 }
 
 .settings-grid input[type="text"]:focus,

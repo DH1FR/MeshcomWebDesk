@@ -12,6 +12,7 @@
 - **🤖 Own / local LLM server for the AI features** – with the provider *OpenAI* a new field **Own server** (`Ai.OpenAiEndpoint`) takes the base URL of any OpenAI-compatible server, e.g. `http://192.168.1.22:8000/v1` (Ollama, LM Studio, vLLM, llama.cpp, MLX …). WebDesk then calls `<url>/chat/completions`; a full `…/chat/completions` address is accepted too. The API key becomes optional, the model name is typed in freely, the automatic model choice and the OpenAI balance check (which only make sense for api.openai.com) are skipped, and requests may take up to 5 minutes for a slow local model. Empty field = unchanged behaviour (api.openai.com) (#34).
 
 ### Bugfixes
+- **Settings: fields and long paths ran over the right edge** – the input fields in Settings were about 22 px wider than their column (no `box-sizing: border-box`), and long unbreakable text such as the *effective path* under *Log path* / *Data path* did not wrap. Both now stay inside the page.
 - **Docker: `docker compose pull` failed** – `docker-compose.yml` named its image `meshcom-webdesk:latest`, which exists in no registry (*pull access denied*). It now uses `ghcr.io/dh1fr/meshcomwebdesk:latest`: `docker compose pull` fetches the published image, `docker compose up -d --build` still builds from source (#32).
 - **Docker: `./keys` stayed empty** – the compose files keep the Data Protection keys in `./keys` only through `DATAPROTECTION_KEYPATH=/app/keys`; without that line they end up in `./data/keys`. Comments in both compose files and the README now say so (#33).
 
