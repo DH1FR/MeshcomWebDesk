@@ -173,6 +173,19 @@ public class SettingsService
         catch { current.QuickTexts = old; throw; }
     }
 
+    /// <summary>Saves only a new bot-command list (used by the own bot-command window); everything else stays as it is now.</summary>
+    public async Task SaveBotCommandsAsync(MeshcomSettings current, IEnumerable<BotCommandEntry> commands)
+    {
+        var old = current.BotCommands;
+        current.BotCommands = commands.Select(c => new BotCommandEntry
+        {
+            Name = c.Name, Response = c.Response, Description = c.Description,
+            IsExternal = c.IsExternal, ExternalFileName = c.ExternalFileName, TimeoutSeconds = c.TimeoutSeconds
+        }).ToList();
+        try { await SaveMeshcomSettingsAsync(current); }
+        catch { current.BotCommands = old; throw; }
+    }
+
     public async Task SaveMeshcomSettingsAsync(MeshcomSettings s)
     {
         var root = new JsonObject

@@ -518,6 +518,7 @@ Automatically announces recurring events (e.g. club meetings) to a configured gr
 
 - **Bot switched off** (default): `>ping`, `>rx`, `>version` and `>help` are still answered
 - **User-defined commands** fully configurable in **Settings → 🤖 Bot** – no code changes required:
+  - **↗ Own window**: the button next to the command table opens the editor in a separate browser window (`/botcommands`); the response is a multi-line field (up to 2000 characters, grows with its text, live preview and packet count) – line breaks and indentation only help reading a longer `{= … }` script and become one blank in the reply (output of external scripts is not touched)
   - `Name` – command name without `>` (e.g. `info`)
   - Response – reply text; supports all {variable} placeholders ({mycall}, {mylocator}, {callsign}, {locator}, {version}, {rssi}, {snr}, {hw}, {route}, {hops}, {srctype}, {srctype-label}, {date}, {time}, {telemetry}, {last-qso}, {my-tx-power}, {my-eirp}, {my-antenna}, {my-antenna-type}, {my-antenna-height}, {my-freq})
   - `Description` – optional short text shown in `>help` output

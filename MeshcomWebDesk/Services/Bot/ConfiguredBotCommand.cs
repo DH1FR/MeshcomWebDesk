@@ -14,5 +14,6 @@ public class ConfiguredBotCommand(BotCommandEntry entry) : IBotCommand
         : entry.Name;
 
     public Task<string> ExecuteAsync(string[] args, string senderCallsign) =>
-        Task.FromResult(entry.Response);
+        // Written over several lines for readability → one line (output of external scripts is not touched)
+        Task.FromResult(MeshcomWebDesk.Helpers.TemplateExpressions.NormalizeLineBreaks(entry.Response));
 }

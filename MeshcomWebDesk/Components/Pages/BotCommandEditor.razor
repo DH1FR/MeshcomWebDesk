@@ -1,0 +1,231 @@
+@* Editor for the custom bot commands: table, add, variables, export / import. Used in Settings → Bot and in the own
+   window (/botcommands). Both places edit the same saved list: when it is saved from somewhere else (the other place,
+   a backup import), the list shown here is replaced with the saved one – unsaved edits are only lost then. *@
+@using MeshcomWebDesk.Models
+@using MeshcomWebDesk.Helpers
+@using Microsoft.Extensions.Options
+@inject MeshcomWebDesk.Services.LanguageService Loc
+@inject IOptionsMonitor<MeshcomSettings> SettingsMonitor
+@inject MeshcomWebDesk.Services.MeshcomUdpService UdpService
+@inject Microsoft.JSInterop.IJSRuntime JS
+@implements IDisposable
+
+<p style="margin:0 0 0.5rem"><small>@Loc.T(
+    "Name: Befehlsname ohne > (z.\u00a0B. info). Antwort: Text oder {Variablen}, auch über mehrere Zeilen. Beschreibung: erscheint in >help.",
+    "Name: command name without > (e.\u00a0g. info). Response: text or {variables}, may span several lines. Description: shown in >help.")</small>
+</p>
+<table class="telemetry-mapping-table">
+    <thead>
+        <tr>
+            <th style="width:130px">@Loc.T("Name (--…)", "Name (--…)")</th>
+            <th style="width:36px;text-align:center" title="@Loc.T("Externer Prozess", "External Process")">⚙️</th>
+            <th>@Loc.T("Antwort / Dateiname", "Response / Filename")
+                <span style="font-weight:normal;color:#6e7681" title="@Loc.T("Zeilenumbrüche und Einrückungen dienen nur der Lesbarkeit (z. B. in längeren {= … }-Blöcken): beim Senden wird jede Zeilenfolge zu einem Leerzeichen.", "Line breaks and indentation are only for readability (e.g. in longer {= … } blocks): when sending, each line break becomes one blank.")">(@Loc.T("mehrzeilig möglich", "may span several lines"))</span>
+            </th>
+            <th style="width:60px" title="@Loc.T("Timeout (Sek.)", "Timeout (sec.)")">⏱</th>
+            <th style="width:190px">@Loc.T("Beschreibung (>help)", "Description (>help)")</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var cmd in Items)
+        {
+            <tr>
+                <td style="vertical-align:top"><input type="text" @bind="cmd.Name" placeholder="info" style="width:100%;font-family:monospace" /></td>
+                <td style="text-align:center;vertical-align:top">
+                    <input type="checkbox" @bind="cmd.IsExternal"
+                           title="@Loc.T("Externer Prozess aus dem konfigurierten Verzeichnis", "External process from the configured directory")" />
+                </td>
+                <td>
+                    @if (cmd.IsExternal)
+                    {
+                        <input type="text" @bind="cmd.ExternalFileName"
+                               placeholder="script.ps1"
+                               style="width:100%;font-family:monospace"
+                               title="@Loc.T("Dateiname im Verzeichnis externer Befehle (.exe .ps1 .bat .cmd .py)", "File name in external commands directory (.exe .ps1 .bat .cmd .py)")" />
+                    }
+                    else
+                    {
+                        <textarea class="script-area" @bind="cmd.Response" @bind:event="oninput" maxlength="@MaxSourceLength"
+                                  rows="@RowsFor(cmd.Response)" spellcheck="false"
+                                  placeholder="QTH: Wien, 73 de {mycall}"></textarea>
+                        <ExpressionHint Text="@cmd.Response" />
+                        var parts = MessageValidator.CountParts(ExpandedForCount(cmd.Response));
+                        @if (parts > 1)
+                        {
+                            <span class="settings-hint char-warn">⚠ @Loc.T("Text zu lang", "Text too long") – @parts @Loc.T("Pakete (wird automatisch aufgeteilt)", "packets (split automatically)")</span>
+                        }
+                    }
+                </td>
+                <td style="vertical-align:top">
+                    @if (cmd.IsExternal)
+                    {
+                        <input type="number" @bind="cmd.TimeoutSeconds" min="1" max="300" style="width:100%"
+                               title="@Loc.T("Maximale Wartezeit in Sekunden", "Maximum wait time in seconds")" />
+                    }
+                </td>
+                <td style="vertical-align:top"><input type="text" @bind="cmd.Description" placeholder="@Loc.T("Stationsinfo", "Station info")" style="width:100%" /></td>
+                <td style="vertical-align:top"><button type="button" class="btn-remove" @onclick="() => Items.Remove(cmd)">✕</button></td>
+            </tr>
+        }
+    </tbody>
+</table>
+<div style="margin-top:0.5rem;display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap">
+    <button type="button" class="btn-add" @onclick="() => Items.Add(new BotCommandEntry())">
+        + @Loc.T("Befehl hinzufügen", "Add Command")
+    </button>
+    <button type="button" class="btn-add" style="padding:2px 10px;font-size:12px"
+            @onclick="() => _showVars = !_showVars">
+        📋 @(_showVars
+            ? Loc.T("Variablen ausblenden", "Hide Variables")
+            : Loc.T("Variablen anzeigen", "Show Variables"))
+    </button>
+    <input type="text" @bind="_filename" style="width:220px;font-size:12px;padding:2px 6px" />
+    <button type="button" class="btn-add" style="padding:2px 10px;font-size:12px" @onclick="ExportAsync">
+        📤 @Loc.T("Exportieren", "Export")
+    </button>
+    <label class="btn-add" style="padding:2px 10px;font-size:12px;cursor:pointer"
+           title="@Loc.T("JSON-Datei importieren (ersetzt vorhandene Einträge)", "Import JSON file (replaces existing entries)")">
+        📥 @Loc.T("Importieren", "Import")
+        <InputFile accept=".json" style="display:none" OnChange="ImportAsync" />
+    </label>
+    @if (!InWindow)
+    {
+        <OwnWindowButton Href="botcommands" WindowName="meshcom-botcommands" Width="1100" Height="720"
+                         Title="@Loc.T("Bot-Befehle in einem eigenen Browserfenster bearbeiten", "Edit the bot commands in a separate browser window")" />
+    }
+</div>
+@if (_importError != null)
+{
+    <div class="settings-error" style="margin-top:0.4rem">❌ @_importError</div>
+}
+@if (_showVars)
+{
+    <VariableTable MyCall="@MyCallsign" />
+}
+
+@code {
+    /// <summary>The list being edited (replaced with the saved one when it is saved elsewhere).</summary>
+    [Parameter] public List<BotCommandEntry> Items { get; set; } = [];
+    [Parameter] public EventCallback<List<BotCommandEntry>> ItemsChanged { get; set; }
+
+    /// <summary>Own callsign for the variable table.</summary>
+    [Parameter] public string MyCallsign { get; set; } = string.Empty;
+
+    /// <summary>True in the own window: no "own window" button.</summary>
+    [Parameter] public bool InWindow { get; set; }
+
+    /// <summary>Called after an import so that the host saves (the import replaces the list and is saved at once).</summary>
+    [Parameter] public EventCallback OnSave { get; set; }
+
+    /// <summary>Longest response source (the sent reply is split into several packets when it is long).</summary>
+    private const int MaxSourceLength = 2000;
+
+    // Height of the field in lines: the real line breaks plus the lines a long line wraps into (about 90 characters
+    // per line, a guess). Browsers with "field-sizing: content" (Chrome, Edge) size the field exactly and ignore this.
+    private static int RowsFor(string? text) =>
+        Math.Clamp((text ?? string.Empty).Replace("\r", "").Split('\n').Sum(l => Math.Max(1, (l.Length + 89) / 90)), 2, 14);
+
+    private bool _showVars;
+    private string? _importError;
+    private string _filename = "MeshComWebDesk-bot-commands.json";
+    private IDisposable? _subscription;
+    private List<(string, string, string, bool, string, int)> _lastSaved = [];
+
+    private static List<(string, string, string, bool, string, int)> Snapshot(IEnumerable<BotCommandEntry> items) =>
+        items.Select(c => (c.Name ?? string.Empty, c.Response ?? string.Empty, c.Description ?? string.Empty,
+                           c.IsExternal, c.ExternalFileName ?? string.Empty, c.TimeoutSeconds)).ToList();
+
+    private static BotCommandEntry Copy(BotCommandEntry c) => new()
+    {
+        Name = c.Name, Response = c.Response, Description = c.Description,
+        IsExternal = c.IsExternal, ExternalFileName = c.ExternalFileName, TimeoutSeconds = c.TimeoutSeconds
+    };
+
+    protected override void OnInitialized()
+    {
+        Loc.OnChange += OnLocChange;
+        _lastSaved = Snapshot(SettingsMonitor.CurrentValue.BotCommands);
+        _subscription = SettingsMonitor.OnChange(changed => { _ = InvokeAsync(SyncFromSaved); });
+    }
+
+    // Saved somewhere else (or by this page itself) → show what is saved now. Compared with the list seen at the
+    // last change, so an unrelated settings save does not throw away what is typed here but not saved yet.
+    private void SyncFromSaved()
+    {
+        var saved = SettingsMonitor.CurrentValue.BotCommands;
+        var snap = Snapshot(saved);
+        if (snap.SequenceEqual(_lastSaved)) return;
+        _lastSaved = snap;
+        Items = saved.Select(Copy).ToList();
+        _ = ItemsChanged.InvokeAsync(Items);
+        StateHasChanged();
+    }
+
+    private void OnLocChange() => _ = InvokeAsync(StateHasChanged);
+
+    /// <summary>The text as it will be sent when it contains an expression block, otherwise unchanged.</summary>
+    private string ExpandedForCount(string? text)
+    {
+        text = TemplateExpressions.NormalizeLineBreaks(text);
+        return TemplateExpressions.ContainsExpression(text)
+            ? UdpService.PreviewVariables(text, null, null)
+            : text;
+    }
+
+    private async Task ExportAsync()
+    {
+        try
+        {
+            var json = System.Text.Json.JsonSerializer.Serialize(
+                Items, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
+            var fn = string.IsNullOrWhiteSpace(_filename) ? "MeshComWebDesk-bot-commands.json" : _filename;
+            await JS.InvokeVoidAsync("meshcomChat.downloadJson", fn, json);
+        }
+        catch (Exception ex) { _importError = $"Export: {ex.Message}"; }
+    }
+
+    private async Task ImportAsync(InputFileChangeEventArgs e)
+    {
+        _importError = null;
+        try
+        {
+            using var stream = e.File.OpenReadStream(maxAllowedSize: 512 * 1024);
+            using var reader = new System.IO.StreamReader(stream);
+            var json = await reader.ReadToEndAsync();
+            if (string.IsNullOrWhiteSpace(json)) return;
+
+            var entries = System.Text.Json.JsonSerializer.Deserialize<List<BotCommandEntry>>(json,
+                new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+
+            if (entries is null)
+            {
+                _importError = Loc.T("Import fehlgeschlagen: Ungültiges JSON-Format.",
+                    "Import failed: invalid JSON format.");
+                return;
+            }
+
+            var invalid = entries.Where(x => string.IsNullOrWhiteSpace(x.Name)).ToList();
+            if (invalid.Count > 0)
+            {
+                _importError = Loc.TF("Import fehlgeschlagen: {0} Einträge ohne Name gefunden.", "Import failed: {0} entries without a name.", invalid.Count);
+                return;
+            }
+
+            Items = entries;
+            await ItemsChanged.InvokeAsync(Items);
+            await OnSave.InvokeAsync();
+        }
+        catch (System.Text.Json.JsonException ex)
+        {
+            _importError = Loc.TF("Import fehlgeschlagen: JSON-Fehler – {0}", "Import failed: JSON error – {0}", ex.Message);
+        }
+        catch (Exception ex) { _importError = $"Import: {ex.Message}"; }
+    }
+
+    public void Dispose()
+    {
+        Loc.OnChange -= OnLocChange;
+        _subscription?.Dispose();
+    }
+}

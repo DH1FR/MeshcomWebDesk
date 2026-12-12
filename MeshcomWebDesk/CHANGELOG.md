@@ -4,6 +4,7 @@
 
 ### Improvements
 - **Conditions in texts**: a block `{= … }` is calculated and replaced by its result, e.g. `{=if({tele:Rain} > 0, 'it is raining', 'dry')}`. Variables inside keep the usual `{…}` syntax (measured values are bare numbers there), `has()` checks for a value, plus `ifs`, `and`/`or`/`not`, `Round`, `Min`, `Max` … (NCalc). Works in beacon, calendar beacon, auto-reply, bot commands, quick texts and the send bar; Settings shows a preview or the error under the text field.
+- **Bot commands**: own window (`/botcommands`) and a multi-line response field like the quick texts; the output of external scripts is unchanged.
 - **Own window for quick texts** (`/quicktexts`) with the same *Own window* button as the log files; both places edit the same list.
 - **Log viewer** in Settings → System → Logging: list, view (filter, level, auto refresh) and download log files in the browser; optionally in a separate browser window (↗ Own window).
 - **Time variables** `{hour}`, `{minute}`, `{weekday}`, `{day}`, `{month}`; calendar beacon variables usable in conditions; quick-text source up to 2000 characters over several lines (line breaks become one blank when sending); expression blocks up to 2000 characters.

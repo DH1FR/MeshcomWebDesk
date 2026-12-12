@@ -1021,86 +1021,7 @@
 
                             <div style="margin-top:1rem">
                                 <h3 style="font-size:1rem;margin-bottom:0.25rem">@Loc.T("Eigene Befehle", "Custom Commands")</h3>
-                                <p style="margin:0 0 0.5rem"><small>@Loc.T(
-                                    "Name: Befehlsname ohne > (z.\u00a0B. info). Antwort: Text oder {Variablen}. Beschreibung: erscheint in >help.",
-                                    "Name: command name without > (e.\u00a0g. info). Response: text or {variables}. Description: shown in >help.")</small>
-                                </p>
-                                <table class="telemetry-mapping-table">
-                                    <thead>
-                                        <tr>
-                                            <th>@Loc.T("Name (--…)", "Name (--…)")</th>
-                                            <th style="width:36px;text-align:center" title="@Loc.T("Externer Prozess", "External Process")">⚙️</th>
-                                            <th>@Loc.T("Antwort / Dateiname", "Response / Filename")</th>
-                                            <th style="width:60px" title="@Loc.T("Timeout (Sek.)", "Timeout (sec.)")">⏱</th>
-                                            <th>@Loc.T("Beschreibung (>help)", "Description (>help)")</th>
-                                            <th></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach (var cmd in _model.BotCommands)
-                                        {
-                                            <tr>
-                                                <td><input type="text" @bind="cmd.Name" placeholder="info" style="width:100%;font-family:monospace" /></td>
-                                                <td style="text-align:center">
-                                                    <input type="checkbox" @bind="cmd.IsExternal"
-                                                           title="@Loc.T("Externer Prozess aus dem konfigurierten Verzeichnis", "External process from the configured directory")" />
-                                                </td>
-                                                <td>
-                                                    @if (cmd.IsExternal)
-                                                    {
-                                                        <input type="text" @bind="cmd.ExternalFileName"
-                                                               placeholder="script.ps1"
-                                                               style="width:100%;font-family:monospace"
-                                                               title="@Loc.T("Dateiname im Verzeichnis externer Befehle (.exe .ps1 .bat .cmd .py)", "File name in external commands directory (.exe .ps1 .bat .cmd .py)")" />
-                                                    }
-                                                    else
-                                                    {
-                                                        <input type="text" @bind="cmd.Response" placeholder="QTH: Wien, 73 de {mycall}" style="width:100%" />
-                                                        <ExpressionHint Text="@cmd.Response" />
-                                                    }
-                                                </td>
-                                                <td>
-                                                    @if (cmd.IsExternal)
-                                                    {
-                                                        <input type="number" @bind="cmd.TimeoutSeconds" min="1" max="300" style="width:100%"
-                                                               title="@Loc.T("Maximale Wartezeit in Sekunden", "Maximum wait time in seconds")" />
-                                                    }
-                                                </td>
-                                                <td><input type="text" @bind="cmd.Description" placeholder="@Loc.T("Stationsinfo", "Station info")" style="width:100%" /></td>
-                                                <td><button type="button" class="btn-remove" @onclick="() => _model.BotCommands.Remove(cmd)">✕</button></td>
-                                            </tr>
-                                        }
-                                    </tbody>
-                                </table>
-                                <div style="margin-top:0.5rem;display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap">
-                                    <button type="button" class="btn-add"
-                                            @onclick="() => _model.BotCommands.Add(new BotCommandEntry())">
-                                        + @Loc.T("Befehl hinzufügen", "Add Command")
-                                    </button>
-                                    <button type="button" class="btn-add" style="padding:2px 10px;font-size:12px"
-                                            @onclick="() => _showBotVars = !_showBotVars">
-                                        📋 @(_showBotVars
-                                            ? Loc.T("Variablen ausblenden", "Hide Variables")
-                                            : Loc.T("Variablen anzeigen", "Show Variables"))
-                                    </button>
-                                    <input type="text" @bind="_filenameBotCommands" style="width:220px;font-size:12px;padding:2px 6px" />
-                                    <button type="button" class="btn-add" style="padding:2px 10px;font-size:12px" @onclick="ExportBotCommandsAsync">
-                                        📤 @Loc.T("Exportieren", "Export")
-                                    </button>
-                                    <label class="btn-add" style="padding:2px 10px;font-size:12px;cursor:pointer"
-                                           title="@Loc.T("JSON-Datei importieren (ersetzt vorhandene Einträge)", "Import JSON file (replaces existing entries)")">
-                                        📥 @Loc.T("Importieren", "Import")
-                                        <InputFile accept=".json" style="display:none" OnChange="ImportBotCommandsAsync" />
-                                    </label>
-                                </div>
-                                @if (_importError != null)
-                                {
-                                    <div class="settings-error" style="margin-top:0.4rem">❌ @_importError</div>
-                                }
-                                @if (_showBotVars)
-                                {
-                                    <VariableTable MyCall="@_model.MyCallsign" />
-                                }
+                                <BotCommandEditor @bind-Items="_model.BotCommands" MyCallsign="@_model.MyCallsign" OnSave="SaveAsync" />
                             </div>
 
                             <div class="settings-grid" style="margin-top:1rem">
@@ -2896,7 +2817,6 @@
     private bool    _autoReplySending;
     private string? _autoReplyResult;
     private bool    _showAutoReplyVars;
-    private bool    _showBotVars;
     private string  _botTestCommand   = string.Empty;
     private string  _botTestCallsign  = string.Empty;
     private bool    _botTesting;
@@ -4366,61 +4286,8 @@
     private string? _importError;
 
     // Export filenames (user-editable, with defaults)
-    private string _filenameBotCommands  = "MeshComWebDesk-bot-commands.json";
     private string _filenameGroupLabels  = "MeshComWebDesk-group-labels.json";
     private string _filenameBackup       = "MeshComWebDesk-settings.enc";
-
-    // ── Bot Commands ──────────────────────────────────────────────────────
-
-    private async Task ExportBotCommandsAsync()
-    {
-        try
-        {
-            var json = System.Text.Json.JsonSerializer.Serialize(
-                _model.BotCommands,
-                new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
-            var fn = string.IsNullOrWhiteSpace(_filenameBotCommands) ? "MeshComWebDesk-bot-commands.json" : _filenameBotCommands;
-            await JS.InvokeVoidAsync("meshcomChat.downloadJson", fn, json);
-        }
-        catch (Exception ex) { _importError = $"Export: {ex.Message}"; }
-    }
-
-    private async Task ImportBotCommandsAsync(InputFileChangeEventArgs e)
-    {
-        _importError = null;
-        try
-        {
-            using var stream = e.File.OpenReadStream(maxAllowedSize: 512 * 1024);
-            using var reader = new System.IO.StreamReader(stream);
-            var json = await reader.ReadToEndAsync();
-            if (string.IsNullOrWhiteSpace(json)) return;
-
-            var entries = System.Text.Json.JsonSerializer.Deserialize<List<BotCommandEntry>>(json,
-                new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-
-            if (entries is null)
-            {
-                _importError = Loc.T("Import fehlgeschlagen: Ungültiges JSON-Format.",
-                    "Import failed: invalid JSON format.");
-                return;
-            }
-
-            var invalid = entries.Where(e => string.IsNullOrWhiteSpace(e.Name)).ToList();
-            if (invalid.Count > 0)
-            {
-                _importError = Loc.TF("Import fehlgeschlagen: {0} Einträge ohne Name gefunden.", "Import failed: {0} entries without a name.", invalid.Count);
-                return;
-            }
-
-            _model.BotCommands = entries;
-            await SaveAsync();
-        }
-        catch (System.Text.Json.JsonException ex)
-        {
-            _importError = Loc.TF("Import fehlgeschlagen: JSON-Fehler – {0}", "Import failed: JSON error – {0}", ex.Message);
-        }
-        catch (Exception ex) { _importError = $"Import: {ex.Message}"; }
-    }
 
     // ── Group Labels ──────────────────────────────────────────────────────
 
