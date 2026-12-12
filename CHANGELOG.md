@@ -9,6 +9,10 @@
 - **📝 Log viewer in the browser** – **Settings → System → Logging** now lists the log files (the Serilog files and the console logs) with size and date. A click shows the last 200–2000 entries of a file, warnings and errors coloured, with a text filter, a level filter (all / warnings and errors / errors only) and optional auto refresh every 5 s; stack traces stay together with their entry. The ⬇ button downloads the whole file – the operating system opens it in your default editor, which also works with Docker on a server. Only plain `*.log` files from the log folders can be reached, and the page is covered by the access protection like everything else.
 - **⚡ Longer quick-text source** – the quick-text field accepts up to 400 characters (was 149) so that a condition fits; the counter shows the length of the finished text, which must still fit into 149.
 
+### Bugfixes
+- **Docker: `docker compose pull` failed** – `docker-compose.yml` named its image `meshcom-webdesk:latest`, which exists in no registry (*pull access denied*). It now uses `ghcr.io/dh1fr/meshcomwebdesk:latest`: `docker compose pull` fetches the published image, `docker compose up -d --build` still builds from source (#32).
+- **Docker: `./keys` stayed empty** – the compose files keep the Data Protection keys in `./keys` only through `DATAPROTECTION_KEYPATH=/app/keys`; without that line they end up in `./data/keys`. Comments in both compose files and the README now say so (#33).
+
 ---
 
 ## [1.19.4] – 2026-12-11

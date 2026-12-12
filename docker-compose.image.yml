@@ -29,7 +29,7 @@ services:
       - ./bot-scripts:/app/bot-scripts
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
-      - DATAPROTECTION_KEYPATH=/app/keys
+      - DATAPROTECTION_KEYPATH=/app/keys   # without this line the keys end up in ./data/keys and ./keys stays empty
       - Meshcom__DeviceIp=192.168.1.60
       - Meshcom__DevicePort=1799
       - Meshcom__ListenPort=1799

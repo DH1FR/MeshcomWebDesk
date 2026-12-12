@@ -326,7 +326,7 @@ see the clamped `-15`.)
 - **ASCII banner** with version number printed to the console/terminal on every start
 - **Browser auto-open**: when launched directly as an executable the default browser opens automatically at `http://localhost:5162`
 - Skipped when running in Docker, as a Windows service, or under systemd
-- **Portable data paths**: all data (`data/`), logs (`logs/`) and keys (`data/keys/`) are stored next to the executable by default – no hard-coded `C:\Temp` paths
+- **Portable data paths**: all data (`data/`), logs (`logs/`) and keys (`data/keys/`) are stored next to the executable by default (Docker: keys in `./keys`, set by `DATAPROTECTION_KEYPATH` in the compose files) – no hard-coded `C:\Temp` paths
 
 ### 📖 User manual
 - Built-in manual in **German and English**, opened with **❓ Help** (`/help`) – works offline, always matches the installed version
@@ -1469,8 +1469,8 @@ Two options – choose one:
 git clone https://github.com/DH1FR/MeshcomWebDesk.git
 cd MeshcomWebDesk
 
-# Pull latest image
-docker pull ghcr.io/dh1fr/meshcomwebdesk:latest
+# Pull latest image (docker-compose.yml uses exactly this image)
+docker compose pull
 
 # Create optional config file (overrides embedded defaults)
 cp deploy/appsettings.linux.json appsettings.json

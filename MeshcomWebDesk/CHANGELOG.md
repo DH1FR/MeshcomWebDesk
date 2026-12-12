@@ -7,6 +7,9 @@
 - **Log viewer** in Settings → System → Logging: list, view (filter, level, auto refresh) and download log files in the browser.
 - **Time variables** `{hour}`, `{minute}`, `{weekday}`, `{day}`, `{month}`; calendar beacon variables usable in conditions; quick-text source up to 400 characters.
 
+### Bugfixes
+- **Docker**: `docker compose pull` works (`docker-compose.yml` now uses the published ghcr.io image name, #32); the `DATAPROTECTION_KEYPATH` / `./keys` relationship is documented (#33).
+
 ---
 
 ## [1.19.4] – released

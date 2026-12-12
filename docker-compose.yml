@@ -1,19 +1,21 @@
 ﻿services:
   meshcom-webdesk:
+    # Same image name as the published release: `docker compose pull` fetches it from ghcr.io (Option A in the README),
+    # `docker compose up -d --build` builds it from source and tags it with the same name (Option B).
     build: .
-    image: meshcom-webdesk:latest
+    image: ghcr.io/dh1fr/meshcomwebdesk:latest
     container_name: meshcom-webdesk
     restart: unless-stopped
     network_mode: host          # required for UDP RX from MeshCom device
     volumes:
       - ./logs:/app/logs        # persist log files
-      - ./keys:/app/keys        # persist Data Protection keys
+      - ./keys:/app/keys        # persist Data Protection keys (only used together with DATAPROTECTION_KEYPATH below)
       - ./data:/app/data        # persist chat state (tabs, MH list, monitor)
       - ./bot-scripts:/app/bot-scripts  # writable directory for external bot command scripts
       - ./appsettings.json:/app/appsettings.json:ro   # config (read-only)
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
-      - DATAPROTECTION_KEYPATH=/app/keys
+      - DATAPROTECTION_KEYPATH=/app/keys   # without this line the keys end up in ./data/keys and ./keys stays empty
       - Meshcom__DeviceIp=192.168.1.60
       - Meshcom__DevicePort=1799
       - Meshcom__ListenPort=1799
