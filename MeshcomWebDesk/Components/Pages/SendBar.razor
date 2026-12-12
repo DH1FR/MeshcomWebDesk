@@ -365,7 +365,8 @@
 
     private async Task LoadQuickText(string text)
     {
-        var expanded = await UdpService.ExpandVariablesAsync(text, Callsign);
+        // A quick text may be written over several lines → one line
+        var expanded = await UdpService.ExpandVariablesAsync(MeshcomWebDesk.Helpers.TemplateExpressions.NormalizeLineBreaks(text), Callsign);
         _flyoutOpen = false;
         _rendered   = false;
         await JS.InvokeVoidAsync("meshcomChat.insertQuickTextAtCursor", "send-bar-input", expanded, MaxLength);

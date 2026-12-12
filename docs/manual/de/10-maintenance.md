@@ -97,7 +97,9 @@ Die Logdateien kannst du auch im Browser lesen: **Einstellungen → System → L
 Klick auf den Namen zeigt die letzten Einträge (200 bis 2000 wählbar); Warnungen sind gelb, Fehler rot, ein Stacktrace bleibt
 bei seinem Eintrag. Du kannst nach Text oder Stufe filtern (*Warnungen und Fehler*, *Nur Fehler*) oder *Automatisch* anhaken, um
 dem laufenden Log zu folgen. Mit **⬇** lädst du die ganze Datei herunter – dein Betriebssystem öffnet sie im Standard-Editor.
-So liest du auch das Log eines WebDesk auf einem Server (Docker), ohne dich dort anzumelden.
+So liest du auch das Log eines WebDesk auf einem Server (Docker), ohne dich dort anzumelden. **↗ Eigenes Fenster** öffnet die
+gewählte Datei in einem separaten Browserfenster, das ganz dem Log gehört – ideal für einen zweiten Bildschirm, während du in
+WebDesk arbeitest.
 
 ## Fehlersuche
 

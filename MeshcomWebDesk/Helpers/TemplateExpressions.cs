@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 using NCalc;
 
 namespace MeshcomWebDesk.Helpers;
@@ -31,7 +32,21 @@ public delegate bool ExpressionVariableResolver(string name, out object? value);
 public static class TemplateExpressions
 {
     /// <summary>Longest accepted expression (characters between <c>{=</c> and the closing brace).</summary>
-    public const int MaxExpressionLength = 500;
+    public const int MaxExpressionLength = 2000;
+
+    // A line break with the blanks around it and the indentation of the next line(s)
+    private static readonly Regex LineBreak = new(@"[ \t]*(?:\r\n|\r|\n)\s*", RegexOptions.Compiled);
+
+    /// <summary>
+    /// A text may be written over several lines (a longer expression is easier to read that way), but a message is
+    /// one line: every line break together with the indentation of the following line becomes a single blank,
+    /// leading and trailing breaks disappear. Text without a line break is returned unchanged.
+    /// </summary>
+    public static string NormalizeLineBreaks(string? text)
+    {
+        if (string.IsNullOrEmpty(text) || text.IndexOfAny(['\r', '\n']) < 0) return text ?? string.Empty;
+        return LineBreak.Replace(text, " ").Trim();
+    }
 
     private const string BlockStart = "{=";
 
@@ -46,6 +61,7 @@ public static class TemplateExpressions
     public static string Expand(string template, ExpressionVariableResolver resolve, Action<string, string>? onError = null)
     {
         if (!ContainsExpression(template)) return template;
+        template = NormalizeLineBreaks(template);
 
         var sb  = new StringBuilder(template.Length);
         var pos = 0;
@@ -81,6 +97,7 @@ public static class TemplateExpressions
     {
         var errors = new List<string>();
         if (!ContainsExpression(template)) return errors;
+        template = NormalizeLineBreaks(template);
 
         var pos = 0;
         while (pos < template.Length)

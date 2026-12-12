@@ -161,6 +161,18 @@ public class SettingsService
         return string.Empty;
     }
 
+    /// <summary>
+    /// Saves only a new quick-text list (used by the own quick-text window): everything else stays as it is now.
+    /// <paramref name="current"/> is the currently loaded configuration, which is written back with the new list.
+    /// </summary>
+    public async Task SaveQuickTextsAsync(MeshcomSettings current, IEnumerable<QuickTextEntry> quickTexts)
+    {
+        var old = current.QuickTexts;
+        current.QuickTexts = quickTexts.Select(q => new QuickTextEntry { Label = q.Label, Text = q.Text }).ToList();
+        try { await SaveMeshcomSettingsAsync(current); }
+        catch { current.QuickTexts = old; throw; }
+    }
+
     public async Task SaveMeshcomSettingsAsync(MeshcomSettings s)
     {
         var root = new JsonObject

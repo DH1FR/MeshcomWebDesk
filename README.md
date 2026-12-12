@@ -127,6 +127,8 @@ The application runs on **Windows** or **Linux** and makes a full web client for
 - **Timestamps** – time is always shown as `HH:mm:ss`; for messages not from today a compact date (`dd.MM.yy`) is shown below the time without increasing row height
 - **🔎 QSO dialog** – every direct-chat tab shows a 🔎 button once the MySQL database is active; opens a four-tab modal with **KI-Zusammenfassung** (AI summary), **Verlauf** (history), **Suche** (text search) and **KI-Suche** (AI search); History and Search work without an AI API key – MySQL only required; **KI-Suche** supports an optional „Search all direct QSOs" mode to search across all 1:1 conversations at once
 - **📋 Recent QSO partners** – a 📋 button next to the **+** tab button opens a flyout listing the most recently contacted callsigns (sorted by last contact time); clicking a row opens the chat tab directly; populated from the MySQL database
+- **Multi-line quick texts** – a quick text is a multi-line field (up to 2000 characters), so a longer `{= … }` condition can be written readably over several lines; when sending, every line break (with its indentation) becomes a single blank – the finished text must still fit into 149 characters
+- **↗ Own window for quick texts** – the **Own window** button in *Settings → Quick Texts* opens the editor in a separate browser window (`/quicktexts`), handy next to the chat; both places edit the same list and stay in step. The same button opens the log files (see Log viewer)
 - **📤 Export / 📥 Import of Quick Texts** – export the quick-text list as `MeshComWebDesk-quick-texts.json`; import to replace the list; filename editable before export; share presets with other operators
 - **📋 Copy message to clipboard** – hovering over a message in a direct chat tab reveals a 📋 button; clicking it copies the message text to the clipboard (JS Clipboard API)
 - **{last-qso} variable** – expands to the date and time of the **previous** direct QSO with the current callsign (the contact that triggered the expansion is excluded); `kein QSO` / `no QSO` if no prior QSO exists; database-first with in-memory fallback; available in Auto-Reply, Bot commands, Beacon and Quick Texts
@@ -653,7 +655,7 @@ Automatically announces recurring events (e.g. club meetings) to a configured gr
 ### 📝 Logging (Serilog)
 - Rolling daily log files with configurable retention
 - Optional UDP traffic log (`LogUdpTraffic`) for offline analysis
-- **Log viewer in the browser** – **Settings → System → Logging** lists the log files, shows the newest entries of a file (text filter, level filter, optional auto refresh) and offers a download button (the downloaded file opens in your default editor)
+- **Log viewer in the browser** – **Settings → System → Logging** lists the log files, shows the newest entries of a file (text filter, level filter, optional auto refresh) and offers a download button (the downloaded file opens in your default editor); **↗ Own window** shows the file in a separate browser window (`/logs?name=…`) that fills the whole window – handy on a second screen
 
 ### 🗄️ Database integration
 - Optional persistent storage of all monitor data to an external database

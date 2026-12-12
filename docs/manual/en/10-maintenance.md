@@ -95,7 +95,8 @@ You can also read the log files in the browser: **Settings → System → Loggin
 name shows the last entries (choose 200 to 2000); warnings are yellow, errors red, and a stack trace stays with its entry.
 Filter by text or by level (*Warnings and errors*, *Errors only*), or tick *Auto refresh* to follow the running log. The **⬇**
 button downloads the whole file – your operating system opens it in your default editor. That is also the way to read a log
-of WebDesk on a server (Docker) without logging in there.
+of WebDesk on a server (Docker) without logging in there. **↗ Own window** opens the selected file in a separate browser
+window that is all log – ideal for a second screen while you work in WebDesk.
 
 ## Troubleshooting
 

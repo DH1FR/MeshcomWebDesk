@@ -2748,6 +2748,27 @@ html.mon-animate .lower-pane {
     padding: 3px 6px;
 }
 
+/* Multi-line field for texts / scripts (quick texts, bot responses) */
+.telemetry-mapping-table textarea.script-area {
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--bg-input);
+    color: var(--text);
+    border: 1px solid var(--surface-alt);
+    border-radius: 4px;
+    padding: 3px 6px;
+    font-family: ui-monospace, Consolas, "Cascadia Mono", monospace;   /* scripts read better in a fixed-width font */
+    font-size: 12.5px;
+    line-height: 1.4;
+    resize: vertical;
+    field-sizing: content;     /* grows with the text, wrapped lines included (Chrome / Edge); others use rows */
+    min-height: 2.4em;
+    max-height: 60vh;          /* very long scripts scroll inside the field instead of pushing the page away */
+    overflow-y: auto;
+    flex: 1;
+    min-width: 0;
+}
+
 .btn-add {
     background: var(--accent-soft);
     color: var(--text-on-accent);
@@ -5346,3 +5367,15 @@ html .tab-bar.tabs-wrap > .tab-new-wrap:last-child {
              white-space: pre-wrap; word-break: break-word; padding: 1px 0; }
 .log-wrn { color: var(--warn); }
 .log-err { color: var(--error-soft); }
+
+/* Pages in an own browser window (OwnWindowButton): bare layout, content fills the window */
+.popup-window { height: 100vh; display: flex; flex-direction: column; padding: .6rem .8rem; box-sizing: border-box; overflow: auto; }
+.btn-own-window { display: inline-flex; align-items: center; gap: .35rem; text-decoration: none; white-space: nowrap; }
+.btn-own-window .own-window-icon { flex: none; }
+.popup-head { display: flex; align-items: center; gap: .75rem; margin: 0 0 .6rem; }
+.popup-head h2 { margin: 0; font-size: 1.05rem; }
+
+/* Own log window (/logs, opened from Settings → Logging): the entries fill the whole window */
+.log-viewer-window { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: 0; padding-top: 0; border-top: 0; }
+.log-viewer-window .log-files { max-height: 110px; flex: none; }
+.log-viewer-window .log-view { flex: 1; min-height: 0; max-height: none; }

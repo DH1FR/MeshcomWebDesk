@@ -2506,62 +2506,7 @@
                         "Schnelltexte erscheinen als Buttons in der Sendeleiste (⚡). Klick lädt den Text in das Eingabefeld – Du kannst ihn noch anpassen, bevor Du sendest.",
                         "Quick texts appear as buttons in the send bar (⚡). A click loads the text into the input field – you can still edit before sending.")
                 </div>
-                <table class="telemetry-mapping-table">
-                    <thead>
-                        <tr>
-                            <th style="width:140px">@Loc.T("Bezeichnung", "Label")</th>
-                            <th>@Loc.T("Text (max. 149 Zeichen)", "Text (max. 149 characters)")</th>
-                            <th style="width:36px"></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var qt in _model.QuickTexts)
-                        {
-                            <tr>
-                                <td><input type="text" @bind="qt.Label" placeholder="@Loc.T("z. B. 73", "e.g. 73")" style="width:100%" /></td>
-                                <td>
-                                    <div style="display:flex;align-items:center;gap:6px">
-                                        <input type="text" @bind="qt.Text" maxlength="400"
-                                               placeholder="@Loc.T("Nachrichtentext…", "Message text…")"
-                                               style="width:100%" />
-                                        <span style="font-size:11px;color:#6e7681;white-space:nowrap">@ExpandedForCount(qt.Text).Length/149</span>
-                                    </div>
-                                    <ExpressionHint Text="@qt.Text" />
-                                </td>
-                                <td><button type="button" class="btn-remove" @onclick="() => _model.QuickTexts.Remove(qt)">✕</button></td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            <div style="margin-top:0.5rem;display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap">
-                <button type="button" class="btn-add"
-                        @onclick="() => _model.QuickTexts.Add(new QuickTextEntry())">
-                    + @Loc.T("Schnelltext hinzufügen", "Add Quick Text")
-                </button>
-                <button type="button" class="btn-add" style="padding:2px 10px;font-size:12px"
-                        @onclick="() => _showQuickTextVars = !_showQuickTextVars">
-                    📋 @(_showQuickTextVars
-                        ? Loc.T("Variablen ausblenden", "Hide Variables")
-                        : Loc.T("Verfügbare Variablen", "Available Variables"))
-                </button>
-                <input type="text" @bind="_filenameQuickTexts" style="width:220px;font-size:12px;padding:2px 6px" />
-                <button type="button" class="btn-add" style="padding:2px 10px;font-size:12px" @onclick="ExportQuickTextsAsync">
-                    📤 @Loc.T("Exportieren", "Export")
-                </button>
-                <label class="btn-add" style="padding:2px 10px;font-size:12px;cursor:pointer"
-                       title="@Loc.T("JSON-Datei importieren (ersetzt vorhandene Einträge)", "Import JSON file (replaces existing entries)")">
-                    📥 @Loc.T("Importieren", "Import")
-                    <InputFile accept=".json" style="display:none" OnChange="ImportQuickTextsAsync" />
-                </label>
-            </div>
-            @if (_importError != null)
-            {
-                <div class="settings-error" style="margin-top:0.4rem">❌ @_importError</div>
-            }
-            @if (_showQuickTextVars)
-            {
-                <VariableTable MyCall="@_model.MyCallsign" />
-            }
+                <QuickTextEditor @bind-Items="_model.QuickTexts" MyCallsign="@_model.MyCallsign" OnSave="SaveAsync" />
             </div>
             }
         </div>
@@ -2952,7 +2897,6 @@
     private string? _autoReplyResult;
     private bool    _showAutoReplyVars;
     private bool    _showBotVars;
-    private bool    _showQuickTextVars;
     private string  _botTestCommand   = string.Empty;
     private string  _botTestCallsign  = string.Empty;
     private bool    _botTesting;
@@ -4424,7 +4368,6 @@
     // Export filenames (user-editable, with defaults)
     private string _filenameBotCommands  = "MeshComWebDesk-bot-commands.json";
     private string _filenameGroupLabels  = "MeshComWebDesk-group-labels.json";
-    private string _filenameQuickTexts   = "MeshComWebDesk-quick-texts.json";
     private string _filenameBackup       = "MeshComWebDesk-settings.enc";
 
     // ── Bot Commands ──────────────────────────────────────────────────────
@@ -4522,58 +4465,6 @@
             }
 
             _model.GroupLabels = entries;
-            await SaveAsync();
-        }
-        catch (System.Text.Json.JsonException ex)
-        {
-            _importError = Loc.TF("Import fehlgeschlagen: JSON-Fehler – {0}", "Import failed: JSON error – {0}", ex.Message);
-        }
-        catch (Exception ex) { _importError = $"Import: {ex.Message}"; }
-    }
-
-    // ── Quick Texts ───────────────────────────────────────────────────────
-
-    private async Task ExportQuickTextsAsync()
-    {
-        try
-        {
-            var json = System.Text.Json.JsonSerializer.Serialize(
-                _model.QuickTexts,
-                new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
-            var fn = string.IsNullOrWhiteSpace(_filenameQuickTexts) ? "MeshComWebDesk-quick-texts.json" : _filenameQuickTexts;
-            await JS.InvokeVoidAsync("meshcomChat.downloadJson", fn, json);
-        }
-        catch (Exception ex) { _importError = $"Export: {ex.Message}"; }
-    }
-
-    private async Task ImportQuickTextsAsync(InputFileChangeEventArgs e)
-    {
-        _importError = null;
-        try
-        {
-            using var stream = e.File.OpenReadStream(maxAllowedSize: 512 * 1024);
-            using var reader = new System.IO.StreamReader(stream);
-            var json = await reader.ReadToEndAsync();
-            if (string.IsNullOrWhiteSpace(json)) return;
-
-            var entries = System.Text.Json.JsonSerializer.Deserialize<List<QuickTextEntry>>(json,
-                new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-
-            if (entries is null)
-            {
-                _importError = Loc.T("Import fehlgeschlagen: Ungültiges JSON-Format.",
-                    "Import failed: invalid JSON format.");
-                return;
-            }
-
-            var invalid = entries.Where(e => string.IsNullOrWhiteSpace(e.Text)).ToList();
-            if (invalid.Count > 0)
-            {
-                _importError = Loc.TF("Import fehlgeschlagen: {0} Einträge ohne Text gefunden.", "Import failed: {0} entries without text.", invalid.Count);
-                return;
-            }
-
-            _model.QuickTexts = entries;
             await SaveAsync();
         }
         catch (System.Text.Json.JsonException ex)

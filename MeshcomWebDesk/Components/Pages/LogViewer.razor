@@ -4,7 +4,7 @@
 @inject MeshcomWebDesk.Services.LogFileService Logs
 @implements IDisposable
 
-<div class="log-viewer">
+<div class="log-viewer@(InWindow ? " log-viewer-window" : "")">
     <div class="log-viewer-head">
         <strong>@Loc.T("Log-Dateien", "Log files")</strong>
         <button type="button" class="btn-small" @onclick="RefreshList">🔄 @Loc.T("Aktualisieren", "Refresh")</button>
@@ -47,6 +47,11 @@
                 <option value="2000">@Loc.T("Letzte 2000", "Last 2000")</option>
             </select>
             <button type="button" class="btn-small" @onclick="LoadAsync">🔄</button>
+            @if (!InWindow)
+            {
+                <OwnWindowButton Href="@($"logs?name={Uri.EscapeDataString(_selected)}")" WindowName="meshcom-log" Width="1100" Height="760"
+                                 Title="@Loc.T("Diese Log-Datei in einem eigenen Browserfenster öffnen", "Open this log file in a separate browser window")" />
+            }
             <label class="log-auto">
                 <input type="checkbox" checked="@_auto" @onchange="OnAutoChanged" />
                 @Loc.T("Automatisch (5 s)", "Auto refresh (5 s)")
@@ -80,6 +85,12 @@
 </div>
 
 @code {
+    /// <summary>File to select first (default: the newest).</summary>
+    [Parameter] public string? InitialFile { get; set; }
+
+    /// <summary>True in the separate log window: fills the window, no "own window" button.</summary>
+    [Parameter] public bool InWindow { get; set; }
+
     private IReadOnlyList<MeshcomWebDesk.Services.LogFileInfo> _files = [];
     private IReadOnlyList<MeshcomWebDesk.Services.LogEntry> _entries = [];
     private string? _selected;
@@ -96,10 +107,10 @@
     {
         Loc.OnChange += OnLocChange;
         _files = Logs.List();
-        // Open the newest file right away: that is what one usually wants to see.
+        // Open the requested file, else the newest one right away: that is what one usually wants to see.
         if (_files.Count > 0)
         {
-            _selected = _files[0].Name;
+            _selected = _files.FirstOrDefault(f => f.Name == InitialFile)?.Name ?? _files[0].Name;
             _ = LoadAsync();
         }
     }
