@@ -14,7 +14,7 @@
     "Name: Befehlsname ohne > (z.\u00a0B. info). Antwort: Text oder {Variablen}, auch über mehrere Zeilen. Beschreibung: erscheint in >help.",
     "Name: command name without > (e.\u00a0g. info). Response: text or {variables}, may span several lines. Description: shown in >help.")</small>
 </p>
-<table class="telemetry-mapping-table">
+<table class="telemetry-mapping-table editor-table">
     <thead>
         <tr>
             <th style="width:130px">@Loc.T("Name (--…)", "Name (--…)")</th>
@@ -31,12 +31,12 @@
         @foreach (var cmd in Items)
         {
             <tr>
-                <td style="vertical-align:top"><input type="text" @bind="cmd.Name" placeholder="info" style="width:100%;font-family:monospace" /></td>
-                <td style="text-align:center;vertical-align:top">
+                <td style="vertical-align:top" data-label="@Loc.T("Name (--…)", "Name (--…)")"><input type="text" @bind="cmd.Name" placeholder="info" style="width:100%;font-family:monospace" /></td>
+                <td style="text-align:center;vertical-align:top" class="editor-check" data-label="@Loc.T("Externer Prozess", "External Process")">
                     <input type="checkbox" @bind="cmd.IsExternal"
                            title="@Loc.T("Externer Prozess aus dem konfigurierten Verzeichnis", "External process from the configured directory")" />
                 </td>
-                <td>
+                <td data-label="@Loc.T("Antwort / Dateiname", "Response / Filename")">
                     @if (cmd.IsExternal)
                     {
                         <input type="text" @bind="cmd.ExternalFileName"
@@ -65,15 +65,15 @@
                         }
                     }
                 </td>
-                <td style="vertical-align:top">
+                <td style="vertical-align:top" class="@(cmd.IsExternal ? null : "editor-empty")" data-label="@Loc.T("Timeout (Sek.)", "Timeout (sec.)")">
                     @if (cmd.IsExternal)
                     {
                         <input type="number" @bind="cmd.TimeoutSeconds" min="1" max="300" style="width:100%"
                                title="@Loc.T("Maximale Wartezeit in Sekunden", "Maximum wait time in seconds")" />
                     }
                 </td>
-                <td style="vertical-align:top"><input type="text" @bind="cmd.Description" placeholder="@Loc.T("Stationsinfo", "Station info")" style="width:100%" /></td>
-                <td style="vertical-align:top"><button type="button" class="btn-remove" @onclick="() => Items.Remove(cmd)">✕</button></td>
+                <td style="vertical-align:top" data-label="@Loc.T("Beschreibung (>help)", "Description (>help)")"><input type="text" @bind="cmd.Description" placeholder="@Loc.T("Stationsinfo", "Station info")" style="width:100%" /></td>
+                <td style="vertical-align:top" class="editor-remove"><button type="button" class="btn-remove" @onclick="() => Items.Remove(cmd)" title="@Loc.T("Löschen", "Delete")">✕</button></td>
             </tr>
         }
     </tbody>

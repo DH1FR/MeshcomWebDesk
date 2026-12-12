@@ -5369,11 +5369,46 @@ html .tab-bar.tabs-wrap > .tab-new-wrap:last-child {
 .log-err { color: var(--error-soft); }
 
 /* Pages in an own browser window (OwnWindowButton): bare layout, content fills the window */
-.popup-window { height: 100vh; display: flex; flex-direction: column; padding: .6rem .8rem; box-sizing: border-box; overflow: auto; }
+.popup-window {
+    height: 100vh;
+    height: 100dvh;   /* iOS: 100vh is taller than the visible area (the toolbar is not subtracted), the bottom would be cut off */
+    display: flex; flex-direction: column; box-sizing: border-box; overflow: auto;
+    padding: .6rem .8rem;
+    padding: calc(.6rem + env(safe-area-inset-top)) calc(.8rem + env(safe-area-inset-right)) calc(.6rem + env(safe-area-inset-bottom)) calc(.8rem + env(safe-area-inset-left));
+}
 .btn-own-window { display: inline-flex; align-items: center; gap: .35rem; text-decoration: none; white-space: nowrap; }
 .btn-own-window .own-window-icon { flex: none; }
 .popup-head { display: flex; align-items: center; gap: .75rem; margin: 0 0 .6rem; }
 .popup-head h2 { margin: 0; font-size: 1.05rem; }
+
+/* Close button of the own window: only on touch devices (no window frame, an installed app has no browser bar) */
+.popup-close { display: none; align-self: flex-end; margin: 0 0 .4rem; padding: .35rem .8rem; border: 1px solid var(--surface-alt); border-radius: 6px;
+               color: var(--text); background: var(--bg-input); text-decoration: none; font-size: 14px; white-space: nowrap; flex: none; }
+@media (any-hover: none) and (any-pointer: coarse) { .popup-close { display: inline-flex; align-items: center; } }
+
+/* Phones (small touch screens, also held sideways): no own window - a phone shows one page at a time anyway, and
+   from an installed app there would be no way back. Tablets (iPad) keep the button. */
+@media (any-hover: none) and (any-pointer: coarse) and (max-width: 700px),
+       (any-hover: none) and (any-pointer: coarse) and (max-height: 500px) { .btn-own-window { display: none; } }
+
+/* Editor tables (quick texts, bot commands) on narrow screens: one card per row instead of 5-6 squeezed columns
+   (at 360 px the response field was 93 px wide and the delete button lay outside the screen) */
+@media (max-width: 700px) {
+    .editor-table, .editor-table tbody, .editor-table tr, .editor-table td { display: block; width: 100% !important; box-sizing: border-box; }
+    .editor-table thead { display: none; }
+    .editor-table tr { position: relative; margin: 0 0 .7rem; padding: .5rem .6rem; border: 1px solid var(--surface-alt); border-radius: 8px; }
+    .editor-table td { padding: .2rem 0; border: 0; text-align: left !important; }
+    .editor-table td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 2px; font-size: 11px; color: #6e7681; }
+    .editor-table td.editor-empty { display: none; }
+    .editor-table tr > td:first-child { padding-right: 44px; }   /* room for the delete button in the corner */
+    .editor-table td.editor-check { display: flex; align-items: center; gap: .5rem; }
+    .editor-table td.editor-check::before { margin: 0; order: 2; }
+    .editor-table td.editor-remove { position: absolute; top: .3rem; right: .4rem; width: auto !important; padding: 0; }
+    .editor-table td.editor-remove .btn-remove { min-width: 36px; min-height: 36px; }
+    .editor-table .editor-field { flex-wrap: wrap; }
+    .editor-table .editor-field textarea { flex: 1 1 100%; }
+    .editor-table .editor-field-side { flex-direction: row !important; align-items: center !important; gap: .6rem !important; }
+}
 
 /* Own log window (/logs, opened from Settings → Logging): the entries fill the whole window */
 .log-viewer-window { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: 0; padding-top: 0; border-top: 0; }

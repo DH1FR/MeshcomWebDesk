@@ -13,6 +13,7 @@
 - **Own / local LLM server** for the AI features: provider *OpenAI* + new field **Own server** (`Ai.OpenAiEndpoint`, e.g. Ollama / LM Studio / MLX at `http://host:port/v1`); API key optional, free model name, no auto model / balance check (#34).
 
 ### Bugfixes
+- **Own window on iPhone / iPad**: the pages use `100dvh` and the safe-area insets (no longer cut off at the bottom) and show a **✕ Close** button on touch devices; the **Own window** button is hidden on phones, tablets keep it. Quick-text and bot-command lists show one card per entry on screens up to 700 px (the six columns did not fit a phone).
 - **Settings**: input fields and long paths (e.g. the effective log path) no longer run over the right edge.
 - **Docker**: `docker compose pull` works (`docker-compose.yml` now uses the published ghcr.io image name, #32); the `DATAPROTECTION_KEYPATH` / `./keys` relationship is documented (#33).
 

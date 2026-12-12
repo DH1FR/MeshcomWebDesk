@@ -10,7 +10,7 @@
 @inject Microsoft.JSInterop.IJSRuntime JS
 @implements IDisposable
 
-<table class="telemetry-mapping-table">
+<table class="telemetry-mapping-table editor-table">
     <thead>
         <tr>
             <th style="width:140px">@Loc.T("Bezeichnung", "Label")</th>
@@ -24,13 +24,13 @@
         @foreach (var qt in Items)
         {
             <tr>
-                <td><input type="text" @bind="qt.Label" placeholder="@Loc.T("z. B. 73", "e.g. 73")" style="width:100%" /></td>
-                <td>
-                    <div style="display:flex;align-items:center;gap:6px">
+                <td data-label="@Loc.T("Bezeichnung", "Label")"><input type="text" @bind="qt.Label" placeholder="@Loc.T("z. B. 73", "e.g. 73")" style="width:100%" /></td>
+                <td data-label="@Loc.T("Text", "Text")">
+                    <div class="editor-field" style="display:flex;align-items:center;gap:6px">
                         <textarea class="script-area" @bind="qt.Text" @bind:event="oninput" maxlength="@MaxSourceLength"
                                   rows="@RowsFor(qt.Text)" spellcheck="false"
                                   placeholder="@Loc.T("Nachrichtentext…", "Message text…")"></textarea>
-                        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+                        <div class="editor-field-side" style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
                             <span style="font-size:11px;color:#6e7681;white-space:nowrap">@ExpandedForCount(qt.Text).Length/149</span>
                             @if (TemplateExpressions.ContainsExpression(qt.Text))
                             {
@@ -44,7 +44,7 @@
                     </div>
                     <ExpressionHint Text="@qt.Text" />
                 </td>
-                <td><button type="button" class="btn-remove" @onclick="() => Items.Remove(qt)">✕</button></td>
+                <td class="editor-remove"><button type="button" class="btn-remove" @onclick="() => Items.Remove(qt)" title="@Loc.T("Löschen", "Delete")">✕</button></td>
             </tr>
         }
     </tbody>
