@@ -50,6 +50,14 @@
                                   rows="@RowsFor(cmd.Response)" spellcheck="false"
                                   placeholder="QTH: Wien, 73 de {mycall}"></textarea>
                         <ExpressionHint Text="@cmd.Response" />
+                        @if (TemplateExpressions.ContainsExpression(cmd.Response))
+                        {
+                            <button type="button" class="btn-add" style="padding:1px 8px;font-size:11px;white-space:nowrap"
+                                        title="@Loc.T("Lange {= … }-Ausdrücke übersichtlich auf mehrere Zeilen verteilen (der gesendete Text bleibt gleich)", "Lay out long {= … } expressions over several lines (the sent text stays the same)")"
+                                        @onclick="() => FormatText(cmd)">
+                                    {=} @Loc.T("Formatieren", "Format")
+                                </button>
+                        }
                         var parts = MessageValidator.CountParts(ExpandedForCount(cmd.Response));
                         @if (parts > 1)
                         {
@@ -160,6 +168,13 @@
         Items = saved.Select(Copy).ToList();
         _ = ItemsChanged.InvokeAsync(Items);
         StateHasChanged();
+    }
+
+    /// <summary>Lays out the {= … } blocks of one response (the text that is sent stays the same).</summary>
+    private void FormatText(BotCommandEntry cmd)
+    {
+        var formatted = ExpressionFormatter.Format(cmd.Response);
+        if (formatted.Length <= MaxSourceLength) cmd.Response = formatted;
     }
 
     private void OnLocChange() => _ = InvokeAsync(StateHasChanged);

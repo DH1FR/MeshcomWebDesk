@@ -74,8 +74,45 @@ variables work: beacon, calendar beacon, auto-reply, bot commands, quick texts, 
 - **Several branches:** `ifs(condition1, text1, condition2, text2, …, otherwise)`, e.g.
   `{=ifs({hour} < 6, 'night', {hour} < 12, 'morning', 'day')}`.
 - **Calculating:** `+ - * /` and functions such as `Round(x, 1)`, `Min`, `Max`, `Abs`, `Floor`, `Ceiling`, `Sqrt`, `Pow`. Decimals are written with a **point**: `0.5`.
+- **Language:** the expressions are evaluated by the small **NCalc** library – no script, no access to files or the system, only to the
+  variables of the text. All operators and functions (`if`, `ifs`, `in`, `Round`, `Min`, `Max`, `Abs`, `Floor`, `Pow` …) and the syntax are described in the
+  [NCalc documentation](https://ncalc.github.io/ncalc/) (project: <https://github.com/ncalc/ncalc>). Unlike there, variables are written as `{name}` instead of `[name]`;
+  `has()` is an addition of MeshCom WebDesk.
 - **Calendar beacon:** `{days_until}` and `{hours_until}` are numbers in a block, `{title}`, `{event_date}` and `{event_time}` are text.
 - Not available in a block: `{last-qso}` (it needs a database query).
+
+- **Writing over several lines:** for longer conditions the text may span several lines in Settings (quick texts and bot responses are
+  multi-line fields). Line breaks and indentation are only for readability: when sending, each line break becomes one blank. The
+  **{=} Format** button next to the text field lays a long expression out over several lines by itself (one argument per line, indented by
+  nesting). The sent text stays the same; text in quotes and variables are left unchanged.
+
+**A complete example** – a beacon with a greeting by time of day, the temperature and, depending on the weather, an addition:
+
+```
+{=if({hour} < 11, 'Guten Morgen', if({hour} < 18, 'Guten Tag', 'Guten Abend'))} aus Neustadt/Hessen ({mylocator}) bei {tele:temp}{=if({tele:rain} > 0, ', Regen {tele:rain}', '')}{=if({tele:wind} > 5, ', Wind {tele:wind}', '')} 73 de Ralf, DH1FR
+```
+
+- At 9 a.m., dry and calm: *Guten Morgen aus Neustadt/Hessen (JO40aa) bei 12.5°C 73 de Ralf, DH1FR*
+- At 2 p.m., 0.4 rain and wind 8: *Guten Tag aus Neustadt/Hessen (JO40aa) bei 12.5°C, Regen 0.4 mm, Wind 8 km/h 73 de Ralf, DH1FR*
+
+The three blocks work independently: the first picks the greeting, the other two give a text only when their condition is true,
+otherwise nothing is left. `{mylocator}` and `{tele:temp}` are **outside** the blocks and are filled in as usual. The names after
+`tele:` are the labels from your telemetry mapping (here *temp*, *rain*, *wind*). The unit (°C, mm, km/h) comes from the mapping and is inserted too. If a measurement is missing, the comparison is false
+and the addition is left out.
+
+That is hard to read as one line. In Settings, **{=} Format** spreads the first block over several lines:
+
+```
+{=
+  if(
+    {hour} < 11,
+    'Guten Morgen',
+    if({hour} < 18, 'Guten Tag', 'Guten Abend')
+  )
+} aus Neustadt/Hessen ({mylocator}) bei {tele:temp}{= if({tele:rain} > 0, ', Regen {tele:rain}', '') }{= if({tele:wind} > 5, ', Wind {tele:wind}', '') } 73 de Ralf, DH1FR
+```
+
+Both versions send the same text.
 
 A block that does not work (typo, unknown variable) gives an **empty text**, and the reason is written to the log. In
 **Settings**, a line below the text field shows a **preview** of the finished text (without a chat partner, so

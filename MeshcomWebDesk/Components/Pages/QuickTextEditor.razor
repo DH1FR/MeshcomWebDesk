@@ -2,6 +2,7 @@
    own window (/quicktexts). Both places edit the same saved list: when it is saved from somewhere else (the other
    place, a backup import), the list shown here is replaced with the saved one – unsaved edits are only lost then. *@
 @using MeshcomWebDesk.Models
+@using MeshcomWebDesk.Helpers
 @using Microsoft.Extensions.Options
 @inject MeshcomWebDesk.Services.LanguageService Loc
 @inject IOptionsMonitor<MeshcomSettings> SettingsMonitor
@@ -29,7 +30,17 @@
                         <textarea class="script-area" @bind="qt.Text" @bind:event="oninput" maxlength="@MaxSourceLength"
                                   rows="@RowsFor(qt.Text)" spellcheck="false"
                                   placeholder="@Loc.T("Nachrichtentext…", "Message text…")"></textarea>
-                        <span style="font-size:11px;color:#6e7681;white-space:nowrap">@ExpandedForCount(qt.Text).Length/149</span>
+                        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+                            <span style="font-size:11px;color:#6e7681;white-space:nowrap">@ExpandedForCount(qt.Text).Length/149</span>
+                            @if (TemplateExpressions.ContainsExpression(qt.Text))
+                            {
+                                <button type="button" class="btn-add" style="padding:1px 8px;font-size:11px;white-space:nowrap"
+                                    title="@Loc.T("Lange {= … }-Ausdrücke übersichtlich auf mehrere Zeilen verteilen (der gesendete Text bleibt gleich)", "Lay out long {= … } expressions over several lines (the sent text stays the same)")"
+                                    @onclick="() => FormatText(qt)">
+                                {=} @Loc.T("Formatieren", "Format")
+                            </button>
+                            }
+                        </div>
                     </div>
                     <ExpressionHint Text="@qt.Text" />
                 </td>
@@ -121,6 +132,13 @@
         Items = saved.Select(q => new QuickTextEntry { Label = q.Label, Text = q.Text }).ToList();
         _ = ItemsChanged.InvokeAsync(Items);
         StateHasChanged();
+    }
+
+    /// <summary>Lays out the {= … } blocks of one quick text (the text that is sent stays the same).</summary>
+    private void FormatText(QuickTextEntry qt)
+    {
+        var formatted = ExpressionFormatter.Format(qt.Text);
+        if (formatted.Length <= MaxSourceLength) qt.Text = formatted;
     }
 
     private void OnLocChange() => _ = InvokeAsync(StateHasChanged);

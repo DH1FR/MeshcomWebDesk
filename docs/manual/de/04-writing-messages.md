@@ -75,8 +75,45 @@ wo Variablen funktionieren: Bake, Termin-Bake, Auto-Reply, Bot-Befehle, Schnellt
 - **Mehrere Zweige:** `ifs(Bedingung1, Text1, Bedingung2, Text2, …, sonst)`, z. B.
   `{=ifs({hour} < 6, 'Nacht', {hour} < 12, 'Morgen', 'Tag')}`.
 - **Rechnen:** `+ - * /` und Funktionen wie `Round(x, 1)`, `Min`, `Max`, `Abs`, `Floor`, `Ceiling`, `Sqrt`, `Pow`. Dezimalzahlen schreibt man mit **Punkt**: `0.5`.
+- **Sprache:** Die Ausdrücke wertet die kleine Bibliothek **NCalc** aus – kein Skript, kein Zugriff auf Dateien oder das System, nur auf die Variablen
+  des Textes. Alle Operatoren und Funktionen (`if`, `ifs`, `in`, `Round`, `Min`, `Max`, `Abs`, `Floor`, `Pow` … ) und die Schreibweise stehen in der
+  [NCalc-Dokumentation](https://ncalc.github.io/ncalc/) (Projekt: <https://github.com/ncalc/ncalc>). Anders als dort schreibst du Variablen als `{name}` statt `[name]`;
+  `has()` ist eine Ergänzung von MeshCom WebDesk.
 - **Termin-Bake:** `{days_until}` und `{hours_until}` sind im Block Zahlen, `{title}`, `{event_date}` und `{event_time}` Text.
 - Im Block nicht verfügbar: `{last-qso}` (braucht eine Datenbankabfrage).
+
+- **Mehrzeilig schreiben:** Bei längeren Bedingungen darf der Text in den Einstellungen über mehrere Zeilen gehen (Schnelltexte und Bot-Antworten
+  sind mehrzeilige Felder). Zeilenumbrüche und Einrückungen dienen nur der Lesbarkeit: Beim Senden wird jeder Zeilenumbruch zu einem Leerzeichen.
+  Der Knopf **{=} Formatieren** neben dem Textfeld verteilt einen langen Ausdruck selbst auf mehrere Zeilen (ein Argument pro Zeile, nach
+  Verschachtelung eingerückt). Der gesendete Text bleibt dabei gleich; Text in Anführungszeichen und Variablen bleiben unverändert.
+
+**Ein vollständiges Beispiel** – eine Bake mit Gruß nach Tageszeit, Temperatur und je nach Wetter einem Zusatz:
+
+```
+{=if({hour} < 11, 'Guten Morgen', if({hour} < 18, 'Guten Tag', 'Guten Abend'))} aus Neustadt/Hessen ({mylocator}) bei {tele:temp}{=if({tele:rain} > 0, ', Regen {tele:rain}', '')}{=if({tele:wind} > 5, ', Wind {tele:wind}', '')} 73 de Ralf, DH1FR
+```
+
+- Um 9 Uhr, trocken und windstill: *Guten Morgen aus Neustadt/Hessen (JO40aa) bei 12.5°C 73 de Ralf, DH1FR*
+- Um 14 Uhr, 0.4 Regen und Wind 8: *Guten Tag aus Neustadt/Hessen (JO40aa) bei 12.5°C, Regen 0.4 mm, Wind 8 km/h 73 de Ralf, DH1FR*
+
+Die drei Blöcke arbeiten unabhängig: Der erste wählt den Gruß, die beiden anderen liefern nur dann einen Text, wenn die Bedingung stimmt,
+sonst bleibt nichts stehen. `{mylocator}` und `{tele:temp}` stehen **außerhalb** der Blöcke und werden wie gewohnt eingesetzt. Die Namen hinter
+`tele:` sind die Bezeichnungen aus deiner Telemetrie-Zuordnung (hier *temp*, *rain*, *wind*). Die Einheit (°C, mm, km/h) stammt aus der Zuordnung und wird mit eingesetzt. Fehlt ein Messwert, ist der Vergleich falsch,
+und der Zusatz entfällt.
+
+So lang lässt sich das kaum lesen. In den Einstellungen verteilt **{=} Formatieren** den ersten Block auf mehrere Zeilen:
+
+```
+{=
+  if(
+    {hour} < 11,
+    'Guten Morgen',
+    if({hour} < 18, 'Guten Tag', 'Guten Abend')
+  )
+} aus Neustadt/Hessen ({mylocator}) bei {tele:temp}{= if({tele:rain} > 0, ', Regen {tele:rain}', '') }{= if({tele:wind} > 5, ', Wind {tele:wind}', '') } 73 de Ralf, DH1FR
+```
+
+Gesendet wird in beiden Fällen derselbe Text.
 
 Ein Block, der nicht funktioniert (Tippfehler, unbekannte Variable), ergibt einen **leeren Text**, der Grund steht im Log. In den
 **Einstellungen** zeigt eine Zeile unter dem Textfeld eine **Vorschau** des fertigen Textes (ohne Gesprächspartner, daher sind

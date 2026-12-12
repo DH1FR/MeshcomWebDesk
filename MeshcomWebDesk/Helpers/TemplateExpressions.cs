@@ -48,7 +48,7 @@ public static class TemplateExpressions
         return LineBreak.Replace(text, " ").Trim();
     }
 
-    private const string BlockStart = "{=";
+    internal const string BlockStart = "{=";
 
     public static bool ContainsExpression(string? text) =>
         text is not null && text.Contains(BlockStart, StringComparison.Ordinal);
@@ -170,7 +170,7 @@ public static class TemplateExpressions
     /// Index of the <c>}</c> that closes the block whose body starts at <paramref name="from"/>, or -1.
     /// Braces of nested <c>{variable}</c>s are balanced; braces inside quoted text are ignored.
     /// </summary>
-    private static int FindBlockEnd(string text, int from)
+    internal static int FindBlockEnd(string text, int from)
     {
         var depth = 1;
         var quote = '\0';
