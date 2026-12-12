@@ -20,6 +20,8 @@ public sealed class QsoSummaryService
     private readonly ILogger<QsoSummaryService>        _logger;
     private readonly QrzService                        _qrz;
     private static readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(60) };
+    // Own (local) LLM servers can need minutes for a long prompt on modest hardware.
+    private static readonly HttpClient _httpLocal = new() { Timeout = TimeSpan.FromMinutes(5) };
 
     // Schema migration: runs once per connection string
     private string _lastMigratedConnStr = string.Empty;
@@ -69,7 +71,7 @@ public sealed class QsoSummaryService
     public async Task<string?> CheckBalanceAsync(CancellationToken ct = default)
     {
         var s = _settings.CurrentValue.Ai;
-        if (s.Provider != AiSettings.ProviderOpenAi || string.IsNullOrWhiteSpace(s.ApiKey))
+        if (s.Provider != AiSettings.ProviderOpenAi || s.HasCustomEndpoint || string.IsNullOrWhiteSpace(s.ApiKey))
             return null;
 
         try
@@ -735,8 +737,8 @@ public sealed class QsoSummaryService
         {
             var s = _settings.CurrentValue;
             _logger.LogWarning("QsoSummaryService: SearchAsync({Callsign}) skipped – IsAvailable=false " +
-                "(AiEnabled={E}, HasKey={K}, Provider={P}, HasConn={C})",
-                callsignBase, s.Ai.Enabled, !string.IsNullOrWhiteSpace(s.Ai.ApiKey),
+                "(AiEnabled={E}, Configured={K}, Provider={P}, HasConn={C})",
+                callsignBase, s.Ai.Enabled, s.Ai.IsConfigured,
                 s.Database.Provider, !string.IsNullOrWhiteSpace(s.Database.MySqlConnectionString));
             return null;
         }
@@ -973,7 +975,8 @@ public sealed class QsoSummaryService
             //   > 60 000 tokens  → gpt-4.1      (maximum reliability)
             var estimatedTokens = prompt.Length / 4;
             var modelToUse = ai.Model;
-            if (ai.Model == "auto")
+            // "auto" picks OpenAI model names - meaningless for an own server, there the model is sent as typed
+            if (ai.Model == "auto" && !ai.HasCustomEndpoint)
             {
                 modelToUse = estimatedTokens switch
                 {
@@ -1009,11 +1012,11 @@ public sealed class QsoSummaryService
             using var request = new HttpRequestMessage(HttpMethod.Post, ai.GetApiUrl());
             if (ai.Provider == AiSettings.ProviderAzureOpenAi)
                 request.Headers.Add("api-key", ai.ApiKey);
-            else
+            else if (!string.IsNullOrWhiteSpace(ai.ApiKey))
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ai.ApiKey);
             request.Content = new StringContent(requestBody, Encoding.UTF8, "application/json");
 
-            using var response = await _http.SendAsync(request, ct);
+            using var response = await (ai.HasCustomEndpoint ? _httpLocal : _http).SendAsync(request, ct);
             var responseBody = await response.Content.ReadAsStringAsync(ct);
 
             if (!response.IsSuccessStatusCode)
@@ -1195,7 +1198,7 @@ public sealed class QsoSummaryService
         db = s.Database;
         ai = s.Ai;
         return ai.Enabled
-            && !string.IsNullOrWhiteSpace(ai.ApiKey)
+            && ai.IsConfigured
             && db.Provider == DatabaseSettings.ProviderMySql
             && !string.IsNullOrWhiteSpace(db.MySqlConnectionString);
     }
@@ -1327,7 +1330,7 @@ public sealed class QsoSummaryService
             """;
 
         var estimatedTokens = prompt.Length / 4;
-        var modelToUse = ai.Model == "auto"
+        var modelToUse = ai.Model == "auto" && !ai.HasCustomEndpoint
             ? estimatedTokens switch
             {
                 < 10_000 => "gpt-4o-mini",
@@ -1336,7 +1339,7 @@ public sealed class QsoSummaryService
             }
             : ai.Model;
 
-        if (ai.Model == "auto")
+        if (ai.Model == "auto" && !ai.HasCustomEndpoint)
             _logger.LogInformation("QsoSummaryService: GenerateSummary auto model – ~{Tokens} tokens → {Model}",
                 estimatedTokens, modelToUse);
 
@@ -1371,11 +1374,11 @@ public sealed class QsoSummaryService
         // Azure OpenAI uses "api-key" header; OpenAI and Grok use "Authorization: Bearer"
         if (ai.Provider == AiSettings.ProviderAzureOpenAi)
             request.Headers.Add("api-key", ai.ApiKey);
-        else
+        else if (!string.IsNullOrWhiteSpace(ai.ApiKey))
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ai.ApiKey);
         request.Content = new StringContent(requestBody, Encoding.UTF8, "application/json");
 
-        using var response = await _http.SendAsync(request, ct);
+        using var response = await (ai.HasCustomEndpoint ? _httpLocal : _http).SendAsync(request, ct);
         var responseBody = await response.Content.ReadAsStringAsync(ct);
 
         if (!response.IsSuccessStatusCode)

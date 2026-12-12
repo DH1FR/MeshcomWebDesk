@@ -2387,7 +2387,7 @@
 
     // ── AI Search tab ─────────────────────────────────────────────────────
 
-    private bool IsAiActive => SettingsOptions.CurrentValue.Ai.Enabled && !string.IsNullOrWhiteSpace(SettingsOptions.CurrentValue.Ai.ApiKey);
+    private bool IsAiActive => SettingsOptions.CurrentValue.Ai.Enabled && SettingsOptions.CurrentValue.Ai.IsConfigured;
 
     private async Task RunAiSearchAsync()
     {

@@ -2662,6 +2662,19 @@
                 <input type="password" @bind="_model.AiApiKey" autocomplete="new-password"
                        placeholder="@(_model.AiProvider == "grok" ? "xai-..." : _model.AiProvider == "azure" ? "Azure API Key..." : "sk-...")" />
 
+                @if (_model.AiProvider == "openai")
+                {
+                    <label>@Loc.T("Eigener Server (optional)", "Own server (optional)")</label>
+                    <div>
+                        <input type="text" @bind="_model.AiOpenAiEndpoint" placeholder="http://192.168.1.22:8000/v1" />
+                        <div style="font-size:11px;color:#8b949e;margin-top:2px">@Loc.T("Leer = api.openai.com. Oder die URL eines OpenAI-kompatiblen Servers (Ollama, LM Studio, vLLM, MLX …) – der API-Key ist dann optional.", "Empty = api.openai.com. Or the URL of an OpenAI-compatible server (Ollama, LM Studio, vLLM, MLX …) – the API key is then optional.")</div>
+                        @if (!string.IsNullOrWhiteSpace(_model.AiOpenAiEndpoint) && !(_model.AiOpenAiEndpoint.Trim().StartsWith("http://", StringComparison.OrdinalIgnoreCase) || _model.AiOpenAiEndpoint.Trim().StartsWith("https://", StringComparison.OrdinalIgnoreCase)))
+                        {
+                            <div style="font-size:11px;color:#f0883e;margin-top:2px">⚠️ @Loc.T("Die Adresse muss mit http:// oder https:// beginnen.", "The address must start with http:// or https://.")</div>
+                        }
+                    </div>
+                }
+
                 @if (_model.AiProvider == "azure")
                 {
                     <label>@Loc.T("Azure Endpoint", "Azure Endpoint")</label>
@@ -2685,6 +2698,11 @@
                 {
                     <input type="text" @bind="_model.AiModel"
                            placeholder="@Loc.T("Deployment-Name aus Azure Portal", "Deployment name from Azure Portal")" />
+                }
+                else if (!string.IsNullOrWhiteSpace(_model.AiOpenAiEndpoint))
+                {
+                    <input type="text" @bind="_model.AiModel"
+                           placeholder="@Loc.T("Modellname des Servers, z. B. qwen3-30b", "Model name of the server, e.g. qwen3-30b")" />
                 }
                 else
                 {
@@ -2755,7 +2773,7 @@
                 </div>
 
                 <!-- Guthaben-Abfrage (nur OpenAI) -->
-                @if (_model.AiProvider == "openai")
+                @if (_model.AiProvider == "openai" && string.IsNullOrWhiteSpace(_model.AiOpenAiEndpoint))
                 {
                     <div style="margin-top:0.75rem;display:flex;flex-direction:column;gap:0.4rem">
                         <div style="display:flex;gap:8px;align-items:center">
@@ -3873,7 +3891,7 @@
             // Step 2: quick API ping (generate with max 1 message to test connectivity)
             var apiLine = string.Empty;
             var s = SettingsMonitor.CurrentValue.Ai;
-            if (!string.IsNullOrWhiteSpace(s.ApiKey))
+            if (s.IsConfigured)
             {
                 try
                 {
@@ -4260,6 +4278,7 @@
             AiProvider              = s.Ai.Provider,
             AiApiKey                = s.Ai.ApiKey,
             AiModel                 = s.Ai.Model,
+            AiOpenAiEndpoint        = s.Ai.OpenAiEndpoint,
             AiAzureEndpoint         = s.Ai.AzureEndpoint,
             AiAzureApiVersion       = s.Ai.AzureApiVersion,
             AiThresholdDays         = s.Ai.ThresholdDays,
@@ -5137,6 +5156,7 @@
                 AiProvider         = s.Ai.Provider,
                 AiApiKey           = s.Ai.ApiKey,
                 AiModel            = s.Ai.Model,
+                AiOpenAiEndpoint   = s.Ai.OpenAiEndpoint,
                 AiAzureEndpoint    = s.Ai.AzureEndpoint,
                 AiAzureApiVersion  = s.Ai.AzureApiVersion,
                 AiThresholdDays    = s.Ai.ThresholdDays,
@@ -5304,6 +5324,7 @@
         public string AiProvider         { get; set; } = MeshcomWebDesk.Models.AiSettings.ProviderOpenAi;
         public string AiApiKey           { get; set; } = string.Empty;
         public string AiModel            { get; set; } = "auto";
+        public string AiOpenAiEndpoint   { get; set; } = string.Empty;
         public string AiAzureEndpoint    { get; set; } = string.Empty;
         public string AiAzureApiVersion  { get; set; } = "2024-08-01-preview";
         public int    AiThresholdDays    { get; set; } = 7;
@@ -5514,6 +5535,7 @@
                 Provider         = AiProvider,
                 ApiKey           = AiApiKey,
                 Model            = AiModel,
+                OpenAiEndpoint   = AiOpenAiEndpoint?.Trim() ?? string.Empty,
                 AzureEndpoint    = AiAzureEndpoint,
                 AzureApiVersion  = string.IsNullOrWhiteSpace(AiAzureApiVersion) ? "2024-08-01-preview" : AiAzureApiVersion,
                 ThresholdDays = AiThresholdDays,

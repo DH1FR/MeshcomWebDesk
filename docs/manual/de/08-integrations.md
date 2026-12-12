@@ -43,6 +43,8 @@ Mit einem KI-Zugang (z. B. OpenAI oder Azure) und einer MySQL-Datenbank bekommt 
 | **KI-Zusammenfassung** | Fasst die letzten Nachrichten eines Kontakts zusammen |
 | **KI-Suche** | Beantwortet eine Frage in eigenen Worten und nennt die Zeitpunkte der Fundstellen |
 
+Statt eines Cloud-Zugangs kannst du einen **eigenen Server im Heimnetz** nutzen (Ollama, LM Studio, vLLM, MLX … – alles mit OpenAI-Schnittstelle): Anbieter *OpenAI* wählen, unter **Eigener Server** seine Adresse eintragen (z. B. `http://192.168.1.22:8000/v1`) und den Modellnamen dieses Servers. Der API-Key kann leer bleiben, und die QSO-Texte verlassen dein Netz nicht.
+
 Ohne KI-Zugang sind diese beiden Reiter ausgegraut, Verlauf und Suche funktionieren trotzdem. Außerdem nutzt die
 [Karte](07-map.md) die KI für die Beschreibung einer Station.
 

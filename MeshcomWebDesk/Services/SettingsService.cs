@@ -344,6 +344,7 @@ public class SettingsService
                     ["Provider"]         = s.Ai.Provider,
                     ["ApiKey"]           = Encrypt(s.Ai.ApiKey),
                     ["Model"]            = s.Ai.Model,
+                    ["OpenAiEndpoint"]   = s.Ai.OpenAiEndpoint,
                     ["AzureEndpoint"]    = s.Ai.AzureEndpoint,
                     ["AzureApiVersion"]  = s.Ai.AzureApiVersion,
                     ["ThresholdDays"]    = s.Ai.ThresholdDays,

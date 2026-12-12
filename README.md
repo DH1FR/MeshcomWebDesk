@@ -726,6 +726,7 @@ Clicking it opens a modal dialog with **four tabs**:
   > **Model `auto` (Automatic)**: selects the best model based on prompt size - `gpt-4o-mini` for small prompts, `gpt-4.1-mini` for medium and `gpt-4.1` for large context windows. Recommended for AI Search.- **Token usage statistics** – current session prompt / completion / total tokens and request count shown in **Settings → 🤖 KI**
 - **OpenAI balance check** – queries the OpenAI billing API and shows remaining credit / monthly usage in Settings; falls back to a dashboard link when the billing endpoint is restricted (project keys)
 - **Azure OpenAI**: configurable resource endpoint and API version
+- **Own / local LLM server** (Ollama, LM Studio, vLLM, llama.cpp, MLX …): with provider `openai`, set **Own server** (`OpenAiEndpoint`, e.g. `http://192.168.1.22:8000/v1`) – every server with the OpenAI `POST /v1/chat/completions` API works, the API key is optional, the model name is typed in freely, and QSO logs stay on your network. The automatic model choice and the balance check apply to api.openai.com only and are skipped; requests wait up to 5 minutes for a slow local model
 
 #### 📜 Verlauf (History)
 - Paginated chronological message history for the current conversation (oldest first)
@@ -754,6 +755,7 @@ Clicking it opens a modal dialog with **four tabs**:
    - OpenAI: create a key at [platform.openai.com/api-keys](https://platform.openai.com/api-keys) (project key is sufficient for summaries)
    - Grok / xAI: create a key at [console.x.ai](https://console.x.ai/)
    - Azure OpenAI: enter resource endpoint + deployment name + API version
+   - Own / local server: leave the key empty (or any value) and enter the server address under *Own server*
 4. **Choose a model** - select *Automatic (recommended)* (`auto`) to let the app pick the best model based on prompt size, or choose a specific model (e.g. `gpt-4.1-mini` for large searches, `gpt-4o-mini` for cost efficiency)
 5. **Enable AI** - tick *"Aktiviert"* and click **💾 Save**; takes effect immediately without restart
 6. **Test** - enter a callsign in the test field and click **"DB + API testen"**; the test checks DB connectivity and makes a live API call
@@ -844,7 +846,7 @@ Clicking it opens a modal dialog with **four tabs**:
   | **Station / RF** | `TxPowerDbm`, `CableType`, `CableLengthM`, `AntennaGainDbi`, `AntennaType`, `AntennaHeightM`, `FrequencyMhz`, `SystemMarginDb` |
   | **Database** | Provider, MySQL connection string, InfluxDB URL/token/org/bucket, table name, log inserts flag |
   | **QRZ.com** | `Enabled`, `Username`, `Password`, cache settings |
-  | **AI** | `Enabled`, provider, API key, model, Azure endpoint/version, threshold/summary days, max messages |
+  | **AI** | `Enabled`, provider, API key, model, OpenAI own-server endpoint, Azure endpoint/version, threshold/summary days, max messages |
   | **Webhook** | `Enabled`, URL, event flags |
   | **MQTT** | All broker and topic settings including username/password |
   | **UI** | `Language`, `MonitorMaxMessages`, `MhMaxAgeHours`, `TimeOffsetHours` |
@@ -1073,7 +1075,8 @@ All settings in `MeshcomWebDesk/appsettings.json`:
     "Enabled":        false,           // enable AI-based QSO summary feature
     "Provider":       "openai",        // "openai" | "grok" | "azure"
     "ApiKey":         "",              // API key (stored encrypted after first UI save)
-    "Model":          "gpt-4o-mini",   // OpenAI: "gpt-4o-mini"/"gpt-4o"; Grok: "grok-3-mini"/"grok-3"; Azure: deployment name
+    "Model":          "gpt-4o-mini",   // OpenAI: "gpt-4o-mini"/"gpt-4o"; Grok: "grok-3-mini"/"grok-3"; Azure: deployment name; own server: its model name
+    "OpenAiEndpoint": "",              // optional base URL of an OpenAI-compatible server, e.g. "http://192.168.1.22:8000/v1" (only for Provider="openai"; empty = api.openai.com)
     "AzureEndpoint":  "",              // Azure OpenAI resource endpoint (only for Provider="azure")
     "AzureApiVersion":"2024-08-01-preview", // Azure OpenAI API version (only for Provider="azure")
     "ThresholdDays":  7,               // days since last QSO before the 🤖 icon appears (0 = always)
