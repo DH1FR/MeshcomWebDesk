@@ -35,6 +35,9 @@
         <input class="donation-mail-input" type="text" maxlength="80"
                placeholder="@Loc.T("Telefonnummer oder E-Mail deines Wero-Kontos", "Phone number or e-mail of your Wero account")"
                @bind="_payId" @bind:event="oninput" />
+        <input class="donation-mail-input" type="text" inputmode="decimal" maxlength="10"
+               placeholder="@Loc.T("Betrag in €, den du spenden möchtest", "Amount in € you would like to donate")"
+               @bind="_amount" @bind:event="oninput" />
     }
     <label class="donation-mail-check">
         <input type="checkbox" @bind="_wantLicense" />
@@ -50,6 +53,10 @@
             @if (_pay is null)
             {
                 <div>@Loc.T("Bitte eine Zahlungsart auswählen.", "Please choose a payment option.")</div>
+            }
+            @if (_pay == Pay.Wero && AmountValue is null)
+            {
+                <div>@Loc.T("Bitte den Betrag eintragen, der angefordert werden soll.", "Please enter the amount to be requested.")</div>
             }
             @if (_wantLicense && string.IsNullOrWhiteSpace(_callsign))
             {
@@ -80,6 +87,7 @@
     private string _name = "";
     private string _callsign = "";
     private string _payId = "";   // PayPal name / e-mail or Wero phone / e-mail, depending on _pay
+    private string _amount = "";  // Wero only: amount in euro the author should request
     private enum Pay { PayPal, Wero }
     private Pay? _pay;   // no default: the user has to choose
     private bool _wantLicense;
@@ -91,7 +99,21 @@
     /// </summary>
     private bool Valid =>
         !string.IsNullOrWhiteSpace(_name) && _pay is not null
+        && (_pay != Pay.Wero || AmountValue is not null)
         && (!_wantLicense || !string.IsNullOrWhiteSpace(_callsign));
+
+    /// <summary>The entered amount as a positive number (accepts "5", "5,50", "5.5", "5 €"), otherwise null.</summary>
+    private decimal? AmountValue
+    {
+        get
+        {
+            var t = _amount.Replace("€", "").Replace("EUR", "", StringComparison.OrdinalIgnoreCase)
+                           .Replace(" ", "").Replace(',', '.');
+            return decimal.TryParse(t, System.Globalization.NumberStyles.AllowDecimalPoint,
+                                    System.Globalization.CultureInfo.InvariantCulture, out var v)
+                   && v > 0 && v <= 10000 ? v : null;
+        }
+    }
 
     protected override void OnInitialized()
     {
@@ -123,6 +145,9 @@
         var call = _callsign.Trim().ToUpperInvariant();
         var ver  = string.IsNullOrWhiteSpace(Version) ? "" : $" v{Version}";
         var payId = string.IsNullOrWhiteSpace(_payId) ? "-" : _payId.Trim();
+        var amount = (AmountValue ?? 0m).ToString("0.00", german
+            ? System.Globalization.CultureInfo.GetCultureInfo("de-DE")
+            : System.Globalization.CultureInfo.InvariantCulture) + " €";
 
         // The English text is the translation key, so every template is a constant ({n} = values).
         string P(string de, string en, params object[] a) => german ? string.Format(de, a) : Loc.TF(de, en, a);
@@ -138,9 +163,9 @@
                 break;
             default: // Pay.Wero
                 sb.Append(P("ich möchte dir für MeshCom WebDesk{0} einen Kaffee spendieren – per Wero. " +
-                            "Bitte fordere den Betrag per Wero an. Telefonnummer oder E-Mail meines Wero-Kontos: {1}",
+                            "Bitte fordere {2} per Wero an. Telefonnummer oder E-Mail meines Wero-Kontos: {1}",
                             "I would like to buy you a coffee for MeshCom WebDesk{0} – via Wero. " +
-                            "Please request the amount via Wero. Phone number or e-mail of my Wero account: {1}", ver, payId));
+                            "Please request {2} via Wero. Phone number or e-mail of my Wero account: {1}", ver, payId, amount));
                 break;
         }
         sb.Append("\r\n\r\n");
