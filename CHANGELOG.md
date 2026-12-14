@@ -1,5 +1,12 @@
 ﻿# Changelog
 
+## [1.20.1] – unreleased
+
+### Bugfixes
+- **AI connection test: no false "Request failed"** – the *DB + API test* in **Settings → Integrations → AI / QSO summary** reported "❌ API: Request failed" even when no request had been sent, because there were simply no direct messages for the tested callsign. It now says **"⚠️ API: Not tested – no messages for this callsign."** and skips the API call; if the call returns nothing for another reason, the message reads "Request failed, or no messages within the summary period" (the *Summary period (days)* setting also limits which messages are sent). Reported by IU5VKF in a test with a local MLX server (#34).
+
+---
+
 ## [1.20.0] – 2026-12-12
 
 ### Improvements

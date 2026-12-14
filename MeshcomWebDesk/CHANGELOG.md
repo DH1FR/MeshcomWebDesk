@@ -1,5 +1,12 @@
 ﻿# Changelog
 
+## [1.20.1] – unreleased
+
+### Bugfixes
+- **AI connection test**: the *DB + API test* no longer reports "Request failed" when there are no messages for the callsign – it says "Not tested – no messages for this callsign" and sends no request; the failure text also mentions the summary period (#34).
+
+---
+
 ## [1.20.0] – released
 
 ### Improvements
