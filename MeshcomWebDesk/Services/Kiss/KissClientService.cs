@@ -475,7 +475,7 @@ public sealed class KissClientService : BackgroundService
                     // MeshCom network time-sync broadcast ("{CET}2026-08-30 18:43:36") –
                     // monitor only, no chat tab (same as the ext-udp path).
                     msg.IsTimeSync = true;
-                    _chat.AddRawMessage(msg);
+                    _chat.AddTimeSync(msg);
                 }
                 else if (tm.IsAck)
                 {

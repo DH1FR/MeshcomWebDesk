@@ -711,6 +711,21 @@ public class ChatService
         NotifyChange();
     }
 
+    /// <summary>
+    /// Network time-sync broadcast ("{CET}2026-…"): monitor only, no tab. Goes through the same duplicate check
+    /// as chat messages – the packet reaches us twice when KISS and ext-udp both deliver it (or the mesh does),
+    /// and would otherwise show up twice in the monitor.
+    /// </summary>
+    public void AddTimeSync(MeshcomMessage message)
+    {
+        if (IsDuplicate(message, ResolveBucketId(message.NodeId), out _))
+        {
+            _logger.LogDebug("Duplicate time-sync suppressed: From={From} Text={Text}", message.From, message.Text);
+            return;
+        }
+        AddRawMessage(message);
+    }
+
     /// <summary>Open a new tab manually.</summary>
     public ChatTab OpenTab(string key) => OpenTab(key, null);
 

@@ -509,7 +509,7 @@ public partial class MeshcomUdpService : BackgroundService, IMeshcomSender, IMes
                             Status.LastRxTime = message.Timestamp;
                             Status.LastRxFrom = message.From;
                             NotifyStatusChange();
-                            _chatService.AddRawMessage(message);
+                            _chatService.AddTimeSync(message);
                         }
                         else if (message.IsHoldNotice)
                         {

@@ -33,6 +33,17 @@ Built with **.NET 10** and **Blazor Interactive Server**.
 
 ---
 
+## 🆕 What's New in v1.20.1 (in development)
+
+### ✨ New
+- **⟶ Via route in the chat history** – a message that reached you (or that you sent) through a via node now shows a small **⟶ via DJ4XI-12** mark behind its text in the chat window; the tooltip shows the whole route. Until now the route was only visible in the monitor (#25).
+
+### 🔧 Bug Fixes
+- **🕐 Time-sync broadcasts in the monitor** – the network time-sync packets (`{CET}2026-12-14 08:44:56`) are shown in the monitor with their text again (it was hidden because it starts with `{`), and only **once** – when KISS and ext-udp both deliver the packet it used to appear twice. They still do not open or fill any chat tab, not even *All*.
+- **🤖 AI connection test** – the *DB + API test* no longer reports "Request failed" when there are simply no messages for the callsign; it says "Not tested – no messages for this callsign" instead (#34).
+
+---
+
 ## 🆕 What's New in v1.20.0
 
 ### ✨ New
