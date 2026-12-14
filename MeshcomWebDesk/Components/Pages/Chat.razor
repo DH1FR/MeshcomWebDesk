@@ -425,7 +425,7 @@
                             }
                         </span>
                     }
-                    else if (!string.IsNullOrEmpty(m.Text) && !m.Text.StartsWith('{'))
+                    else if (!string.IsNullOrEmpty(m.Text) && (!m.Text.StartsWith('{') || m.IsTimeSync))
                     {
                         <span class="mon-content mon-text">"@FormatMessageWithLinks(m.Text)"</span>
                     }
