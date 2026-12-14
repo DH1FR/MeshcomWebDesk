@@ -715,6 +715,14 @@ h1:focus {
     white-space: nowrap;
 }
 
+.msg-via {
+    font-size: 11px;
+    margin-left: 6px;
+    color: var(--text-dim);
+    user-select: none;
+    white-space: nowrap;
+}
+
 .msg-url {
     color: var(--link);
     text-decoration: underline;

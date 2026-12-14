@@ -2,6 +2,9 @@
 
 ## [1.20.1] – unreleased
 
+### Improvements
+- **Via route in the chat history**: messages routed through a via node show a small *⟶ via CALL* mark in the chat window (tooltip: the whole route), not only in the monitor (#25).
+
 ### Bugfixes
 - **AI connection test**: the *DB + API test* no longer reports "Request failed" when there are no messages for the callsign – it says "Not tested – no messages for this callsign" and sends no request; the failure text also mentions the summary period (#34).
 

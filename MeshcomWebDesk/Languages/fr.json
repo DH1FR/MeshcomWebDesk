@@ -823,6 +823,7 @@
     "Role: drives the map popup (temp/humidity/pressure) and/or the target field in the native extudp telegram": "Rôle : détermine la popup de la carte (temp./humidité/pression) et/ou le champ cible dans le télégramme extudp natif",
     "Role: N=node, R=relay": "Rôle : N=nœud, R=relais",
     "Round-trip time (ACK)": "Temps aller-retour (ACK)",
+    "Route of this message": "Chemin de ce message",
     "Round-trip time (Pong reply)": "Temps aller-retour (réponse Pong)",
     "Route": "Itinéraire",
     "RSSI (dBm)": "RSSI (dBm)",

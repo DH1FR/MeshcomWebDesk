@@ -2,6 +2,9 @@
 
 ## [1.20.1] – unreleased
 
+### Improvements
+- **⟶ Via route in the chat history** – a message that reached you (or that you sent) through a via node now shows a small **⟶ via DJ4XI-12** mark behind its text in the chat window, not only in the monitor line; the tooltip shows the whole route (sender ⟶ relay hops ⟶ via nodes ⟶ destination). Messages without via routing look as before. Until now the route was only visible in the monitor, so a message sent by a secondary node (e.g. -61 via the gateway -12) looked like a direct one in the chat (#25).
+
 ### Bugfixes
 - **AI connection test: no false "Request failed"** – the *DB + API test* in **Settings → Integrations → AI / QSO summary** reported "❌ API: Request failed" even when no request had been sent, because there were simply no direct messages for the tested callsign. It now says **"⚠️ API: Not tested – no messages for this callsign."** and skips the API call; if the call returns nothing for another reason, the message reads "Request failed, or no messages within the summary period" (the *Summary period (days)* setting also limits which messages are sent). Reported by IU5VKF in a test with a local MLX server (#34).
 
