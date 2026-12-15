@@ -14,6 +14,9 @@
                placeholder="@Loc.T("Rufzeichen", "Callsign")"
                @bind="_callsign" @bind:event="oninput" />
     </div>
+    <input class="donation-mail-input" type="email" maxlength="80" autocomplete="email"
+           placeholder="@Loc.T("E-Mail (optional, für die Antwort und den Lizenzschlüssel)", "E-mail (optional, for the reply and the license key)")"
+           @bind="_email" @bind:event="oninput" />
     @* The amount is asked for first and used by both payment options: PayPal opens the payment page with it
        filled in (paypal.me/<name>/<amount>EUR – the empty amount field of a bare paypal.me link cannot be
        edited by some users), Wero gets it as the amount the author should request. *@
@@ -50,6 +53,17 @@
             @Loc.T("Zahle zuerst über den Button. Danach kannst du mir unten per E-Mail Bescheid geben (nötig für einen Lizenzschlüssel).",
                    "Pay with the button first. Afterwards you can let me know by e-mail below (needed for a license key).")
         </div>
+        @if (PayPalNote.Length > 0)
+        {
+            @* paypal.me has no URL parameter for a note, so the identifying text is offered for pasting into PayPal's message field. *@
+            <div class="donation-mail-hint">@Loc.T("Notiz für PayPal (ins Nachrichtenfeld einfügen):", "Note for PayPal (paste it into the message field):")</div>
+            <div class="donation-mail-actions">
+                <input class="donation-mail-input" type="text" readonly value="@PayPalNote" />
+                <button type="button" class="donation-mail-btn donation-mail-copy" style="flex:0 0 auto" @onclick="CopyNoteAsync">
+                    @(_noteCopiedText == PayPalNote ? "✔ " + Loc.T("Kopiert", "Copied") : "📋 " + Loc.T("Text kopieren", "Copy text"))
+                </button>
+            </div>
+        }
         <input class="donation-mail-input" type="text" maxlength="80"
                placeholder="@Loc.T("Name oder E-Mail im PayPal-Konto (zur Zuordnung deiner Zahlung)", "Name or e-mail of your PayPal account (to match your payment)")"
                @bind="_payId" @bind:event="oninput" />
@@ -113,6 +127,23 @@
     private Pay? _pay;   // no default: the user has to choose
     private bool _wantLicense;
     private bool _copied;
+    private string _email = "";
+    private string _noteCopiedText = ""; // the note that was copied last, so the button resets when the note changes
+
+    /// <summary>Callsign and e-mail as one line for PayPal's message field ("DH1FR, name@mail.de"); empty when both are empty.</summary>
+    private string PayPalNote =>
+        string.Join(", ", new[] { _callsign.Trim().ToUpperInvariant(), _email.Trim() }
+                          .Where(s => s.Length > 0));
+
+    private async Task CopyNoteAsync()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("meshcomChat.copyToClipboard", PayPalNote);
+            _noteCopiedText = PayPalNote;
+        }
+        catch { /* clipboard not available – the field can still be selected by hand */ }
+    }
 
     /// <summary>
     /// A mail is only offered with a name, an amount and a chosen payment option; a license is bound to the
@@ -207,6 +238,8 @@
         sb.Append(P("Name: {0}", "Name: {0}", name)).Append("\r\n");
         if (call.Length > 0)
             sb.Append(P("Rufzeichen: {0}", "Callsign: {0}", call)).Append("\r\n");
+        if (_email.Trim().Length > 0)
+            sb.Append(P("E-Mail: {0}", "E-mail: {0}", _email.Trim())).Append("\r\n");
         sb.Append("\r\n73");
         return sb.ToString();
     }

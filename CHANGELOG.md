@@ -1,9 +1,9 @@
-﻿# Changelog
+# Changelog
 
 ## [1.20.1] – unreleased
 
 ### Improvements
-- **💳 PayPal link with the amount filled in** – the support form now asks for the **amount first** and uses it for both payment options. **PayPal** opens the payment page with the amount already entered (`paypal.me/DH1FR/12.50EUR`), **Wero** gets it as the amount to request, as before. Some users could not type an amount on the bare `paypal.me` page (it stayed at 0,00 €), so they could not donate at all. The separate PayPal button is gone; the mail form is headed **Amount and payment** and now also needs the amount for the PayPal option (the e-mail says how much was donated).
+- **💳 PayPal link with the amount filled in** – the support form now asks for the **amount first** and uses it for both payment options. **PayPal** opens the payment page with the amount already entered (`paypal.me/DH1FR/12.50EUR`), **Wero** gets it as the amount to request, as before. Some users could not type an amount on the bare `paypal.me` page (it stayed at 0,00 €), so they could not donate at all. The separate PayPal button is gone; the mail form is headed **Amount and payment** and now also needs the amount for the PayPal option (the e-mail says how much was donated). The form also takes an optional **e-mail address** (it goes into the mail), and for PayPal it offers callsign and e-mail as a one-line **note to copy** into PayPal's message field – paypal.me has no URL parameter for a note.
 - **⟶ Via route in the chat history** – a message that reached you (or that you sent) through a via node now shows a small **⟶ via DJ4XI-12** mark behind its text in the chat window, not only in the monitor line; the tooltip shows the whole route (sender ⟶ relay hops ⟶ via nodes ⟶ destination). Messages without via routing look as before. Until now the route was only visible in the monitor, so a message sent by a secondary node (e.g. -61 via the gateway -12) looked like a direct one in the chat (#25).
 
 ### Bugfixes
