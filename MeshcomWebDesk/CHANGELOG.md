@@ -3,6 +3,7 @@
 ## [1.20.1] – unreleased
 
 ### Improvements
+- **💳 PayPal link with the amount filled in** – the support form now asks for the **amount first** and uses it for both payment options. **PayPal** opens the payment page with the amount already entered (`paypal.me/DH1FR/12.50EUR`), **Wero** gets it as the amount to request, as before. Some users could not type an amount on the bare `paypal.me` page (it stayed at 0,00 €), so they could not donate at all. The separate PayPal button is gone; the mail form is headed **Amount and payment** and now also needs the amount for the PayPal option (the e-mail says how much was donated).
 - **Via route in the chat history**: messages routed through a via node show a small *⟶ via CALL* mark in the chat window (tooltip: the whole route), not only in the monitor (#25).
 
 ### Bugfixes

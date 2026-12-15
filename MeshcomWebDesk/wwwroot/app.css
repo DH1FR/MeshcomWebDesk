@@ -3389,6 +3389,8 @@ html.mon-animate .lower-pane {
 .donation-mail-check { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--link-soft); cursor: pointer; text-align: left; }
 .donation-mail-hint { font-size: 0.8rem; color: var(--text-muted); text-align: left; }
 .donation-mail-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.donation-mail-btn.donation-mail-paypal { background: #003087; border-color: #003087; color: #fff; }
+.donation-mail-btn.donation-mail-paypal:hover { background: #00266b; }
 
 .map-info-sep { color: var(--surface-alt); }
 .settings-section-collapsed > div,
