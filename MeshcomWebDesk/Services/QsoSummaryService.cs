@@ -154,24 +154,37 @@ public sealed class QsoSummaryService
 
 
     /// <summary>
+    /// Frankfurter first; the second URL serves the same ECB rate in the same JSON shape
+    /// and is only asked when Frankfurter fails.
+    /// </summary>
+    private static readonly string[] UsdToEurRateUrls =
+    [
+        "https://api.frankfurter.app/latest?from=USD&to=EUR",
+        "https://allratestoday.com/api/compat/frankfurter/latest?from=USD&to=EUR",
+    ];
+
+    /// <summary>
     /// Fetches the current USD→EUR exchange rate from the free Frankfurter API.
     /// Returns null on failure (no network, API down, etc.).
     /// </summary>
     private static async Task<double?> FetchUsdToEurRateAsync(CancellationToken ct)
     {
-        try
+        foreach (var url in UsdToEurRateUrls)
         {
-            using var req  = new HttpRequestMessage(HttpMethod.Get, "https://api.frankfurter.app/latest?from=USD&to=EUR");
-            using var resp = await _http.SendAsync(req, ct);
-            if (!resp.IsSuccessStatusCode) return null;
-            var body = await resp.Content.ReadAsStringAsync(ct);
-            using var doc  = JsonDocument.Parse(body);
-            if (doc.RootElement.TryGetProperty("rates", out var rates) &&
-                rates.TryGetProperty("EUR", out var eur))
-                return eur.GetDouble();
-            return null;
+            try
+            {
+                using var req  = new HttpRequestMessage(HttpMethod.Get, url);
+                using var resp = await _http.SendAsync(req, ct);
+                if (!resp.IsSuccessStatusCode) continue;
+                var body = await resp.Content.ReadAsStringAsync(ct);
+                using var doc  = JsonDocument.Parse(body);
+                if (doc.RootElement.TryGetProperty("rates", out var rates) &&
+                    rates.TryGetProperty("EUR", out var eur))
+                    return eur.GetDouble();
+            }
+            catch { }
         }
-        catch { return null; }
+        return null;
     }
 
     /// <summary>
