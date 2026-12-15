@@ -1,4 +1,16 @@
-﻿# Changelog
+# Changelog
+
+## [1.20.1] – 2026-12-15
+
+### Improvements
+- **💳 PayPal link with the amount filled in** – the support form now asks for the **amount first** and uses it for both payment options. **PayPal** opens the payment page with the amount already entered (`paypal.me/DH1FR/12.50EUR`), **Wero** gets it as the amount to request. Some users could not type an amount on the bare `paypal.me` page (it stayed at 0,00 €), so they could not donate at all. The separate PayPal button is gone; the mail form is headed **Amount and payment** and now also needs the amount for the PayPal option (the e-mail says how much was donated). The form also takes an optional **e-mail address** (it goes into the mail), and for PayPal it offers callsign and e-mail as a one-line **note to copy** into PayPal's message field – paypal.me has no URL parameter for a note.
+- **Via route in the chat history**: messages routed through a via node show a small *⟶ via CALL* mark in the chat window (tooltip: the whole route), not only in the monitor (#25).
+
+### Bugfixes
+- **Time-sync broadcasts**: the monitor now shows the text of `{CET}2026-…` packets (it was hidden because it starts with `{`) and only once – a packet delivered twice (KISS + ext-udp, or by the mesh) no longer appears twice; they still stay out of every chat tab.
+- **AI connection test**: the *DB + API test* no longer reports "Request failed" when there are no messages for the callsign – it says "Not tested – no messages for this callsign" and sends no request; the failure text also mentions the summary period (#34).
+
+---
 
 ## [1.20.0] – released
 

@@ -63,6 +63,10 @@ Hinter jeder gesendeten Nachricht zeigt ein Symbol, wie weit sie gekommen ist:
 | ❌ rot | Zustellung fehlgeschlagen, der Node hat nach mehreren Wiederholungen aufgegeben (Firmware 4.40a) |
 | 📬 | Von einem Mailbox-Node zurückgehalten, bis der Empfänger erreichbar ist |
 
+### Via-Weg
+
+Eine Nachricht, die über einen Via-Knoten zu dir kam – oder die du darüber gesendet hast –, trägt hinter dem Text ein kleines **⟶ via DJ4XI-12**. Der Tooltip zeigt den ganzen Weg (Absender ⟶ Relais ⟶ Via-Knoten ⟶ Ziel). Nachrichten ohne Via-Weg haben keine Markierung.
+
 ## MH – zuletzt gehörte Stationen
 
 Die Seite **MH** listet alle Stationen, die der Node gehört hat, mit

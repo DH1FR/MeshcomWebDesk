@@ -223,6 +223,10 @@
                             {
                                 <span class="mention-pill" title="@Loc.T("Dein Rufzeichen wurde erwähnt", "Your callsign was mentioned")">@Loc.T("@ an dich", "@ for you")</span>
                             }
+                            @if (ViaHops(msg) is { Length: > 0 } viaHops)
+                            {
+                                <span class="msg-via" title="@RouteTitle(msg)">⟶ via @string.Join(" ⟶ ", viaHops)</span>
+                            }
                             @if (msg.PingRoundTrip.HasValue)
                             {
                                 <span class="msg-ping-rtt" title="@Loc.T("Laufzeit (Pong-Antwort)", "Round-trip time (Pong reply)")">⏱ @FormatPingRtt(msg.PingRoundTrip.Value)</span>
@@ -421,7 +425,7 @@
                             }
                         </span>
                     }
-                    else if (!string.IsNullOrEmpty(m.Text) && !m.Text.StartsWith('{'))
+                    else if (!string.IsNullOrEmpty(m.Text) && (!m.Text.StartsWith('{') || m.IsTimeSync))
                     {
                         <span class="mon-content mon-text">"@FormatMessageWithLinks(m.Text)"</span>
                     }
@@ -2779,6 +2783,23 @@
         "node" => "Node",
         _      => src.ToUpperInvariant()
     };
+
+    /// <summary>Via-routing hops of a message (all entries of <c>ViaPath</c> before the final destination).</summary>
+    private static string[] ViaHops(MeshcomMessage m) =>
+        string.IsNullOrWhiteSpace(m.ViaPath)
+            ? []
+            : m.ViaPath.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).SkipLast(1).ToArray();
+
+    /// <summary>Tooltip for the via badge: sender, relay hops, via hops and destination in one line.</summary>
+    private string RouteTitle(MeshcomMessage m)
+    {
+        var parts = new List<string> { m.From };
+        if (!string.IsNullOrEmpty(m.RelayPath))
+            parts.AddRange(m.RelayPath.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Skip(1));
+        parts.AddRange(ViaHops(m));
+        if (!string.IsNullOrEmpty(m.To)) parts.Add(m.IsBroadcast ? "*" : m.To);
+        return $"{Loc.T("Weg dieser Nachricht", "Route of this message")}: {string.Join(" ⟶ ", parts)}";
+    }
 
     private static string RssiCssClass(int rssi) => rssi switch
     {

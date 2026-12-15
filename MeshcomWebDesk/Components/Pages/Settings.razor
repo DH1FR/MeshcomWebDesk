@@ -3755,7 +3755,13 @@
             // Step 2: quick API ping (generate with max 1 message to test connectivity)
             var apiLine = string.Empty;
             var s = SettingsMonitor.CurrentValue.Ai;
-            if (s.IsConfigured)
+            if (s.IsConfigured && !lastQso.HasValue)
+            {
+                // No messages at all -> GenerateSummaryAsync would return null without sending a request
+                apiLine = Loc.T("⚠️ API: Nicht getestet – keine Nachrichten für dieses Rufzeichen.",
+                                 "⚠️ API: Not tested – no messages for this callsign.");
+            }
+            else if (s.IsConfigured)
             {
                 try
                 {
@@ -3763,8 +3769,8 @@
                     apiLine = summary != null
                         ? Loc.T("✅ API: Verbindung erfolgreich, Zusammenfassung generiert.",
                                  "✅ API: Connection successful, summary generated.")
-                        : Loc.T("❌ API: Anfrage fehlgeschlagen. Bitte Log prüfen.",
-                                 "❌ API: Request failed. Please check log.");
+                        : Loc.T("❌ API: Anfrage fehlgeschlagen oder keine Nachrichten im Auswertungszeitraum. Bitte Log prüfen.",
+                                 "❌ API: Request failed, or no messages within the summary period. Please check log.");
                 }
                 catch (Exception ex)
                 {

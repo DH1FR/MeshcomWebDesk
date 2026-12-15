@@ -59,6 +59,10 @@ Behind every sent message a symbol shows how far it got:
 | ❌ red | Delivery failed, the node gave up after several retries (firmware 4.40a) |
 | 📬 | Held by a mailbox node until the recipient is reachable |
 
+### Via route
+
+A message that reached you – or that you sent – through a via node carries a small **⟶ via DJ4XI-12** mark behind its text. The tooltip shows the whole route (sender ⟶ relay hops ⟶ via nodes ⟶ destination). Messages without via routing have no mark.
+
 ## MH – most recently heard
 
 The **MH** page lists all stations the node has heard, with

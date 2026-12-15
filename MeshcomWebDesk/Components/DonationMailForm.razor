@@ -14,10 +14,19 @@
                placeholder="@Loc.T("Rufzeichen", "Callsign")"
                @bind="_callsign" @bind:event="oninput" />
     </div>
+    <input class="donation-mail-input" type="email" maxlength="80" autocomplete="email"
+           placeholder="@Loc.T("E-Mail (optional, für die Antwort und den Lizenzschlüssel)", "E-mail (optional, for the reply and the license key)")"
+           @bind="_email" @bind:event="oninput" />
+    @* The amount is asked for first and used by both payment options: PayPal opens the payment page with it
+       filled in (paypal.me/<name>/<amount>EUR – the empty amount field of a bare paypal.me link cannot be
+       edited by some users), Wero gets it as the amount the author should request. *@
+    <input class="donation-mail-input" type="text" inputmode="decimal" maxlength="10"
+           placeholder="@Loc.T("Betrag in €, den du spenden möchtest", "Amount in € you would like to donate")"
+           @bind="_amount" @bind:event="oninput" />
     <div class="donation-mail-pay">
         <label class="donation-mail-check">
             <input type="radio" name="donation-pay" checked="@(_pay == Pay.PayPal)" @onchange="() => _pay = Pay.PayPal" />
-            @Loc.T("Ich habe bereits per PayPal gespendet", "I have already donated via PayPal")
+            @Loc.T("Per PayPal spenden", "Donate via PayPal")
         </label>
         <label class="donation-mail-check">
             <input type="radio" name="donation-pay" checked="@(_pay == Pay.Wero)" @onchange="() => _pay = Pay.Wero" />
@@ -26,6 +35,35 @@
     </div>
     @if (_pay == Pay.PayPal)
     {
+        <div class="donation-mail-actions">
+            @if (AmountValue is { } a)
+            {
+                <a class="donation-mail-btn donation-mail-paypal" href="@PayPalUrl(a)" target="_blank" rel="noopener">
+                    💳 @Loc.TF("PayPal öffnen · {0}", "Open PayPal · {0}", FormatAmount(a, german: Loc.Current == "de"))
+                </a>
+            }
+            else
+            {
+                <button type="button" class="donation-mail-btn donation-mail-paypal" disabled>
+                    💳 @Loc.T("PayPal öffnen", "Open PayPal")
+                </button>
+            }
+        </div>
+        <div class="donation-mail-hint">
+            @Loc.T("Zahle zuerst über den Button. Danach kannst du mir unten per E-Mail Bescheid geben (nötig für einen Lizenzschlüssel).",
+                   "Pay with the button first. Afterwards you can let me know by e-mail below (needed for a license key).")
+        </div>
+        @if (PayPalNote.Length > 0)
+        {
+            @* paypal.me has no URL parameter for a note, so the identifying text is offered for pasting into PayPal's message field. *@
+            <div class="donation-mail-hint">@Loc.T("Notiz für PayPal (ins Nachrichtenfeld einfügen):", "Note for PayPal (paste it into the message field):")</div>
+            <div class="donation-mail-actions">
+                <input class="donation-mail-input" type="text" readonly value="@PayPalNote" />
+                <button type="button" class="donation-mail-btn donation-mail-copy" style="flex:0 0 auto" @onclick="CopyNoteAsync">
+                    @(_noteCopiedText == PayPalNote ? "✔ " + Loc.T("Kopiert", "Copied") : "📋 " + Loc.T("Text kopieren", "Copy text"))
+                </button>
+            </div>
+        }
         <input class="donation-mail-input" type="text" maxlength="80"
                placeholder="@Loc.T("Name oder E-Mail im PayPal-Konto (zur Zuordnung deiner Zahlung)", "Name or e-mail of your PayPal account (to match your payment)")"
                @bind="_payId" @bind:event="oninput" />
@@ -50,6 +88,10 @@
             @if (_pay is null)
             {
                 <div>@Loc.T("Bitte eine Zahlungsart auswählen.", "Please choose a payment option.")</div>
+            }
+            @if (AmountValue is null)
+            {
+                <div>@Loc.T("Bitte den Betrag eintragen, den du spenden möchtest.", "Please enter the amount you would like to donate.")</div>
             }
             @if (_wantLicense && string.IsNullOrWhiteSpace(_callsign))
             {
@@ -80,18 +122,61 @@
     private string _name = "";
     private string _callsign = "";
     private string _payId = "";   // PayPal name / e-mail or Wero phone / e-mail, depending on _pay
+    private string _amount = "";  // amount in euro: PayPal link amount / amount the author should request via Wero
     private enum Pay { PayPal, Wero }
     private Pay? _pay;   // no default: the user has to choose
     private bool _wantLicense;
     private bool _copied;
+    private string _email = "";
+    private string _noteCopiedText = ""; // the note that was copied last, so the button resets when the note changes
+
+    /// <summary>Callsign and e-mail as one line for PayPal's message field ("DH1FR, name@mail.de"); empty when both are empty.</summary>
+    private string PayPalNote =>
+        string.Join(", ", new[] { _callsign.Trim().ToUpperInvariant(), _email.Trim() }
+                          .Where(s => s.Length > 0));
+
+    private async Task CopyNoteAsync()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("meshcomChat.copyToClipboard", PayPalNote);
+            _noteCopiedText = PayPalNote;
+        }
+        catch { /* clipboard not available – the field can still be selected by hand */ }
+    }
 
     /// <summary>
-    /// A mail is only offered with a name and a chosen payment option; a license is bound to the
+    /// A mail is only offered with a name, an amount and a chosen payment option; a license is bound to the
     /// callsign, so requesting one requires it as well.
     /// </summary>
     private bool Valid =>
         !string.IsNullOrWhiteSpace(_name) && _pay is not null
+        && AmountValue is not null
         && (!_wantLicense || !string.IsNullOrWhiteSpace(_callsign));
+
+    /// <summary>The entered amount as a positive number (accepts "5", "5,50", "5.5", "5 €"), otherwise null.</summary>
+    private decimal? AmountValue
+    {
+        get
+        {
+            var t = _amount.Replace("€", "").Replace("EUR", "", StringComparison.OrdinalIgnoreCase)
+                           .Replace(" ", "").Replace(',', '.');
+            return decimal.TryParse(t, System.Globalization.NumberStyles.AllowDecimalPoint,
+                                    System.Globalization.CultureInfo.InvariantCulture, out var v)
+                   && v > 0 && v <= 10000 ? v : null;
+        }
+    }
+
+    private const string PayPalMe = "https://paypal.me/DH1FR";
+
+    /// <summary>paypal.me link with the amount filled in, e.g. https://paypal.me/DH1FR/12.50EUR (always a decimal point).</summary>
+    private static string PayPalUrl(decimal amount) =>
+        $"{PayPalMe}/{amount.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)}EUR";
+
+    private static string FormatAmount(decimal amount, bool german) =>
+        amount.ToString("0.00", german
+            ? System.Globalization.CultureInfo.GetCultureInfo("de-DE")
+            : System.Globalization.CultureInfo.InvariantCulture) + " €";
 
     protected override void OnInitialized()
     {
@@ -123,6 +208,7 @@
         var call = _callsign.Trim().ToUpperInvariant();
         var ver  = string.IsNullOrWhiteSpace(Version) ? "" : $" v{Version}";
         var payId = string.IsNullOrWhiteSpace(_payId) ? "-" : _payId.Trim();
+        var amount = FormatAmount(AmountValue ?? 0m, german);
 
         // The English text is the translation key, so every template is a constant ({n} = values).
         string P(string de, string en, params object[] a) => german ? string.Format(de, a) : Loc.TF(de, en, a);
@@ -133,14 +219,14 @@
         switch (_pay)
         {
             case Pay.PayPal:
-                sb.Append(P("ich habe für MeshCom WebDesk{0} per PayPal gespendet. Name oder E-Mail in meinem PayPal-Konto: {1}",
-                            "I donated for MeshCom WebDesk{0} via PayPal. Name or e-mail of my PayPal account: {1}", ver, payId));
+                sb.Append(P("ich habe für MeshCom WebDesk{0} {2} per PayPal gespendet. Name oder E-Mail in meinem PayPal-Konto: {1}",
+                            "I donated {2} for MeshCom WebDesk{0} via PayPal. Name or e-mail of my PayPal account: {1}", ver, payId, amount));
                 break;
             default: // Pay.Wero
                 sb.Append(P("ich möchte dir für MeshCom WebDesk{0} einen Kaffee spendieren – per Wero. " +
-                            "Bitte fordere den Betrag per Wero an. Telefonnummer oder E-Mail meines Wero-Kontos: {1}",
+                            "Bitte fordere {2} per Wero an. Telefonnummer oder E-Mail meines Wero-Kontos: {1}",
                             "I would like to buy you a coffee for MeshCom WebDesk{0} – via Wero. " +
-                            "Please request the amount via Wero. Phone number or e-mail of my Wero account: {1}", ver, payId));
+                            "Please request {2} via Wero. Phone number or e-mail of my Wero account: {1}", ver, payId, amount));
                 break;
         }
         sb.Append("\r\n\r\n");
@@ -152,6 +238,8 @@
         sb.Append(P("Name: {0}", "Name: {0}", name)).Append("\r\n");
         if (call.Length > 0)
             sb.Append(P("Rufzeichen: {0}", "Callsign: {0}", call)).Append("\r\n");
+        if (_email.Trim().Length > 0)
+            sb.Append(P("E-Mail: {0}", "E-mail: {0}", _email.Trim())).Append("\r\n");
         sb.Append("\r\n73");
         return sb.ToString();
     }
