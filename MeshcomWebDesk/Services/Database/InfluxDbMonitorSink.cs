@@ -77,6 +77,7 @@ public sealed class InfluxDbMonitorSink
         if (msg.Temp2.HasValue)                    fields.Add($"temp2={msg.Temp2.Value.ToString("F2", CultureInfo.InvariantCulture)}");
         if (msg.Humidity.HasValue)                 fields.Add($"humidity={msg.Humidity.Value.ToString("F1", CultureInfo.InvariantCulture)}");
         if (msg.Pressure.HasValue)                 fields.Add($"pressure={msg.Pressure.Value.ToString("F2", CultureInfo.InvariantCulture)}");
+        if (msg.Uv.HasValue)                       fields.Add($"uv={msg.Uv.Value.ToString("F1", CultureInfo.InvariantCulture)}");
         fields.Add($"is_outgoing={msg.IsOutgoing.ToString().ToLowerInvariant()}");
         fields.Add($"is_position_beacon={msg.IsPositionBeacon.ToString().ToLowerInvariant()}");
         fields.Add($"is_telemetry={msg.IsTelemetry.ToString().ToLowerInvariant()}");

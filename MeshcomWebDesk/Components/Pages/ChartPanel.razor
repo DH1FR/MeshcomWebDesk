@@ -106,7 +106,7 @@
         @foreach (var d in Defs.Where(d => State.Metrics.Contains(d.M)))
         {
             var lines = _data.GetValueOrDefault(d.M) ?? [];
-            <div class="chart-title">@d.Icon @Loc.T(d.De, d.En) (@d.Unit)</div>
+            <div class="chart-title">@d.Icon @Loc.T(d.De, d.En)@(d.Unit.Length > 0 ? $" ({d.Unit})" : "")</div>
             @if (lines.All(l => l.Points.Count == 0))
             {
                 <div class="chart-empty">@Loc.T("Keine Daten im gewählten Zeitraum.", "No data in the selected time range.")</div>
@@ -152,6 +152,7 @@
         new(HistoryMetric.Temp2,    "🌡️", "Temperatur 2", "Temperature 2", "°C",  "F1"),
         new(HistoryMetric.Humidity, "💧", "Luftfeuchte",  "Humidity",      "%",   "F0"),
         new(HistoryMetric.Pressure, "🧭", "Luftdruck",    "Pressure",      "hPa", "F1"),
+        new(HistoryMetric.Uv,       "☀️", "UV-Index",     "UV index",      "",    "F1"),
         new(HistoryMetric.Battery,  "🔋", "Akku",         "Battery",       "%",   "F0"),
         new(HistoryMetric.Rssi,     "📶", "RSSI",         "RSSI",          "dBm", "F0"),
         new(HistoryMetric.Snr,      "📶", "SNR",          "SNR",           "dB",  "F1"),
@@ -273,7 +274,7 @@
         }
     }
 
-    private static string Fmt(Def d, double v) => $"{v.ToString(d.Fmt, System.Globalization.CultureInfo.CurrentCulture)} {d.Unit}";
+    private static string Fmt(Def d, double v) => $"{v.ToString(d.Fmt, System.Globalization.CultureInfo.CurrentCulture)} {d.Unit}".TrimEnd();
 
     private string SourceLabel() => _source switch
     {

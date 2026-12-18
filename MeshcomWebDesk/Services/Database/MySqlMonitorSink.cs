@@ -20,6 +20,7 @@ public sealed class MySqlMonitorSink
         ("temp2",    "FLOAT"),
         ("humidity", "FLOAT"),
         ("pressure", "FLOAT"),
+        ("uv",       "FLOAT"),
     ];
 
     // After a failed write the sink pauses instead of trying (and waiting for the connect timeout, ~15 s) with every
@@ -53,18 +54,22 @@ public sealed class MySqlMonitorSink
 
             await EnsureMigratedAsync(conn, db, ct);
 
+            // The uv column is only written when there is a reading, so a table that has not been migrated yet
+            // (e.g. migration refused by an old MySQL) keeps storing everything else.
+            var uvCol = msg.Uv.HasValue ? ", uv" : "";
+            var uvPar = msg.Uv.HasValue ? ", @uv" : "";
             var sql = $"""
                 INSERT INTO `{db.MySqlTableName}`
                     (timestamp, from_call, to_call, text, rssi, snr,
                      latitude, longitude, altitude, relay_path, msg_id,
                      src_type, battery, firmware, hw_id,
-                     temp1, temp2, humidity, pressure,
+                     temp1, temp2, humidity, pressure{uvCol},
                      is_outgoing, is_position_beacon, is_telemetry)
                 VALUES
                     (@ts, @from, @to, @text, @rssi, @snr,
                      @lat, @lon, @alt, @relay, @msgId,
                      @srcType, @batt, @fw, @hwId,
-                     @temp1, @temp2, @hum, @press,
+                     @temp1, @temp2, @hum, @press{uvPar},
                      @out, @pos, @tele)
                 """;
 
@@ -88,6 +93,7 @@ public sealed class MySqlMonitorSink
             cmd.Parameters.AddWithValue("@temp2",   (object?)msg.Temp2     ?? DBNull.Value);
             cmd.Parameters.AddWithValue("@hum",     (object?)msg.Humidity  ?? DBNull.Value);
             cmd.Parameters.AddWithValue("@press",   (object?)msg.Pressure  ?? DBNull.Value);
+            if (msg.Uv.HasValue) cmd.Parameters.AddWithValue("@uv", msg.Uv.Value);
             cmd.Parameters.AddWithValue("@out",     msg.IsOutgoing);
             cmd.Parameters.AddWithValue("@pos",     msg.IsPositionBeacon);
             cmd.Parameters.AddWithValue("@tele",    msg.IsTelemetry);
@@ -108,7 +114,7 @@ public sealed class MySqlMonitorSink
                         (timestamp, from_call, to_call, text, rssi, snr,
                          latitude, longitude, altitude, relay_path, msg_id,
                          src_type, battery, firmware, hw_id,
-                         temp1, temp2, humidity, pressure,
+                         temp1, temp2, humidity, pressure{uvCol},
                          is_outgoing, is_position_beacon, is_telemetry)
                     VALUES
                         ('{msg.Timestamp:yyyy-MM-dd HH:mm:ss.fff}', '{msg.From}', '{msg.To}', '{msg.Text.Replace("'", "''")}',
@@ -116,7 +122,7 @@ public sealed class MySqlMonitorSink
                          {N(msg.Latitude)}, {N(msg.Longitude)}, {N(msg.Altitude)},
                          {S(msg.RelayPath)}, {S(msg.MsgId)},
                          {S(msg.SrcType)}, {N(msg.Battery)}, {S(msg.Firmware)}, {N(msg.HwId)},
-                         {N(msg.Temp1)}, {N(msg.Temp2)}, {N(msg.Humidity)}, {N(msg.Pressure)},
+                         {N(msg.Temp1)}, {N(msg.Temp2)}, {N(msg.Humidity)}, {N(msg.Pressure)}{(msg.Uv.HasValue ? ", " + N(msg.Uv) : "")},
                          {B(msg.IsOutgoing)}, {B(msg.IsPositionBeacon)}, {B(msg.IsTelemetry)})
                     """;
                 _logger.LogInformation("DB INSERT:\n{Sql}", logSql);

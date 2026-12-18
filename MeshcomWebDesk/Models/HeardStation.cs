@@ -150,6 +150,9 @@ public class HeardStation
     /// <summary>Last measured atmospheric pressure in hPa.</summary>
     public double? Pressure { get; set; }
 
+    /// <summary>Last measured UV index (firmware >= 4.41a sends it in the tele JSON when the station has a UV sensor and <c>--uvtag on</c>).</summary>
+    public double? Uv { get; set; }
+
     /// <summary>
     /// UTC timestamp of the last received telemetry packet.
     /// Used to display data freshness on the map.

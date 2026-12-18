@@ -184,6 +184,7 @@ public class MeshcomMessage
     public double? Temp2    { get; set; }
     public double? Humidity { get; set; }
     public double? Pressure { get; set; }  // hPa; qnh preferred, qfe only for src_type "node" (see MeshcomUdpService)
+    public double? Uv       { get; set; }  // UV index (firmware >= 4.41a, tele key "uv", only when the station measures it)
 
     // ── KISS/TCP transport extras (only the KISS RX path fills these) ────────
 

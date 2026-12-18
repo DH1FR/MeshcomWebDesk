@@ -2177,6 +2177,7 @@ public partial class MeshcomUdpService : BackgroundService, IMeshcomSender, IMes
             double? temp2    = null;
             double? humidity = null;
             double? pressure = null;
+            double? uv       = null;
             if (isTelemetry)
             {
                 // The firmware always includes temp1/temp2/hum in the tele JSON and uses 0 for "no
@@ -2198,6 +2199,11 @@ public partial class MeshcomUdpService : BackgroundService, IMeshcomSender, IMes
                 else if (!string.Equals(srcType, "lora", StringComparison.OrdinalIgnoreCase) &&
                          root.TryGetProperty("qfe", out var qfe) && qfe.ValueKind == JsonValueKind.Number && IsPlausiblePressure(qfe.GetDouble()))
                     pressure = qfe.GetDouble();
+
+                // UV index: the key is only present when the station has a UV sensor (firmware >= 4.41a,
+                // "lora" shape). The firmware itself accepts 0..20 only; 0 is a valid reading (night).
+                if (root.TryGetProperty("uv", out var uvEl) && uvEl.ValueKind == JsonValueKind.Number && uvEl.GetDouble() is >= 0 and <= 20)
+                    uv = uvEl.GetDouble();
             }
 
             return new MeshcomMessage
@@ -2233,6 +2239,7 @@ public partial class MeshcomUdpService : BackgroundService, IMeshcomSender, IMes
                 Temp2            = temp2,
                 Humidity         = humidity,
                 Pressure         = pressure,
+                Uv               = uv,
             };
         }
         catch (JsonException ex)

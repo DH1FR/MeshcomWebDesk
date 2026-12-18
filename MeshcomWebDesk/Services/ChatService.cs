@@ -1600,6 +1600,10 @@ public class ChatService
         RecordRelaySightings(message);
         try { OnPacketHeard?.Invoke(message); } catch { /* a faulty subscriber must not break packet handling */ }
         bool mhChanged = false;
+        // Sensor values arrive as a tele packet (ext-UDP) or inside a position frame's comment (KISS: /T= /H= /P= /S=).
+        bool carriesSensors = message.IsTelemetry ||
+            (message.IsPositionBeacon && (message.Temp1.HasValue || message.Temp2.HasValue || message.Humidity.HasValue ||
+                                          message.Pressure.HasValue || message.Uv.HasValue));
         state.MhList.AddOrUpdate(
             message.From,
             _ =>
@@ -1634,11 +1638,12 @@ public class ChatService
                     LastSrcType          = message.SrcType,
                     DirectLinkConfirmed  = (message.IsAck || (!message.IsPositionBeacon && !message.IsTelemetry))
                                            && message.RelayPath == null,
-                    Temp1             = message.IsTelemetry ? message.Temp1     : null,
-                    Temp2             = message.IsTelemetry ? message.Temp2     : null,
-                    Humidity          = message.IsTelemetry ? message.Humidity  : null,
-                    Pressure          = message.IsTelemetry ? message.Pressure  : null,
-                    LastTelemetryTime = message.IsTelemetry ? message.Timestamp : null,
+                    Temp1             = carriesSensors ? message.Temp1     : null,
+                    Temp2             = carriesSensors ? message.Temp2     : null,
+                    Humidity          = carriesSensors ? message.Humidity  : null,
+                    Pressure          = carriesSensors ? message.Pressure  : null,
+                    Uv                = carriesSensors ? message.Uv        : null,
+                    LastTelemetryTime = carriesSensors ? message.Timestamp : null,
                 };
                 if (message.RelayPath is not null)
                     RecordRelayPath(created, message.RelayPath, message.Timestamp);
@@ -1704,12 +1709,13 @@ public class ChatService
                     s.LastPositionTime = message.Timestamp;
                     mhChanged = true;
                 }
-                if (message.IsTelemetry)
+                if (carriesSensors)
                 {
                     if (message.Temp1.HasValue)    s.Temp1    = message.Temp1;
                     if (message.Temp2.HasValue)    s.Temp2    = message.Temp2;
                     if (message.Humidity.HasValue)  s.Humidity = message.Humidity;
                     if (message.Pressure.HasValue)  s.Pressure = message.Pressure;
+                    if (message.Uv.HasValue)        s.Uv       = message.Uv;
                     s.LastTelemetryTime = message.Timestamp;
                     mhChanged = true;
                 }

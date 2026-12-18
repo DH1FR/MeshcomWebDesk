@@ -148,6 +148,7 @@ public sealed class DatabaseSetupService
                         temp2              FLOAT,
                         humidity           FLOAT,
                         pressure           FLOAT,
+                        uv                 FLOAT,
                         is_outgoing        TINYINT(1)    NOT NULL DEFAULT 0,
                         is_position_beacon TINYINT(1)    NOT NULL DEFAULT 0,
                         is_telemetry       TINYINT(1)    NOT NULL DEFAULT 0,
@@ -188,6 +189,7 @@ public sealed class DatabaseSetupService
             ("temp2",    "FLOAT"),
             ("humidity", "FLOAT"),
             ("pressure", "FLOAT"),
+            ("uv",       "FLOAT"),
         };
 
         foreach (var (col, colDef) in newColumns)

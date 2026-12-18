@@ -382,6 +382,7 @@
                     temp2     = s.Temp2,
                     humidity  = s.Humidity,
                     pressure  = s.Pressure,
+                    uv        = s.Uv,
                     telemMins = s.LastTelemetryTime.HasValue
                         ? (int)(DateTime.UtcNow - s.LastTelemetryTime.Value).TotalMinutes
                         : (int?)null,
@@ -532,6 +533,7 @@
         var ownTemp2     = status.OwnTemp2     ?? ownMh?.Temp2;
         var ownHumidity  = status.OwnHumidity  ?? ownMh?.Humidity;
         var ownPressure  = status.OwnPressure  ?? ownMh?.Pressure;
+        var ownUv        = ownMh?.Uv;
         var ownTelemTime = status.OwnTelemetrySentTime ?? ownMh?.LastTelemetryTime;
 
         var ownInfo = new
@@ -551,6 +553,7 @@
             temp2      = ownTemp2,
             humidity   = ownHumidity,
             pressure   = ownPressure,
+            uv         = ownUv,
             telemMins  = ownTelemTime.HasValue
                 ? (int)(DateTime.UtcNow - ownTelemTime.Value).TotalMinutes
                 : (int?)null,

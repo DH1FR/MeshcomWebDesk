@@ -199,12 +199,13 @@ window.meshcomMap = (function () {
             commentLine = '<br><span style="font-size:11px;color:#c8d8e8;font-style:italic">' + esc(cc) + '</span>';
         }
         var telemLine = '';
-        if (s.temp != null || s.temp2 != null || s.humidity != null || s.pressure != null) {
+        if (s.temp != null || s.temp2 != null || s.humidity != null || s.pressure != null || s.uv != null) {
             telemLine = '<br><span style="font-size:11px;color:#c8d8e8">';
             if (s.temp     != null) telemLine += '🌡️ ' + s.temp.toFixed(1) + '°C';
             if (s.temp2    != null) telemLine += (s.temp != null ? '&nbsp;&nbsp;' : '') + '🌡️₂ ' + s.temp2.toFixed(1) + '°C';
             if (s.humidity != null) telemLine += (s.temp != null || s.temp2 != null ? '&nbsp;&nbsp;' : '') + '💧 ' + s.humidity.toFixed(0) + '%';
             if (s.pressure != null) telemLine += '<br>🧭 ' + s.pressure.toFixed(1) + ' hPa';
+            if (s.uv       != null) telemLine += '<br>☀️ UV ' + s.uv.toFixed(1);
             telemLine += '</span>';
             if (s.telemMins != null) {
                 telemLine += '<br><span style="font-size:10px;color:#6e7681">⏱ ' + formatAge(s.telemMins) + '</span>';
@@ -246,12 +247,13 @@ window.meshcomMap = (function () {
             ownPopup += '<br>RSSI: ' + info.rssi + ' dBm';
             if (info.snr != null) ownPopup += ' / SNR: ' + info.snr.toFixed(1) + ' dB';
         }
-        if (info.temp != null || info.temp2 != null || info.humidity != null || info.pressure != null) {
+        if (info.temp != null || info.temp2 != null || info.humidity != null || info.pressure != null || info.uv != null) {
             ownPopup += '<br><span style="font-size:11px;color:#c8d8e8">';
             if (info.temp     != null) ownPopup += '🌡️ ' + info.temp.toFixed(1) + '°C';
             if (info.temp2    != null) ownPopup += (info.temp != null ? '&nbsp;&nbsp;' : '') + '🌡️₂ ' + info.temp2.toFixed(1) + '°C';
             if (info.humidity != null) ownPopup += (info.temp != null || info.temp2 != null ? '&nbsp;&nbsp;' : '') + '💧 ' + info.humidity.toFixed(0) + '%';
             if (info.pressure != null) ownPopup += '<br>🧭 ' + info.pressure.toFixed(1) + ' hPa';
+            if (info.uv       != null) ownPopup += '<br>☀️ UV ' + info.uv.toFixed(1);
             ownPopup += '</span>';
             if (info.telemMins != null)
                 ownPopup += '<br><span style="font-size:10px;color:#6e7681">⏱ ' + formatAge(info.telemMins) + '</span>';
