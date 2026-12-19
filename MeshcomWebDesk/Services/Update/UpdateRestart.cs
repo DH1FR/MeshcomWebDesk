@@ -113,6 +113,44 @@ internal static class UpdateRestart
         Environment.Exit(RestartExitCode);
     }
 
+    /// <summary>
+    /// Restarts on request (Restart button): stops the host gracefully so data is saved, ends with the restart
+    /// exit code and lets the supervisor (Docker restart policy, systemd, Windows service) or a relaunch helper
+    /// start the process again. A watchdog forces the exit if the shutdown hangs.
+    /// </summary>
+    public static void RestartGracefully(InstallInfo info, IHostApplicationLifetime lifetime)
+    {
+        try
+        {
+            switch (info.Mode)
+            {
+                case InstallMode.WindowsService:
+                    SpawnShell($"ping -n 15 127.0.0.1 >nul & sc start {WindowsServiceName}");
+                    break;
+                case InstallMode.Systemd:
+                case InstallMode.Docker:
+                    break;   // the supervisor restarts us because of the non-zero exit code
+                default:
+                    SpawnRelaunch(info.ExePath, delaySeconds: 10);
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "Restart: could not schedule restart helper");
+        }
+
+        Environment.ExitCode = RestartExitCode;
+        lifetime.StopApplication();
+
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(TimeSpan.FromSeconds(25));
+            Log.CloseAndFlush();
+            Environment.Exit(RestartExitCode);
+        });
+    }
+
     private static void SpawnShell(string command)
     {
         var psi = new ProcessStartInfo("cmd.exe", "/c " + command)
@@ -123,12 +161,12 @@ internal static class UpdateRestart
         Process.Start(psi);
     }
 
-    private static void SpawnRelaunch(string exePath)
+    private static void SpawnRelaunch(string exePath, int delaySeconds = 3)
     {
         ProcessStartInfo psi;
         if (OperatingSystem.IsWindows())
         {
-            psi = new ProcessStartInfo("cmd.exe", $"/c ping -n 4 127.0.0.1 >nul & start \"\" \"{exePath}\"")
+            psi = new ProcessStartInfo("cmd.exe", $"/c ping -n {delaySeconds + 1} 127.0.0.1 >nul & start \"\" \"{exePath}\"")
             {
                 UseShellExecute = false,
                 CreateNoWindow  = true,
@@ -143,7 +181,7 @@ internal static class UpdateRestart
                 WorkingDirectory = Path.GetDirectoryName(exePath)!
             };
             psi.ArgumentList.Add("-c");
-            psi.ArgumentList.Add($"(sleep 3; exec \"{exePath}\") >/dev/null 2>&1 &");
+            psi.ArgumentList.Add($"(sleep {delaySeconds}; exec \"{exePath}\") >/dev/null 2>&1 &");
         }
         Process.Start(psi);
     }

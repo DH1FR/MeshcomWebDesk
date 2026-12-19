@@ -1727,6 +1727,18 @@
     "showing the last": "se muestran las últimas",
     "File is very large, only the last 64 MB are searched.": "El archivo es muy grande, solo se buscan los últimos 64 MB.",
     "No matching entries.": "Sin entradas coincidentes.",
-    "File cannot be read.": "No se puede leer el archivo."
+    "File cannot be read.": "No se puede leer el archivo.",
+    "Restart": "Reinicio",
+    "Restart WebDesk": "Reiniciar WebDesk",
+    "WebDesk is restarting … the page reloads by itself afterwards (this can take a minute).": "WebDesk se está reiniciando … la página se recarga sola después (puede tardar un minuto).",
+    "A restart by click is not available for a development run.": "En una ejecución de desarrollo no se puede reiniciar con un clic.",
+    "For security reasons a restart can only be triggered on the machine itself (localhost).": "Por motivos de seguridad, el reinicio solo se puede activar en el propio equipo (localhost).",
+    "The container exits and Docker starts it again automatically (restart policy “unless-stopped” or “always” required).": "El contenedor se cierra y Docker lo vuelve a iniciar automáticamente (se requiere la política de reinicio «unless-stopped» o «always»).",
+    "WebDesk shuts down and starts again. Settings and data are kept.": "WebDesk se cierra y se inicia de nuevo. Los ajustes y datos se conservan.",
+    "Restart WebDesk now? The connection to the node is interrupted briefly.": "¿Reiniciar WebDesk ahora? La conexión con el nodo se interrumpe brevemente.",
+    "An update is running – please try again afterwards.": "Hay una actualización en curso – inténtalo de nuevo después.",
+    "Restart not allowed (only on the machine itself).": "Reinicio no permitido (solo en el propio equipo).",
+    "Not possible for a development run.": "No es posible en una ejecución de desarrollo.",
+    "The restart could not be triggered ({0}).": "No se pudo iniciar el reinicio ({0})."
   }
 }
