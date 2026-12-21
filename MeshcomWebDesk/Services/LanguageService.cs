@@ -149,16 +149,27 @@ public class LanguageService
     }
 
     /// <summary>
-    /// Builds a translation file for <paramref name="code"/> containing every English text seen so far
-    /// plus all keys already present in that language; untranslated values are empty (= English fallback).
+    /// True when <paramref name="code"/> can be used as a file-backed language code ("nl", "pt-br");
+    /// "de" and "en" are built in and therefore not valid.
+    /// </summary>
+    public static bool IsValidLanguageCode(string? code) =>
+        code is not null && CodePattern.IsMatch(code) && code is not ("de" or "en");
+
+    /// <summary>
+    /// Builds a translation file for <paramref name="code"/> containing every English text of the application
+    /// (all keys of every loaded language plus every text requested so far) and the translations already present
+    /// in that language; untranslated values are empty (= English fallback).
     /// </summary>
     public string ExportTemplate(string code)
     {
         _languages.TryGetValue(code, out var existing);
-        var keys = new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var k in _seen.Keys) keys[k] = existing is not null && existing.Strings.TryGetValue(k, out var v) ? v : "";
+        // Ordinal, not case-insensitive: keys such as "All" and "all" are different texts.
+        var keys = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        foreach (var k in _seen.Keys) keys[k] = "";
+        foreach (var lang in _languages.Values)
+            foreach (var k in lang.Strings.Keys) keys.TryAdd(k, "");
         if (existing is not null)
-            foreach (var kv in existing.Strings) keys.TryAdd(kv.Key, kv.Value);
+            foreach (var kv in existing.Strings) keys[kv.Key] = kv.Value;
 
         var obj = new Dictionary<string, object>
         {

@@ -9,7 +9,7 @@ Oben in der Menüleiste erreichst du alle Bereiche von WebDesk:
 | **Karte** | Live-Karte der Stationen |
 | **Verläufe** | Liniendiagramme der Messwerte (siehe unten) |
 | **Web** | Web-Seiten deiner Wahl, eingebettet in WebDesk (nur sichtbar, wenn mindestens eine eingerichtet ist, siehe unten) |
-| **NET Console** | Kommandozeile des Nodes im Browser (nur sichtbar, wenn in den Einstellungen eingeschaltet, siehe [Wartung](10-maintenance.md)) |
+| **Console** | Kommandozeile des Nodes im Browser (nur sichtbar, wenn in den Einstellungen eingeschaltet, siehe [Wartung](10-maintenance.md)) |
 | **Einstellungen** | Alle Einstellungen im Browser |
 | **Löschen** | Löscht alle gespeicherten Chats, Monitor-Einträge und die MH-Liste (mit Rückfrage) |
 | **Über** | Version, Links, Aktualisieren und Sicherungen |

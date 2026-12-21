@@ -42,7 +42,7 @@ Your settings stay unchanged.
 
 ## Console: operating the node directly
 
-The **NET Console** page (`/telnet`) gives you the node's command line in the browser. It appears in the menu bar once you
+The **Console** page (`/telnet`) gives you the node's command line in the browser. It appears in the menu bar once you
 switch the console on under **Settings → Connection → Console**. There you also choose the way:
 
 - **TLS console:** over the network, encrypted. Handy when the node cannot be reached over USB (e.g. outdoors). It needs firmware
@@ -63,7 +63,13 @@ so they survive a page reload. The same command sent twice in a row is listed on
 ### Command helper
 
 The **Commands** button in the console opens the **command helper**. It shows the node's commands as cards, grouped by topic
-(LoRa, System, Netzwerk, Debug, GPS, Sensoren, Telemetrie – the group names are always shown in German). This way you change values without knowing the commands by heart:
+(LoRa, identity, display & sound, GPS, mesh & routing, WLAN & IP, services, sensors and more). This way you change values without knowing the commands by heart. To find what you need among the many commands:
+
+- **Search field:** type part of the name or description (e.g. `kiss`, `wifi`, `bl`). Only the matching commands remain and the groups with hits open.
+- **Groups** are collapsed and show how many commands they hold. A click on the group bar at the top jumps to the group; the browser remembers which ones are open. **Expand all / Collapse all** acts on all groups.
+- **Favorites:** the **☆** on a card pins the command in the **Favorites** block at the very top (click again to remove it). The browser remembers them, so they apply per browser and computer.
+- **Only what the node reports** hides every command whose value the node has not reported yet.
+- **Queries & actions** (e.g. `info`, `lora`, `wifistat`) are buttons at the top. Rarely needed debug and telemetry-format commands are in the **Debug & expert** group.
 
 - **Switches** (on/off), **number fields** with unit and limits, **drop-down lists**, **text fields** and **actions** that do
   something right away. Dangerous actions such as reboot or OTA ask first.

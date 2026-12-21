@@ -10,54 +10,137 @@
 @inject LanguageService Loc
 @implements IDisposable
 
-<PageTitle>🎛️ Command Helper – MeshCom WebDesk</PageTitle>
+<PageTitle>🎛️ @Loc.T("Befehle", "Commands") – MeshCom WebDesk</PageTitle>
 
 <div class="cch-page">
 
-    @* ── Header ── *@
-    <div class="cch-header">
-        <span class="cch-title">🎛️ @Loc.T("Console Command Helper", "Console Command Helper")</span>
-        <div class="cch-header-actions">
+    <PageHeader Icon="🎛️" Title="@Loc.T("Befehle", "Commands")">
+        <Status>
             @if (!CmdHelper.IsConnected)
             {
-                <span class="cch-badge-disconnected">⚠ @Loc.T("Nicht verbunden", "Not connected")</span>
+                <span class="status-badge status-badge-err">○ @Loc.T("Nicht verbunden", "Not connected")</span>
             }
-            else if (CmdHelper.LastRefresh.HasValue)
+            else
             {
-                <span class="cch-last-refresh">@Loc.T("Zuletzt", "Last") @CmdHelper.LastRefresh.Value.ToString("HH:mm:ss")</span>
+                <span class="status-badge status-badge-ok">● @Loc.T("Verbunden", "Connected")</span>
+                @if (CmdHelper.LastRefresh.HasValue)
+                {
+                    <span class="cch-last-refresh">@Loc.T("Zuletzt", "Last") @CmdHelper.LastRefresh.Value.ToString("HH:mm:ss")</span>
+                }
             }
-            <button class="cch-btn cch-btn-primary" @onclick="RefreshAsync" disabled="@(!CmdHelper.IsConnected)">
-                🔄 <span class="cch-btn-label">@Loc.T("Status abrufen", "Refresh")</span>
+        </Status>
+        <ChildContent>
+            <div class="tb-group">
+                <button class="btn-primary btn-sm" @onclick="RefreshAsync" disabled="@(!CmdHelper.IsConnected)"
+                        title="@Loc.T("Alle Werte vom Node neu abrufen", "Query all values from the node again")">
+                    🔄 <span class="btn-label">@Loc.T("Status abrufen", "Refresh")</span>
+                </button>
+            </div>
+            <span class="tb-sep"></span>
+            <div class="tb-group">
+                <button class="btn-action btn-sm" @onclick="ShowMhAsync" disabled="@(!CmdHelper.IsConnected)"
+                        title="@Loc.T("MHeard-Liste anzeigen", "Show MHeard list")">
+                    📋 <span class="btn-label">MH</span>
+                </button>
+                <button class="btn-action btn-sm" @onclick="ShowHelpAsync" disabled="@(!CmdHelper.IsConnected)"
+                        title="@Loc.T("Hilfe anzeigen (--help)", "Show help (--help)")">
+                    ❓ <span class="btn-label">@Loc.T("Hilfe", "Help")</span>
+                </button>
+            </div>
+            <span class="tb-sep"></span>
+            <div class="tb-group">
+                <a class="btn-action btn-sm" href="/telnet" title="@Loc.T("Zur Console (Kommandozeile des Nodes)", "To the console (the node's command line)")">
+                    🖥️ <span class="btn-label">Console</span>
+                </a>
+            </div>
+        </ChildContent>
+    </PageHeader>
+
+    @{ var sections = Sections().ToList(); }
+
+    @* ── Search, filter and jump chips ── *@
+    <div class="cch-filterbar">
+        <div class="cch-filter-row">
+            <input class="cch-search" type="search" @bind="_search" @bind:event="oninput"
+                   placeholder="@Loc.T("Befehl suchen … (z. B. kiss, wifi, bl)", "Search command … (e.g. kiss, wifi, bl)")"
+                   autocomplete="off" spellcheck="false" aria-label="@Loc.T("Befehl suchen", "Search command")" />
+            <label class="cch-only" title="@Loc.T("Blendet alle Befehle aus, deren Wert der Node noch nicht gemeldet hat", "Hides every command whose value the node has not reported yet")">
+                <input type="checkbox" @bind="_onlyKnown" /> @Loc.T("Nur was der Node meldet", "Only what the node reports")
+            </label>
+            <button type="button" class="btn-action btn-sm" @onclick="ToggleAllGroups" disabled="@(_search.Length > 0)">
+                @(AnyOpen ? Loc.T("▲ Alle zuklappen", "▲ Collapse all") : Loc.T("▼ Alle aufklappen", "▼ Expand all"))
             </button>
-            <button class="cch-btn" @onclick="ShowMhAsync" disabled="@(!CmdHelper.IsConnected)"
-                    title="@Loc.T("MHeard-Liste anzeigen", "Show MHeard list")">
-                📋 <span class="cch-btn-label">MH</span>
-            </button>
-            <button class="cch-btn" @onclick="ShowHelpAsync" disabled="@(!CmdHelper.IsConnected)">
-                ❓ <span class="cch-btn-label">@Loc.T("Hilfe", "Help")</span>
-            </button>
-            <a class="cch-btn" href="/telnet">
-                🖥️ <span class="cch-btn-label">Console</span>
-            </a>
+        </div>
+        <div class="cch-chips">
+            @foreach (var s in sections)
+            {
+                if (s.Cmds.Count == 0) continue;
+                <button type="button" class="cch-chip @(s.Open ? "cch-chip-open" : "")" @onclick="() => JumpToAsync(s)">
+                    @s.Icon @s.Label <span class="cch-chip-count">@s.Cmds.Count</span>
+                </button>
+            }
         </div>
     </div>
 
     <div class="cch-scroll">
 
-        @* ── Gruppen ── *@
-        @foreach (var group in Groups)
+        @* ── Queries and actions: harmless commands as buttons instead of cards ── *@
+        @{ var strip = StripActions().ToList(); }
+        @if (strip.Count > 0)
         {
-            var cmds = GroupCommands(group).ToList();
-            if (!cmds.Any()) continue;
-            <details class="cch-group" open>
-                <summary class="cch-group-title">
-                    <span class="cch-group-icon">@GroupIcon(group)</span>
-                    <span>@Loc.T(group.ToString(), group.ToString())</span>
-                    <span class="cch-group-count">@cmds.Count</span>
-                </summary>
+            <div class="cch-actions-strip">
+                <span class="cch-actions-title">⚡ @Loc.T("Abfragen & Aktionen", "Queries & actions")</span>
+                @foreach (var cmd in strip)
+                {
+                    <button type="button" class="btn-action btn-sm" title="@Desc(cmd)" disabled="@(!CmdHelper.IsConnected)"
+                            @onclick="() => SendActionAsync(cmd)">▶ @cmd.Name</button>
+                }
+            </div>
+        }
 
+        @if ((_search.Trim().Length > 0 || _onlyKnown) && sections.All(s => s.Cmds.Count == 0))
+        {
+            @if (_search.Trim().Length > 0)
+            {
+                <div class="cch-nomatch">@Loc.TF("Kein Befehl gefunden für „{0}“.", "No command found for “{0}”.", _search.Trim())</div>
+            }
+            else
+            {
+                <div class="cch-nomatch">@Loc.T("Der Node hat noch keine Werte gemeldet. Mit „Status abrufen“ lassen sie sich abholen.", "The node has not reported any values yet. “Refresh” fetches them.")</div>
+            }
+        }
+
+        @* ── Favorites first, then the groups ── *@
+        @foreach (var sec in sections)
+        {
+            if (sec.Cmds.Count == 0 && !sec.Fav) continue;
+            var open = sec.Open;
+            <section class="cch-group@(sec.Fav ? " cch-group-fav" : "")" id="cch-g-@sec.Id">
+                @if (sec.Fav)
+                {
+                    <div class="cch-group-title cch-group-title-static">
+                        <span class="cch-group-icon">@sec.Icon</span>
+                        <span>@sec.Label</span>
+                        <span class="cch-group-count">@sec.Cmds.Count</span>
+                    </div>
+                }
+                else
+                {
+                    <button type="button" class="cch-group-title @(open ? "cch-group-title-open" : "")"
+                            aria-expanded="@(open ? "true" : "false")" @onclick="() => ToggleGroup(sec.Group!.Value)">
+                        <span class="cch-group-icon">@sec.Icon</span>
+                        <span>@sec.Label</span>
+                        <span class="cch-group-count">@sec.Cmds.Count</span>
+                    </button>
+                }
+                @if (open && sec.Cmds.Count == 0)
+                {
+                    <div class="cch-fav-hint">☆ @Loc.T("Mit dem Stern an einer Karte pinnen Sie einen Befehl hierher – für alles, was Sie oft brauchen.", "Click the star on a command card to pin it here – for everything you use often.")</div>
+                }
+                @if (open)
+                {
                 <div class="cch-grid">
-                    @foreach (var cmd in cmds)
+                    @foreach (var cmd in sec.Cmds)
                     {
                         var curVal = CmdHelper.CurrentValues.TryGetValue(cmd.Name, out var v) ? v : null;
                         var batteryPercent = cmd.Name.Equals("proz", StringComparison.OrdinalIgnoreCase)
@@ -65,6 +148,9 @@
                             : null;
                         <div class="cch-card @(cmd.Type == ConsoleCommandType.Toggle ? (IsActive(cmd.Name) ? "cch-card-on" : "cch-card-off") : "")">
                             <div class="cch-card-top">
+                                <button type="button" class="cch-fav @(IsFav(cmd) ? "cch-fav-on" : "")" @onclick="() => ToggleFavAsync(cmd)"
+                                        aria-pressed="@(IsFav(cmd) ? "true" : "false")"
+                                        title="@(IsFav(cmd) ? Loc.T("Aus den Favoriten entfernen", "Remove from favorites") : Loc.T("Zu den Favoriten hinzufügen", "Add to favorites"))">@(IsFav(cmd) ? "★" : "☆")</button>
                                 <code class="cch-cmd-name">--@cmd.Name</code>
                                 @if (curVal == "?")
                                 {
@@ -80,12 +166,12 @@
                                 }
                             </div>
                             <div class="cch-card-desc">
-                                @cmd.Description@(!string.IsNullOrEmpty(cmd.Unit) ? $" [{cmd.Unit}]" : "")
+                                @Desc(cmd)@(!string.IsNullOrEmpty(cmd.Unit) ? $" [{cmd.Unit}]" : "")
                             </div>
                             @if (batteryPercent.HasValue)
                             {
-                                <div class="cch-batt-wrap" title="@($"Batterie: {batteryPercent.Value}%")">
-                                    <div class="cch-batt-bar" role="img" aria-label="@($"Batterie {batteryPercent.Value} Prozent")">
+                                <div class="cch-batt-wrap" title="@Loc.TF("Batterie: {0}%", "Battery: {0}%", batteryPercent.Value)">
+                                    <div class="cch-batt-bar" role="img" aria-label="@Loc.TF("Batterie {0} Prozent", "Battery {0} percent", batteryPercent.Value)">
                                         <div class="cch-batt-fill @BatteryFillClass(batteryPercent.Value)" style="width:@($"{batteryPercent.Value}%")"></div>
                                     </div>
                                 </div>
@@ -131,7 +217,7 @@
                                             <div class="cch-input-row">
                                                 <input class="cch-input" type="text"
                                                        @bind="_extraValues[cmd.Name]"
-                                                       placeholder="@cmd.ExtraTextPlaceholder" />
+                                                       placeholder="@Loc.T(cmd.ExtraTextPlaceholder, cmd.ExtraTextPlaceholderEn ?? cmd.ExtraTextPlaceholder)" />
                                                 <button class="cch-send-btn"
                                                         @onclick="() => SendExtraValueAsync(cmd)"
                                                         disabled="@(!CmdHelper.IsConnected || string.IsNullOrWhiteSpace(_extraValues.GetValueOrDefault(cmd.Name)))">✓</button>
@@ -167,7 +253,7 @@
                                         <div class="cch-input-row">
                                             <input class="cch-input" type="@(cmd.IsPassword ? "password" : "text")"
                                                    @bind="_editValues[cmd.Name]"
-                                                   placeholder="@cmd.Description" />
+                                                   placeholder="@Desc(cmd)" />
                                             @if (cmd.SuggestLocalIp)
                                             {
                                                 <div class="cch-ip-picker">
@@ -208,7 +294,8 @@
                         </div>
                     }
                 </div>
-            </details>
+                }
+            </section>
         }
     </div>
 
@@ -218,19 +305,18 @@
         <SpectrumChart Scan="CmdHelper.SpectrumScan" TxFreqMhz="@GetTxFreqMhz()" />
     }
 
-    @* ── Bestätigungs-Dialog ── *@
+    @* ── Confirmation ── *@
     @if (_confirmCmd is not null)
     {
-        <div class="cch-overlay" @onclick="() => _confirmCmd = null">
-            <div class="cch-dialog" @onclick:stopPropagation>
-                <div class="cch-dialog-title">@Loc.T("Befehl wirklich senden?", "Really send command?")</div>
-                <code class="cch-dialog-cmd">--@_confirmCmd.Name</code>
-                <div class="cch-dialog-actions">
-                    <button class="cch-action-btn cch-action-btn-danger" @onclick="ConfirmSendAsync">✓ @Loc.T("Ja, senden", "Yes, send")</button>
-                    <button class="cch-action-btn" @onclick="() => _confirmCmd = null">✕ @Loc.T("Abbrechen", "Cancel")</button>
-                </div>
-            </div>
-        </div>
+        <Dialog Title="@Loc.T("Befehl wirklich senden?", "Really send command?")" Icon="⚠" Size="sm" OnClose="() => _confirmCmd = null">
+            <ChildContent>
+                <p class="dlg-text"><code class="dlg-cmd">--@_confirmCmd.Name</code></p>
+            </ChildContent>
+            <Footer>
+                <button class="btn-danger btn-sm" @onclick="ConfirmSendAsync">✓ @Loc.T("Ja, senden", "Yes, send")</button>
+                <button class="btn-action btn-sm" @onclick="() => _confirmCmd = null">@Loc.T("Abbrechen", "Cancel")</button>
+            </Footer>
+        </Dialog>
     }
 
     @* ── Toast ── *@
@@ -239,133 +325,14 @@
         <div class="cch-toast @(_toastIsError ? "cch-toast-error" : "")">@_toast</div>
     }
 
-    @* ── MH Popup ── *@
     @if (_showMh)
     {
-        <div class="cch-overlay" @onclick="() => _showMh = false">
-            <div class="mh-panel" @onclick:stopPropagation>
-                <div class="mh-header">
-                    <span>📋 MHeard</span>
-                    <button class="cch-console-close" @onclick="() => _showMh = false">✕</button>
-                </div>
-                @if (_mhEntries.Count == 0)
-                {
-                    <div class="mh-empty">@Loc.T("Warte auf Daten…", "Waiting for data…")</div>
-                }
-                else
-                {
-                    <div class="mh-table-wrap">
-                        <table class="mh-table">
-                            <thead>
-                                <tr>
-                                    <th>Call</th>
-                                    <th>@Loc.T("Datum", "Date")</th>
-                                    <th>@Loc.T("Zeit", "Time")</th>
-                                    <th>@Loc.T("Typ", "Type")</th>
-                                    <th>Hardware</th>
-                                    <th>Mod</th>
-                                    <th>RSSI</th>
-                                    <th>SNR</th>
-                                    <th>@Loc.T("Entf.", "Dist")</th>
-                                    <th>PL</th>
-                                    <th>M</th>
-                                    <th>NC</th>
-                                    @if (_mhEntries.Any(x => x.Role != ""))
-                                    {
-                                        <th>@Loc.T("Alter", "Age")</th>
-                                        <th title="@Loc.T("Rolle: N=Node, R=Relay", "Role: N=node, R=relay")">@Loc.T("Rolle", "Role")</th>
-                                        <th title="@Loc.T("Bidirektionale Nachbarn", "Bidirectional neighbours")">NB</th>
-                                        <th title="Gateway">GW</th>
-                                    }
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var e in _mhEntries)
-                                {
-                                    <tr>
-                                        <td class="mh-call">@e.Call</td>
-                                        <td>@e.Date</td>
-                                        <td>@e.Time</td>
-                                        <td><span class="mh-typ mh-typ-@e.Typ.ToLowerInvariant()">@e.Typ</span></td>
-                                        <td class="mh-hw">@e.Hardware</td>
-                                        <td>@e.Mod</td>
-                                        <td class="@MhParser.RssiClass(e.Rssi)">@e.Rssi</td>
-                                        <td>@e.Snr</td>
-                                        <td>@e.Dist</td>
-                                        <td>@e.Pl</td>
-                                        <td>@e.M</td>
-                                        <td>@e.Nc</td>
-                                        @if (e.Role != "")
-                                        {
-                                            <td>@e.Age</td>
-                                            <td>@e.Role</td>
-                                            <td>@e.Nb</td>
-                                            <td>@e.Gw</td>
-                                        }
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                    </div>
-                }
-            </div>
-        </div>
+        <MhHeardDialog Entries="_mhEntries" OnClose="() => _showMh = false" />
     }
 
-    @* ── Help Popup ── *@
     @if (_showHelp)
     {
-        <div class="cch-overlay" @onclick="() => _showHelp = false">
-            <div class="cch-console-panel cch-help-panel" @onclick:stopPropagation>
-                <div class="cch-console-header">
-                    <span>❓ --help</span>
-                    <button class="cch-console-close" @onclick="() => _showHelp = false">✕</button>
-                </div>
-                <div class="cch-console-lines">
-                    @if (_helpDisplayLines.Count == 0)
-                    {
-                        <div class="cch-console-line cch-help-waiting">@Loc.T("Warte auf Antwort…", "Waiting for response…")</div>
-                    }
-                    @foreach (var line in _helpDisplayLines)
-                    {
-                        <div class="cch-console-line">@line</div>
-                    }
-                </div>
-            </div>
-        </div>
-    }
-
-    @* ── Mini Console Popup ── *@
-    @if (_showConsole)
-    {
-        <div class="cch-overlay" @onclick="() => _showConsole = false">
-            <div class="cch-console-panel" @onclick:stopPropagation>
-                <div class="cch-console-header">
-                    <span>🖥️ Console</span>
-                    @if (!CmdHelper.IsConnected)
-                    {
-                        <span class="cch-badge-disconnected">⚠ @Loc.T("Nicht verbunden", "Not connected")</span>
-                    }
-                    <button class="cch-console-close" @onclick="() => _showConsole = false">✕</button>
-                </div>
-                <div class="cch-console-lines" @ref="_consoleEnd">
-                    @foreach (var line in ConsoleLines)
-                    {
-                        <div class="cch-console-line">@line</div>
-                    }
-                </div>
-                <div class="cch-console-input-row">
-                    <input class="cch-input cch-console-input"
-                           @bind="_consoleLine"
-                           @bind:event="oninput"
-                           @onkeydown="ConsoleKeyDown"
-                           placeholder="Befehl eingeben…"
-                           disabled="@(!CmdHelper.IsConnected)" />
-                    <button class="cch-send-btn" @onclick="ConsoleSend"
-                            disabled="@(!CmdHelper.IsConnected || string.IsNullOrWhiteSpace(_consoleLine))">▶</button>
-                </div>
-            </div>
-        </div>
+        <ConsoleHelpDialog Lines="_helpDisplayLines" OnClose="() => _showHelp = false" />
     }
 
 </div>
@@ -374,15 +341,22 @@
     private static readonly ConsoleCommandGroup[] Groups =
         Enum.GetValues<ConsoleCommandGroup>();
 
+    // Search / filter / open groups (the open groups are remembered per browser)
+    private string _search = "";
+    private bool _onlyKnown;
+    private readonly HashSet<ConsoleCommandGroup> _open = [];
+    private readonly List<string> _fav = [];   // command names, in the order they were starred (remembered per browser)
+
+    /// <summary>One block of the page: the favorites or one group.</summary>
+    private sealed record Section(string Id, string Icon, string Label, List<ConsoleCommandDef> Cmds, bool Fav, ConsoleCommandGroup? Group, bool Open);
+    [Inject] private IJSRuntime JS { get; set; } = default!;
+
     private readonly Dictionary<string, string> _editValues = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, string> _extraValues = new(StringComparer.OrdinalIgnoreCase);
     private ConsoleCommandDef? _confirmCmd;
     private string _toast = string.Empty;
     private bool _toastIsError;
     private System.Threading.Timer? _toastTimer;
-    private bool _showConsole;
-    private string _consoleLine = string.Empty;
-    private ElementReference _consoleEnd;
     private string? _showIpPicker;
     private List<string> _localIps = [];
     private bool _showHelp;
@@ -392,16 +366,6 @@
     private int _mhFromLine;
     private List<MhEntry> _mhEntries = [];
     private bool _mhComplete;
-
-    private List<string> ConsoleLines
-    {
-        get
-        {
-            var svc = CmdHelper.ActiveConsolePublic;
-            if (svc is null) return [];
-            lock (svc.Lines) return [.. svc.Lines.TakeLast(200)];
-        }
-    }
 
     // ── Lifecycle ─────────────────────────────────────────────────────────
 
@@ -424,7 +388,10 @@
     {
         // First visit with a connected console: query the status once so the values are filled.
         if (firstRender)
+        {
+            await LoadOpenGroupsAsync();
             await CmdHelper.EnsureInitialRefreshAsync();
+        }
     }
 
     public void Dispose()
@@ -501,10 +468,158 @@
         ShowToast($"⚠ --{cmdName}: {errorText}", isError: true);
     }
 
-    // ── Helpers ───────────────────────────────────────────────────────────
+    // ── Search, filter, groups ────────────────────────────────────────────
 
-    private static IEnumerable<ConsoleCommandDef> GroupCommands(ConsoleCommandGroup group)
-        => ConsoleCommandDefinitions.All.Where(c => c.Group == group);
+    /// <summary>Harmless queries/actions (no confirmation): shown as buttons, not as cards.</summary>
+    private static bool IsStripAction(ConsoleCommandDef c) => c.Type == ConsoleCommandType.Action && !c.NeedsConfirm;
+
+    private bool Matches(ConsoleCommandDef c)
+    {
+        var q = _search.Trim().TrimStart('-').Trim();
+        if (q.Length == 0) return true;
+        return c.Name.Contains(q, StringComparison.OrdinalIgnoreCase)
+            || c.Description.Contains(q, StringComparison.OrdinalIgnoreCase)
+            || Desc(c).Contains(q, StringComparison.OrdinalIgnoreCase)
+            || (c.Unit?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false);
+    }
+
+    /// <summary>The description in the active language (German in the code, English as the key of the es/fr/it files).</summary>
+    private string Desc(ConsoleCommandDef c) => Loc.T(c.Description, c.DescriptionEn ?? c.Description);
+
+    private bool IsKnown(ConsoleCommandDef c) => CmdHelper.CurrentValues.ContainsKey(c.Name);
+
+    /// <summary>The cards of a group after search and the "only what the node reports" filter.</summary>
+    private IEnumerable<ConsoleCommandDef> Cards(ConsoleCommandGroup group)
+        => ConsoleCommandDefinitions.All.Where(c => c.Group == group && !IsStripAction(c) && Matches(c) && (!_onlyKnown || IsKnown(c)));
+
+    private IEnumerable<ConsoleCommandDef> StripActions()
+        => ConsoleCommandDefinitions.All.Where(c => IsStripAction(c) && Matches(c));
+
+    private bool IsFav(ConsoleCommandDef c) => _fav.Contains(c.Name, StringComparer.OrdinalIgnoreCase);
+
+    private async Task ToggleFavAsync(ConsoleCommandDef c)
+    {
+        var i = _fav.FindIndex(n => n.Equals(c.Name, StringComparison.OrdinalIgnoreCase));
+        if (i >= 0) _fav.RemoveAt(i); else _fav.Add(c.Name);
+        try { await JS.InvokeVoidAsync("cchUi.saveFav", System.Text.Json.JsonSerializer.Serialize(_fav)); }
+        catch { /* storage unavailable */ }
+    }
+
+    /// <summary>The page blocks: favorites on top (always there, as a hint, until the first star), then the groups.</summary>
+    private IEnumerable<Section> Sections()
+    {
+        var filtering = _search.Trim().Length > 0 || _onlyKnown;
+        var favs = _fav
+            .Select(n => ConsoleCommandDefinitions.All.FirstOrDefault(c => c.Name.Equals(n, StringComparison.OrdinalIgnoreCase)))
+            .Where(c => c is not null && !IsStripAction(c) && Matches(c) && (!_onlyKnown || IsKnown(c)))
+            .Select(c => c!)
+            .ToList();
+        if (favs.Count > 0 || (!filtering && _fav.Count == 0))
+            yield return new Section("fav", "⭐", Loc.T("Favoriten", "Favorites"), favs, true, null, true);
+
+        foreach (var g in Groups)
+            yield return new Section(g.ToString(), GroupIcon(g), GroupLabel(g), Cards(g).ToList(), false, g, IsOpen(g));
+    }
+
+    private async Task JumpToAsync(Section s)
+    {
+        if (s.Group is { } g)
+        {
+            _open.Add(g);
+            await SaveOpenGroupsAsync();
+        }
+        await InvokeAsync(StateHasChanged);
+        try { await JS.InvokeVoidAsync("cchUi.scrollTo", $"cch-g-{s.Id}"); }
+        catch { /* JS not ready */ }
+    }
+
+    /// <summary>While searching, every group with hits is open.</summary>
+    private bool IsOpen(ConsoleCommandGroup g) => _search.Trim().Length > 0 || _open.Contains(g);
+
+    private bool AnyOpen => _open.Count > 0;
+
+    private async Task ToggleGroup(ConsoleCommandGroup g)
+    {
+        if (_search.Trim().Length > 0) return;   // all groups with hits are open while searching
+        if (!_open.Remove(g)) _open.Add(g);
+        await SaveOpenGroupsAsync();
+    }
+
+    private async Task ToggleAllGroups()
+    {
+        if (AnyOpen) _open.Clear();
+        else foreach (var g in Groups) _open.Add(g);
+        await SaveOpenGroupsAsync();
+    }
+
+    private async Task SaveOpenGroupsAsync()
+    {
+        try { await JS.InvokeVoidAsync("cchUi.save", string.Join(',', _open)); }
+        catch { /* storage unavailable */ }
+    }
+
+    private async Task LoadOpenGroupsAsync()
+    {
+        try
+        {
+            var stored = await JS.InvokeAsync<string?>("cchUi.load");
+            if (stored is null)
+                _open.Add(ConsoleCommandGroup.LoRa);   // first visit: not an entirely closed page
+            else
+                foreach (var s in stored.Split(',', StringSplitOptions.RemoveEmptyEntries))
+                    if (Enum.TryParse<ConsoleCommandGroup>(s, out var g)) _open.Add(g);
+            var favJson = await JS.InvokeAsync<string?>("cchUi.loadFav");
+            if (!string.IsNullOrEmpty(favJson))
+            {
+                try { _fav.AddRange(System.Text.Json.JsonSerializer.Deserialize<List<string>>(favJson) ?? []); }
+                catch { /* corrupt storage → no favorites */ }
+            }
+            StateHasChanged();
+        }
+        catch { /* JS not ready */ }
+    }
+
+    private string GroupLabel(ConsoleCommandGroup g) => g switch
+    {
+        ConsoleCommandGroup.LoRa            => "LoRa",
+        ConsoleCommandGroup.Identitaet      => Loc.T("Identität & Info", "Identity & info"),
+        ConsoleCommandGroup.SpeicherZeit    => Loc.T("Speicher & Zeit", "Storage & time"),
+        ConsoleCommandGroup.AnzeigeTon      => Loc.T("Anzeige & Ton", "Display & sound"),
+        ConsoleCommandGroup.HardwareEnergie => Loc.T("Hardware & Energie", "Hardware & power"),
+        ConsoleCommandGroup.Update          => Loc.T("Update & Neustart", "Update & restart"),
+        ConsoleCommandGroup.GPS             => "GPS",
+        ConsoleCommandGroup.Mesh            => Loc.T("Mesh & Routing", "Mesh & routing"),
+        ConsoleCommandGroup.WlanIp          => Loc.T("WLAN & IP", "WLAN & IP"),
+        ConsoleCommandGroup.Dienste         => Loc.T("Dienste (Web, Console, UDP, KISS)", "Services (web, console, UDP, KISS)"),
+        ConsoleCommandGroup.Aprs            => Loc.T("APRS-Wetterbericht", "APRS weather report"),
+        ConsoleCommandGroup.Sicherheit      => Loc.T("Passwörter & Sicherheit", "Passwords & security"),
+        ConsoleCommandGroup.Sensoren        => Loc.T("Sensoren", "Sensors"),
+        ConsoleCommandGroup.Telemetrie      => Loc.T("Telemetrie", "Telemetry"),
+        ConsoleCommandGroup.Experten        => Loc.T("Debug & Experten", "Debug & expert"),
+        _                                   => g.ToString(),
+    };
+
+    private static string GroupIcon(ConsoleCommandGroup g) => g switch
+    {
+        ConsoleCommandGroup.LoRa            => "📡",
+        ConsoleCommandGroup.Identitaet      => "🪪",
+        ConsoleCommandGroup.SpeicherZeit    => "💾",
+        ConsoleCommandGroup.AnzeigeTon      => "🖥️",
+        ConsoleCommandGroup.HardwareEnergie => "🔋",
+        ConsoleCommandGroup.Update          => "🔄",
+        ConsoleCommandGroup.GPS             => "🛰️",
+        ConsoleCommandGroup.Mesh            => "🕸️",
+        ConsoleCommandGroup.WlanIp          => "📶",
+        ConsoleCommandGroup.Dienste         => "🔌",
+        ConsoleCommandGroup.Aprs            => "🌦️",
+        ConsoleCommandGroup.Sicherheit      => "🔐",
+        ConsoleCommandGroup.Sensoren        => "🌡️",
+        ConsoleCommandGroup.Telemetrie      => "📊",
+        ConsoleCommandGroup.Experten        => "🐛",
+        _                                   => "▪",
+    };
+
+    // ── Helpers ───────────────────────────────────────────────────────────
 
     private bool IsOn(string name)
         => CmdHelper.CurrentValues.TryGetValue(name, out var v) && v.Equals("on", StringComparison.OrdinalIgnoreCase);
@@ -515,21 +630,6 @@
            && !string.IsNullOrEmpty(v)
            && !v.Equals("off", StringComparison.OrdinalIgnoreCase)
            && v != "?";
-
-    // Searches backwards for the last MH table opening line (/---).
-    // Used when the Lines ring-buffer is cycling at its cap so the stored
-    // absolute index (_mhFromLine) equals snap.Count and Skip returns nothing.
-    private static string GroupIcon(ConsoleCommandGroup g) => g switch
-    {
-        ConsoleCommandGroup.LoRa       => "📡",
-        ConsoleCommandGroup.System     => "⚙️",
-        ConsoleCommandGroup.Netzwerk   => "🌐",
-        ConsoleCommandGroup.Debug      => "🐛",
-        ConsoleCommandGroup.GPS        => "🛰️",
-        ConsoleCommandGroup.Sensoren   => "🌡️",
-        ConsoleCommandGroup.Telemetrie => "📊",
-        _                              => "▪",
-    };
 
     private static int? ParseBatteryPercent(string? value)
     {
@@ -604,7 +704,7 @@
     private async Task ExecuteActionAsync(ConsoleCommandDef cmd)
     {
         await CmdHelper.SendCommandAsync(cmd.Name);
-        ShowToast($"--{cmd.Name} gesendet");
+        ShowToast(Loc.TF("--{0} gesendet", "--{0} sent", cmd.Name));
     }
 
     private void ShowToast(string msg, bool isError = false)
@@ -664,18 +764,5 @@
         _mhComplete = false;
         _showMh = true;
         await CmdHelper.SendRawAsync("--mheard");
-    }
-
-    private async Task ConsoleSend()
-    {
-        if (string.IsNullOrWhiteSpace(_consoleLine)) return;
-        await CmdHelper.SendRawAsync(_consoleLine.Trim());
-        _consoleLine = string.Empty;
-        StateHasChanged();
-    }
-
-    private async Task ConsoleKeyDown(KeyboardEventArgs e)
-    {
-        if (e.Key == "Enter") await ConsoleSend();
     }
 }

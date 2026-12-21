@@ -37,6 +37,13 @@ you can fix a translation or add a whole new language without touching any C# co
 * Texts with `{0}`, `{1}` … are placeholders for values (callsign, count, time) – keep them in the
   translation, but you may move them.
 
+## Getting a template (no checkout needed)
+
+**Settings → Language → Translation template**: enter a language code (e.g. `nl`) and click **Download template**.
+The file contains every English text of the current version with an empty value, plus the translations that already
+exist for that code (so it also works for updating `it`, `es`, `fr` or your own file in the data folder). Fill in
+`name` and the values, put the file into `<DataPath>/languages/` and click **Reload language files**.
+
 ## Finding what is missing
 
 Developers / contributors with a checkout of the repository can run:

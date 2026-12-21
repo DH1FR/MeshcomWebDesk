@@ -14,7 +14,7 @@
 @inject NavigationManager Nav
 @inject GatewayService GatewayService
 
-<PageTitle>MH – @Loc.T("Zuletzt gehört", "Most Recently Heard")</PageTitle>
+<PageTitle>MH – @Loc.T("Zuletzt gehört", "Most Recently Heard") – MeshCom WebDesk</PageTitle>
 
 <div class="mh-page">
 
@@ -44,32 +44,34 @@
     }
 
     @* ── Header ── *@
-    <div class="mh-header">
-        <div class="mh-title-row">
-            <h2 class="mh-title">📻 @Loc.T("Zuletzt gehört", "Most Recently Heard")</h2>
-            <span class="mh-subtitle">
+    <PageHeader Icon="📻" Title="@Loc.T("Zuletzt gehört", "Most Recently Heard")">
+        <Status>
+            <span class="page-head-count">
                 @filteredList.Count
                 @if (!string.IsNullOrWhiteSpace(_searchText)) { <span class="mh-search-total"> / @_stations.Count</span> }
                 @(" ")@Loc.T("Station", "Station")@(filteredList.Count != 1 ? Loc.T("en", "s") : "")
             </span>
-        </div>
-        @if (_stations.Count > 0)
-        {
-            <div class="mh-search-wrap">
-                <input class="mh-search" type="search"
-                       placeholder="@Loc.T("Suchen…", "Search…")"
-                       value="@_searchText"
-                       @oninput="OnSearchInput"
-                       @onkeydown="OnSearchKeyDown" />
-                @if (!string.IsNullOrEmpty(_searchText))
-                {
-                    <button class="mh-search-clear" @onclick="ClearSearch"
-                            title="@Loc.T("Suche löschen", "Clear search")">&#xd7;</button>
-                }
-            </div>
-            <button class="mh-clear-btn" @onclick="ClearList">🗑️ @Loc.T("Liste leeren", "Clear List")</button>
-        }
-    </div>
+        </Status>
+        <ChildContent>
+            @if (_stations.Count > 0)
+            {
+                <div class="mh-search-wrap">
+                    <input class="mh-search" type="search"
+                           placeholder="@Loc.T("Suchen…", "Search…")"
+                           value="@_searchText"
+                           @oninput="OnSearchInput"
+                           @onkeydown="OnSearchKeyDown" />
+                    @if (!string.IsNullOrEmpty(_searchText))
+                    {
+                        <button class="mh-search-clear" @onclick="ClearSearch"
+                                title="@Loc.T("Suche löschen", "Clear search")">&#xd7;</button>
+                    }
+                </div>
+                <span class="tb-sep"></span>
+                <button class="btn-danger btn-sm" @onclick="ClearList">🗑️ <span class="btn-label">@Loc.T("Liste leeren", "Clear List")</span></button>
+            }
+        </ChildContent>
+    </PageHeader>
 
     @* ── Table ── *@
     @if (_stations.Count == 0)

@@ -1,0 +1,59 @@
+@inject MeshcomWebDesk.Services.LanguageService Loc
+
+@* The one dialog of the app: dark backdrop, title bar with ✕, body, optional footer with the buttons.
+   Closes with Esc, a click on the backdrop and ✕ (unless Dismissable is false).
+   Button order in the footer: the main action first, "Cancel" last. *@
+<div class="dlg-overlay" tabindex="-1" @ref="_root" @onclick="CloseAsync" @onkeydown="OnKeyDown">
+    <div class="dlg dlg-@Size" role="dialog" aria-modal="true" aria-label="@Title" @onclick:stopPropagation>
+        <div class="dlg-head">
+            <span class="dlg-title">@if (!string.IsNullOrEmpty(Icon)) { <span aria-hidden="true">@Icon </span> }@Title</span>
+            @if (HeadExtra is not null) { @HeadExtra }
+            @if (Dismissable)
+            {
+                <button type="button" class="dlg-close" @onclick="CloseAsync" title="@Loc.T("Schließen", "Close")" aria-label="@Loc.T("Schließen", "Close")">✕</button>
+            }
+        </div>
+        <div class="dlg-body@(Flush ? " dlg-body-flush" : "")">@ChildContent</div>
+        @if (Footer is not null)
+        {
+            <div class="dlg-foot">@Footer</div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string Icon { get; set; } = "";
+
+    /// <summary>"sm" (confirmations), "md" (default) or "lg" (tables).</summary>
+    [Parameter] public string Size { get; set; } = "md";
+
+    /// <summary>No inner padding – for tables and console output that bring their own.</summary>
+    [Parameter] public bool Flush { get; set; }
+
+    /// <summary>false = no ✕, no Esc, no click on the backdrop (a running process, e.g. the OTA countdown).</summary>
+    [Parameter] public bool Dismissable { get; set; } = true;
+
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? Footer { get; set; }
+
+    /// <summary>Extra badges in the title bar (e.g. "not connected").</summary>
+    [Parameter] public RenderFragment? HeadExtra { get; set; }
+
+    private ElementReference _root;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Focus the dialog so that Esc works right away.
+        if (firstRender)
+        {
+            try { await _root.FocusAsync(); }
+            catch { /* element already gone */ }
+        }
+    }
+
+    private Task CloseAsync() => Dismissable ? OnClose.InvokeAsync() : Task.CompletedTask;
+
+    private Task OnKeyDown(KeyboardEventArgs e) => e.Key == "Escape" ? CloseAsync() : Task.CompletedTask;
+}

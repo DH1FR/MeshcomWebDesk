@@ -1,0 +1,70 @@
+@* MHeard list of the node (answer of --mheard) in a dialog – shared by the console and the command helper. *@
+@inject MeshcomWebDesk.Services.LanguageService Loc
+
+<Dialog Title="MHeard" Icon="📋" Size="lg" Flush="true" OnClose="OnClose">
+    @if (Entries.Count == 0)
+    {
+        <div class="mh-empty">@Loc.T("Warte auf Daten…", "Waiting for data…")</div>
+    }
+    else
+    {
+        <div class="mh-table-wrap">
+            <table class="mh-table">
+                <thead>
+                    <tr>
+                        <th>Call</th>
+                        <th>@Loc.T("Datum", "Date")</th>
+                        <th>@Loc.T("Zeit", "Time")</th>
+                        <th>@Loc.T("Typ", "Type")</th>
+                        <th>Hardware</th>
+                        <th>Mod</th>
+                        <th>RSSI</th>
+                        <th>SNR</th>
+                        <th>@Loc.T("Entf.", "Dist")</th>
+                        <th>PL</th>
+                        <th>M</th>
+                        <th>NC</th>
+                        @if (Entries.Any(x => x.Role != ""))
+                        {
+                            <th>@Loc.T("Alter", "Age")</th>
+                            <th title="@Loc.T("Rolle: N=Node, R=Relay", "Role: N=node, R=relay")">@Loc.T("Rolle", "Role")</th>
+                            <th title="@Loc.T("Bidirektionale Nachbarn", "Bidirectional neighbours")">NB</th>
+                            <th title="Gateway">GW</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var e in Entries)
+                    {
+                        <tr>
+                            <td class="mh-call">@e.Call</td>
+                            <td>@e.Date</td>
+                            <td>@e.Time</td>
+                            <td><span class="mh-typ mh-typ-@e.Typ.ToLowerInvariant()">@e.Typ</span></td>
+                            <td class="mh-hw">@e.Hardware</td>
+                            <td>@e.Mod</td>
+                            <td class="@MhParser.RssiClass(e.Rssi)">@e.Rssi</td>
+                            <td>@e.Snr</td>
+                            <td>@e.Dist</td>
+                            <td>@e.Pl</td>
+                            <td>@e.M</td>
+                            <td>@e.Nc</td>
+                            @if (e.Role != "")
+                            {
+                                <td>@e.Age</td>
+                                <td>@e.Role</td>
+                                <td>@e.Nb</td>
+                                <td>@e.Gw</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</Dialog>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<MhEntry> Entries { get; set; } = [];
+    [Parameter] public EventCallback OnClose { get; set; }
+}
