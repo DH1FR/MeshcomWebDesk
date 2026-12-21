@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.20.2] – unreleased
+
+### Improvements
+- **UV index** (firmware 4.41a): shown in the monitor, map popup and MQTT payload; new history metric (chart, sparkline, local history, MySQL column `uv`, InfluxDB field `uv`). KISS position frames with sensor values (`/T= /O= /H= /P= /S=`) now update the heard station like a telemetry packet.
+- **Command Helper**: new cards for `--aprswxfields`, `--posprec`, `--posvalues`, `--uvtag`, `--tempswap`, `--posparmkeep`, `--heapmarks`; search, sub-groups, only-what-the-node-reports filter, folded groups, **☆ favourites**, one button bar for harmless actions; descriptions translated; mini console popup removed.
+- **Restart WebDesk** button on the update page (Docker also from other devices, other installs only locally); described in the manual.
+- **One look for all windows** (shared header and dialogs); the console is called **Console** everywhere with a mode badge and a clearer toolbar.
+- **Translation template**: Settings → Language → *Download template* gives `<code>.json` with all texts and the existing translations.
+- **`--gateway`**: `srv HB`, `srv SP`, `srv HC` and `srv PA` (new Netherlands server, HAMNET only) added to the dropdown.
+
+---
+
 ## [1.20.1] – 2026-12-15
 
 ### Improvements

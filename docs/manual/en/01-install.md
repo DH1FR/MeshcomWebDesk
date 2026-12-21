@@ -104,4 +104,17 @@ phone.
   ways are described in the [Docker update guide](https://github.com/DH1FR/MeshcomWebDesk/blob/master/docs/docker-update-en.md).
   Your data in `./data`, `./logs` and `./keys` is kept.
 
+### Restarting WebDesk
+
+Some settings (**Listen IP / Listen Port** and **Log path / Log retention**) only apply after a restart. You do not need a
+terminal for that: the page **About → Update / backups** (`/update`) has a **🔁 Restart WebDesk** button; a link to it is also
+shown at the top of **Settings**. After a confirmation WebDesk shuts down cleanly, saves its data and starts again. The page
+reloads by itself afterwards, which can take up to a minute; settings and data are kept.
+
+- **Docker:** The container exits and Docker starts it again. This needs the restart policy `unless-stopped` or `always` (set in
+  the supplied compose files). The button also works from another device, provided you are signed in there (access protection).
+- **All other installations** (Windows, Linux, macOS): the button can only be used on the computer itself (`localhost`). If
+  WebDesk runs as a service (Windows service, systemd), the service starts it again, otherwise WebDesk relaunches itself.
+- **Not possible** for a development run (started from the source code) and while an update is running.
+
 Continue with [Connecting the node](02-connect-node.md).

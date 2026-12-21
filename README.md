@@ -33,6 +33,18 @@ Built with **.NET 10** and **Blazor Interactive Server**.
 
 ---
 
+## 🆕 What's New in v1.20.2 *(in development on `dev`)*
+
+### ✨ New
+- **☀️ UV index (firmware 4.41a)** – shown in the monitor, the map popup and the MQTT payload, and a new **history metric** (chart, sparkline, local history, MySQL column `uv`, InfluxDB field `uv`). KISS position frames with sensor values (`/T= /O= /H= /P= /S=`) now update the heard station like a telemetry packet, so KISS stations show their values on the map and in the MH list.
+- **🎛️ Command Helper** – new cards for `--aprswxfields`, `--posprec`, `--posvalues`, `--uvtag`, `--tempswap`, `--posparmkeep` and `--heapmarks`; easier to navigate with a **search**, 15 sub-groups, a *only what the node reports* filter, a chip bar, folded groups, **☆ favourites** and one button bar for harmless actions. Descriptions are translated.
+- **🔄 Restart WebDesk** – a button on the update page (`/update`); Docker, systemd and the Windows service bring the program back, a manual install relaunches itself.
+- **🪟 One look for all windows** – shared header and dialogs (**Esc** closes) in MH list, charts, console, quick texts and bot commands; the console is simply called **Console**, with a mode badge and a clearer toolbar.
+- **🌐 Translation template** – **Settings → Language → Download template**: enter a language code (e.g. `nl`) and get a file with every text of the interface plus the translations that already exist, ready to fill in – no checkout needed.
+- **🌍 `--gateway` with all firmware servers** – `srv HB`, `srv SP`, `srv HC` and `srv PA` (the new **Netherlands** server, HAMNET only) join OE, DL and IT.
+
+---
+
 ## 🆕 What's New in v1.20.1
 
 ### ✨ New
@@ -380,6 +392,7 @@ see the clamped `-15`.)
 - Language is selected in **Settings → Language** and persisted in `appsettings.override.json`
 - Switching applies **instantly** across all pages without any page reload or restart
 - **Languages are plain JSON files** – German and English are built into the source, all others (`it`, `es`, `fr`) are files in [`MeshcomWebDesk/Languages/`](MeshcomWebDesk/Languages) keyed on the English text. You can **add a language or improve a translation without touching any code**:
+  - **Easiest start:** under **Settings → Language → Translation template** enter a language code (e.g. `nl`) and click **Download template** – the file lists every text of the current version with an empty value (and the translations that already exist for that code), so you only fill it in.
   - Put a file `xx.json` into `<DataPath>/languages/` (Docker: `./data/languages/`, the mounted data volume) – the exact folder is shown under **Settings → Language**, where **Reload language files** applies it without a restart.
   - A file with the code of a built-in language (e.g. `fr`) **overrides single strings**; a new code (e.g. `nl`) **adds a new language** to the drop-down. Missing strings fall back to English.
   - Format: `{ "code": "nl", "name": "Nederlands", "flag": "🇳🇱", "strings": { "Settings": "Instellingen" } }`. Texts with values use `{0}`, `{1}` placeholders (keep them, you may move them).
@@ -439,7 +452,10 @@ This is particularly useful when the node is **not physically accessible** via U
 The **Console Command Helper** (`/console-commands`) provides a graphical interface for reading and setting MeshCom node parameters – without having to remember or type raw console commands.
 
 - **Live status display** – reads current parameter values from the connected node on demand via the **🔄 Refresh** button
-- **Grouped cards** – commands are organised by category (e.g. Network, LoRa, System) with collapsible group panels and an item counter
+- **Grouped cards** – commands are organised into sub-groups (e.g. Network, LoRa, Display & sound, Security) with collapsible group panels that remember whether they are open, and an item counter
+- **Search and filters** – a search field (name, description, unit), a *only what the node reports* filter and a chip bar that jumps to a group
+- **☆ Favourites** – a star on a card puts the command into a block at the top (saved per browser)
+- **Queries & actions** – harmless actions (no confirmation needed) are collected in one button bar
 - **Command types supported:**
   - **Toggle** – on/off switch (e.g. `--lora-tx-enable`); card colour reflects the current state
   - **Value** – numeric input or dropdown for commands with a fixed option list; includes unit hint
@@ -447,7 +463,6 @@ The **Console Command Helper** (`/console-commands`) provides a graphical interf
   - **Action** – sends a command immediately; critical commands (e.g. reboot, OTA) require a confirmation dialog
 - **Covers the firmware's newer commands** – gateway network (`--setnet`), MTU, blocked calls, remote management, APRS-IS weather, firmware update (`--update`, `--autoupdate`, `--updchan`), time zone, T-Deck display (`--bl`, `--theme`, `--chatfont`), UV / wind sensors and more
 - **Spectrum chart** – when the node returns a spectrum scan, the result is displayed as an inline chart (`SpectrumChart`)
-- **Mini console popup** – a lightweight console overlay is accessible directly from the helper page for quick manual commands
 - **Connection state badge** – a clear ⚠ indicator when the node is not connected; all send buttons are disabled automatically
 - **Toast notifications** – brief on-screen feedback after each command is sent or an error occurs
 - Requires an active **TLS or Serial console connection** (configure in Settings → 🖥️ Console)
