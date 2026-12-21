@@ -43,7 +43,7 @@ rückgängig machen, WebDesk fragt vorher nach. Deine Einstellungen bleiben unve
 
 ## Konsole: Node direkt bedienen
 
-Die Seite **NET Console** (`/telnet`) gibt dir die Kommandozeile des Nodes im Browser. Sie erscheint in der Menüleiste, sobald
+Die Seite **Console** (`/telnet`) gibt dir die Kommandozeile des Nodes im Browser. Sie erscheint in der Menüleiste, sobald
 du die Konsole unter **Einstellungen → Verbindung → Console** einschaltest. Dort wählst du auch den Weg:
 
 - **TLS-Konsole:** über das Netzwerk, verschlüsselt. Praktisch, wenn der Node nicht per USB erreichbar ist (z. B. im
@@ -64,8 +64,14 @@ nur einmal in der Liste. Befehle, die ein Passwort setzen (`--passwd`, `--passwo
 ### Befehlshelfer
 
 Mit dem Knopf **Befehle** in der Konsole öffnest du den **Befehlshelfer**. Er zeigt die Befehle des Nodes als Karten, nach
-Themen gruppiert (LoRa, System, Netzwerk, Debug, GPS, Sensoren, Telemetrie). So stellst du Werte ein, ohne die Befehle
-auswendig zu kennen:
+Themen gruppiert (LoRa, Identität, Anzeige & Ton, GPS, Mesh & Routing, WLAN & IP, Dienste, Sensoren u. a.). So stellst du
+Werte ein, ohne die Befehle auswendig zu kennen. Damit du bei den vielen Befehlen schnell findest, was du suchst:
+
+- **Suchfeld:** Tippe einen Teil des Namens oder der Beschreibung (z. B. `kiss`, `wifi`, `bl`). Es bleiben nur die passenden Befehle stehen, die Gruppen mit Treffern öffnen sich.
+- **Gruppen** sind eingeklappt und zeigen die Anzahl ihrer Befehle. Ein Klick auf die Gruppenleiste oben springt zur Gruppe; welche offen sind, merkt sich der Browser. **Alle aufklappen/zuklappen** wirkt auf alle Gruppen.
+- **Favoriten:** Mit dem **☆** an einer Karte pinnst du einen Befehl in den Block **Favoriten** ganz oben (erneut klicken entfernt ihn wieder). Die Favoriten merkt sich der Browser, sie gelten also pro Browser und Rechner.
+- **Nur was der Node meldet** blendet alle Befehle aus, deren Wert der Node noch nicht gemeldet hat.
+- **Abfragen & Aktionen** (z. B. `info`, `lora`, `wifistat`) stehen oben als Knöpfe. Selten gebrauchte Debug- und Telemetrie-Formatbefehle liegen in der Gruppe **Debug & Experten**.
 
 - **Schalter** (an/aus), **Zahlenfelder** mit Einheit und Grenzen, **Auswahllisten**, **Textfelder** und **Aktionen**, die
   sofort etwas auslösen. Gefährliche Aktionen wie Neustart oder OTA fragen vorher nach.

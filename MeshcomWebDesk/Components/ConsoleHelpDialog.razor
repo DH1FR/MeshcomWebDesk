@@ -1,0 +1,20 @@
+@* Answer of the node's --help in a dialog – shared by the console and the command helper. *@
+@inject MeshcomWebDesk.Services.LanguageService Loc
+
+<Dialog Title="--help" Icon="❓" Size="lg" Flush="true" OnClose="OnClose">
+    <div class="dlg-lines">
+        @if (Lines.Count == 0)
+        {
+            <div class="dlg-line dlg-line-wait">@Loc.T("Warte auf Antwort…", "Waiting for response…")</div>
+        }
+        @foreach (var line in Lines)
+        {
+            <div class="dlg-line">@line</div>
+        }
+    </div>
+</Dialog>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<string> Lines { get; set; } = [];
+    [Parameter] public EventCallback OnClose { get; set; }
+}

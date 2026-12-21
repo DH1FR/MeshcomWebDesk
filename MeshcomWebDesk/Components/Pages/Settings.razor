@@ -1883,6 +1883,22 @@
                     @Loc.T("ablegen. Siehe docs/translations.md.", "See docs/translations.md.")
                     <button type="button" class="btn-small" @onclick="() => Loc.Reload()">🔄 @Loc.T("Sprachdateien neu laden", "Reload language files")</button>
                 </small></div>
+
+                <label>
+                    @Loc.T("Übersetzungsvorlage", "Translation template")<br />
+                    <small>@Loc.T("Datei mit allen Texten zum Übersetzen.", "File with all texts to translate.")</small>
+                </label>
+                <div>
+                    <input type="text" @bind="_langTemplateCode" @bind:event="oninput" maxlength="11"
+                           style="width:7rem" placeholder="nl" />
+                    <button type="button" class="btn-small" disabled="@(!LanguageService.IsValidLanguageCode(_langTemplateCode?.Trim().ToLowerInvariant()))"
+                            @onclick="ExportLanguageTemplateAsync">⬇ @Loc.T("Vorlage herunterladen", "Download template")</button>
+                    <br />
+                    <small>
+                        @Loc.T("Sprachcode eingeben (z. B. nl, pl, pt-br). Bei einer vorhandenen Sprache (it, es, fr) enthält die Datei auch deren bisherige Übersetzungen. Die Werte ausfüllen, die Datei im Ordner oben ablegen und die Sprachdateien neu laden.",
+                               "Enter a language code (e.g. nl, pl, pt-br). For an existing language (it, es, fr) the file also contains its current translations. Fill in the values, put the file in the folder above and reload the language files.")
+                    </small>
+                </div>
             </div>
             }
         </div>
@@ -4295,6 +4311,21 @@
     // Export filenames (user-editable, with defaults)
     private string _filenameGroupLabels  = "MeshComWebDesk-group-labels.json";
     private string _filenameBackup       = "MeshComWebDesk-settings.enc";
+
+    // ── Translation template (Settings → Language) ───────────────────────
+
+    private string? _langTemplateCode = "";
+
+    private async Task ExportLanguageTemplateAsync()
+    {
+        var code = _langTemplateCode?.Trim().ToLowerInvariant();
+        if (!LanguageService.IsValidLanguageCode(code)) return;
+        try
+        {
+            await JS.InvokeVoidAsync("meshcomChat.downloadJson", $"{code}.json", Loc.ExportTemplate(code!));
+        }
+        catch (Exception ex) { _importError = $"Export: {ex.Message}"; }
+    }
 
     // ── Group Labels ──────────────────────────────────────────────────────
 

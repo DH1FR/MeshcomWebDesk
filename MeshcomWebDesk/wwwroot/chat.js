@@ -1181,3 +1181,23 @@ window.positionCallsignPopup = function (wrapEl) {
     try { if (window.Blazor && Blazor.addEventListener) Blazor.addEventListener('enhancedload', schedule); } catch (e) { }
     schedule();
 })();
+
+// Commands page (/console-commands): which groups are open is remembered per browser; chips scroll to a group.
+window.cchUi = {
+    load: function () {
+        try { return localStorage.getItem('meshcom-cch-open'); } catch (e) { return null; }
+    },
+    save: function (csv) {
+        try { localStorage.setItem('meshcom-cch-open', csv); } catch (e) { }
+    },
+    loadFav: function () {
+        try { return localStorage.getItem('meshcom-cch-fav'); } catch (e) { return null; }
+    },
+    saveFav: function (json) {
+        try { localStorage.setItem('meshcom-cch-fav', json); } catch (e) { }
+    },
+    scrollTo: function (id) {
+        var el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+};

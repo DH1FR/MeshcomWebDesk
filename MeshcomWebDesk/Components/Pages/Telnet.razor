@@ -20,143 +20,148 @@
 <ChildContent>
 <div class="telnet-page">
 
-    @* ── Header ── *@
-    <div class="telnet-header">
-        <span class="telnet-title">
-            @if (_isSerial)
-            {
-                <span>🔌 @Loc.T("Seriell Console", "Serial Console")</span>
-            }
-            else if (_isHmac)
-            {
-                <span>🔐 NET Console</span>
-            }
-            else
-            {
-                <span>🖥️ TLS Console</span>
-            }
-            &nbsp;·&nbsp;
+    @* ── Header: title + state on the left, the buttons in four groups on the right ── *@
+    <PageHeader Icon="🖥️" Title="Console">
+        <Status>
+            <span class="status-badge status-badge-neutral head-mode"
+                  title="@Loc.T("Verbindungsart (Einstellungen → Console)", "Connection type (Settings → Console)")">@ModeLabel</span>
             <span class="status-badge @(Console.IsConnected ? "status-badge-ok" : "status-badge-err")">
                 @if (Console.IsConnected)
                 {
-                    @if (_isSerial)
-                    { @($"● {Loc.T("Verbunden", "Connected")} {_settings.SerialPortName}") }
-                    else
-                    {
-                        var connectedHost = _isHmac
-                            ? HmacConsoleService.ConnectedHost
-                            : TelnetService.ConnectedHost;
-                        @($"● {Loc.T("Verbunden", "Connected")} {connectedHost}:{_settings.TelnetPort}")
-                    }
+                    @($"● {Loc.T("Verbunden", "Connected")} {ConnectedTarget}")
                 }
                 else
                 {
                     @($"○ {Loc.T("Getrennt", "Disconnected")}")
                 }
             </span>
-            &nbsp;<a href="https://github.com/icssw-org/MeshCom-Firmware" target="_blank" rel="noopener"
-                     title="MeshCom Firmware – GitHub" style="font-size:.8rem;opacity:.85;text-decoration:none;color:inherit">📦 Firmware</a>
-        </span>
-        <div class="telnet-toolbar">
-            @* ── Node Switcher (TLS only, multi-node mode) ── *@
-            @if (!_isSerial && NodeManager.HasMultipleNodes && !Console.IsConnected)
-            {
-                <select class="node-switcher-select"
-                        value="@_consoleNodeId"
-                        @onchange="OnNodeChanged"
-                        title="@Loc.T("Node wählen", "Select node")">
-                    @foreach (var node in NodeManager.Nodes)
-                    {
-                        <option value="@node.Id">@node.Name (@node.DeviceIp)</option>
-                    }
-                </select>
-            }
-            <a class="btn-action btn-sm" href="http://@ActiveNodeIp/" target="_blank" rel="noopener"
-               title="@Loc.T("Standard-Weboberfläche des Nodes öffnen", "Open the node's default web interface")">
-                🌐 <span class="btn-label">Web</span>
-            </a>
-            @if (Console.IsConnected)
-            {
-                <button class="btn-action btn-sm" title="@Loc.T("OTA-Update starten – sendet --ota-update an den Node und öffnet den OTA-Webserver", "Start OTA update – sends --ota-update to node and opens OTA web server")"
-                        @onclick="StartOtaAsync">
-                    🔄 <span class="btn-label">OTA</span>
-                </button>
-                <button class="btn-warn btn-sm" title="@Loc.T("Node neu starten – sendet --reboot an den Node", "Reboot node – sends --reboot to node")"
-                        @onclick="() => _rebootConfirm = true">
-                    🔁 <span class="btn-label">@Loc.T("Reboot", "Reboot")</span>
-                </button>
-                <button class="btn-danger btn-sm" @onclick="DisconnectAsync">
-                    🔌 <span class="btn-label">@Loc.T("Trennen", "Disconnect")</span>
-                </button>
-            }
-            else
-            {
-                <button class="btn-action btn-sm" @onclick="ConnectAsync">
-                    🔌 <span class="btn-label">@Loc.T("Verbinden", "Connect")</span>
-                </button>
-            }
-            <button class="btn-sm @(_paused ? "btn-primary" : "btn-action")" @onclick="TogglePause"
-                    title="@(_paused ? Loc.T("Ausgabe fortsetzen (Scroll wieder aktiv)", "Resume output (scroll re-enabled)") : Loc.T("Ausgabe pausieren (neue Zeilen kommen weiter rein)", "Pause output (new lines still buffered)"))"
-                    style="@(Console.IsConnected ? "" : "display:none")">
-                @(_paused ? "▶" : "⏸") <span class="btn-label">@(_paused ? Loc.T("Weiter", "Resume") : Loc.T("Pause", "Pause"))</span>
-            </button>
-            <button class="btn-sm @(_loraHighlight ? "btn-primary" : "btn-action")" @onclick="ToggleLoraHighlightAsync"
-                    title="@Loc.T("LoRa-Debug-Hervorhebung ein/aus", "LoRa debug highlighting on/off")">
-                📻 <span class="btn-label">@Loc.T("LoRa", "LoRa")</span>
-            </button>
-            <button class="btn-action btn-sm" @onclick="ShowMhAsync"
-                    disabled="@(!Console.IsConnected)"
-                    title="@Loc.T("MHeard-Liste anzeigen", "Show MHeard list")">
-                📋 <span class="btn-label">MH</span>
-            </button>
-            <button class="btn-action btn-sm" @onclick="ShowHelpAsync"
-                    disabled="@(!Console.IsConnected)"
-                    title="@Loc.T("Hilfe anzeigen (--help)", "Show help (--help)")">
-                ❓ <span class="btn-label">@Loc.T("Hilfe", "Help")</span>
-            </button>
-            <a class="btn-action btn-sm" href="/console-commands" title="@Loc.T("Befehl-Helper öffnen", "Open command helper")">
-                🎛️ <span class="btn-label">@Loc.T("Befehle", "Commands")</span>
-            </a>
-            <button class="btn-action btn-sm" @onclick="ClearLines" title="@Loc.T("Ausgabe löschen", "Clear output")">
-                🗑️ <span class="btn-label">@Loc.T("Löschen", "Clear")</span>
-            </button>
-        </div>
-    </div>
+        </Status>
+        <ChildContent>
+            @* Connection *@
+            <div class="tb-group">
+                @if (!_isSerial && NodeManager.HasMultipleNodes && !Console.IsConnected)
+                {
+                    <select class="node-switcher-select"
+                            value="@_consoleNodeId"
+                            @onchange="OnNodeChanged"
+                            title="@Loc.T("Node wählen", "Select node")">
+                        @foreach (var node in NodeManager.Nodes)
+                        {
+                            <option value="@node.Id">@node.Name (@node.DeviceIp)</option>
+                        }
+                    </select>
+                }
+                @if (Console.IsConnected)
+                {
+                    <button class="btn-action btn-sm" @onclick="DisconnectAsync">
+                        🔌 <span class="btn-label">@Loc.T("Trennen", "Disconnect")</span>
+                    </button>
+                }
+                else
+                {
+                    <button class="btn-primary btn-sm" @onclick="ConnectAsync">
+                        🔌 <span class="btn-label">@Loc.T("Verbinden", "Connect")</span>
+                    </button>
+                }
+            </div>
+            <span class="tb-sep"></span>
 
-    @* ── Reboot-Bestätigung ── *@
+            @* Ask the node *@
+            <div class="tb-group">
+                <button class="btn-action btn-sm" @onclick="ShowMhAsync"
+                        disabled="@(!Console.IsConnected)"
+                        title="@Loc.T("MHeard-Liste anzeigen", "Show MHeard list")">
+                    📋 <span class="btn-label">MH</span>
+                </button>
+                <button class="btn-action btn-sm" @onclick="ShowHelpAsync"
+                        disabled="@(!Console.IsConnected)"
+                        title="@Loc.T("Hilfe anzeigen (--help)", "Show help (--help)")">
+                    ❓ <span class="btn-label">@Loc.T("Hilfe", "Help")</span>
+                </button>
+                <a class="btn-action btn-sm" href="/console-commands" title="@Loc.T("Befehl-Helper öffnen", "Open command helper")">
+                    🎛️ <span class="btn-label">@Loc.T("Befehle", "Commands")</span>
+                </a>
+            </div>
+            <span class="tb-sep"></span>
+
+            @* The output *@
+            <div class="tb-group">
+                <button class="btn-sm @(_paused ? "btn-primary" : "btn-action")" @onclick="TogglePause"
+                        disabled="@(!Console.IsConnected)"
+                        title="@(_paused ? Loc.T("Ausgabe fortsetzen (Scroll wieder aktiv)", "Resume output (scroll re-enabled)") : Loc.T("Ausgabe pausieren (neue Zeilen kommen weiter rein)", "Pause output (new lines still buffered)"))">
+                    @(_paused ? "▶" : "⏸") <span class="btn-label">@(_paused ? Loc.T("Weiter", "Resume") : Loc.T("Pause", "Pause"))</span>
+                </button>
+                <button class="btn-sm @(_loraHighlight ? "btn-primary" : "btn-action")" @onclick="ToggleLoraHighlightAsync"
+                        title="@Loc.T("LoRa-Debug-Hervorhebung ein/aus", "LoRa debug highlighting on/off")">
+                    📻 <span class="btn-label">@Loc.T("LoRa", "LoRa")</span>
+                </button>
+                <button class="btn-action btn-sm" @onclick="ClearLines" title="@Loc.T("Ausgabe löschen", "Clear output")">
+                    🗑️ <span class="btn-label">@Loc.T("Löschen", "Clear")</span>
+                </button>
+            </div>
+            <span class="tb-sep"></span>
+
+            @* The node itself – everything that changes or leaves the console is kept apart here *@
+            <div class="tb-menu">
+                <button class="btn-action btn-sm" @onclick="() => _nodeMenu = !_nodeMenu"
+                        aria-haspopup="menu" aria-expanded="@(_nodeMenu ? "true" : "false")">
+                    🔧 <span class="btn-label">Node</span> ▾
+                </button>
+                @if (_nodeMenu)
+                {
+                    <div class="tb-menu-backdrop" @onclick="() => _nodeMenu = false"></div>
+                    <div class="tb-menu-list" role="menu">
+                        <a class="tb-menu-item" role="menuitem" href="http://@ActiveNodeIp/" target="_blank" rel="noopener"
+                           @onclick="() => _nodeMenu = false">
+                            🌐 @Loc.T("Weboberfläche des Nodes", "Node's web interface")
+                        </a>
+                        <a class="tb-menu-item" role="menuitem" href="https://github.com/icssw-org/MeshCom-Firmware" target="_blank" rel="noopener"
+                           @onclick="() => _nodeMenu = false">
+                            📦 Firmware (GitHub)
+                        </a>
+                        <div class="tb-menu-sep"></div>
+                        <button type="button" class="tb-menu-item" role="menuitem" disabled="@(!Console.IsConnected)" @onclick="OtaFromMenuAsync"
+                                title="@Loc.T("OTA-Update starten – sendet --ota-update an den Node und öffnet den OTA-Webserver", "Start OTA update – sends --ota-update to node and opens OTA web server")">
+                            🔄 @Loc.T("OTA-Update …", "OTA update …")
+                        </button>
+                        <button type="button" class="tb-menu-item tb-menu-danger" role="menuitem" disabled="@(!Console.IsConnected)" @onclick="RebootFromMenu"
+                                title="@Loc.T("Node neu starten – sendet --reboot an den Node", "Reboot node – sends --reboot to node")">
+                            🔁 @Loc.T("Node neu starten …", "Reboot node …")
+                        </button>
+                    </div>
+                }
+            </div>
+        </ChildContent>
+    </PageHeader>
+
+    @* ── Reboot confirmation ── *@
     @if (_rebootConfirm)
     {
-        <div class="ota-overlay">
-            <div class="ota-dialog">
-                <div class="ota-icon">🔁</div>
-                <div class="ota-title">@Loc.T("Node neu starten?", "Reboot node?")</div>
-                <div class="ota-msg">@Loc.T("Der Node wird neu gestartet. Die TLS-Verbindung wird danach getrennt.", "The node will be rebooted. The TLS connection will be disconnected afterwards.")</div>
-                <div style="display:flex;gap:.6rem;justify-content:center;margin-top:.8rem">
-                    <button class="btn-danger btn-sm" @onclick="RebootConfirmedAsync">🔁 @Loc.T("Ja, neu starten", "Yes, reboot")</button>
-                    <button class="btn-action btn-sm" @onclick="() => _rebootConfirm = false">@Loc.T("Abbrechen", "Cancel")</button>
-                </div>
-            </div>
-        </div>
+        <Dialog Title="@Loc.T("Node neu starten?", "Reboot node?")" Icon="🔁" Size="sm" OnClose="() => _rebootConfirm = false">
+            <ChildContent>
+                <p class="dlg-text">@Loc.T("Der Node wird neu gestartet. Die TLS-Verbindung wird danach getrennt.", "The node will be rebooted. The TLS connection will be disconnected afterwards.")</p>
+            </ChildContent>
+            <Footer>
+                <button class="btn-danger btn-sm" @onclick="RebootConfirmedAsync">🔁 @Loc.T("Ja, neu starten", "Yes, reboot")</button>
+                <button class="btn-action btn-sm" @onclick="() => _rebootConfirm = false">@Loc.T("Abbrechen", "Cancel")</button>
+            </Footer>
+        </Dialog>
     }
 
-    @* ── OTA-Dialog ── *@
+    @* ── OTA countdown (cannot be closed: the node is already starting its OTA server) ── *@
     @if (_otaCountdown >= 0)
     {
-        <div class="ota-overlay">
-            <div class="ota-dialog">
-                <div class="ota-icon">🔄</div>
-                <div class="ota-title">@Loc.T("OTA-Update wird gestartet", "Starting OTA Update")</div>
-                <div class="ota-msg">@Loc.T("Der Node startet den OTA-Webserver. Die Seite öffnet sich in", "The node is starting the OTA web server. Page opens in")
-                    <strong>&nbsp;@_otaCountdown @Loc.T("Sekunden", "seconds")</strong> …
-                </div>
-                <div class="ota-progress">
-                    <div class="ota-progress-bar" style="width:@((5 - _otaCountdown) * 20)%"></div>
-                </div>
+        <Dialog Title="@Loc.T("OTA-Update wird gestartet", "Starting OTA Update")" Icon="🔄" Size="sm" Dismissable="false">
+            <p class="dlg-text">@Loc.T("Der Node startet den OTA-Webserver. Die Seite öffnet sich in", "The node is starting the OTA web server. Page opens in")
+                <strong>&nbsp;@_otaCountdown @Loc.T("Sekunden", "seconds")</strong> …
+            </p>
+            <div class="ota-progress">
+                <div class="ota-progress-bar" style="width:@((5 - _otaCountdown) * 20)%"></div>
             </div>
-        </div>
+        </Dialog>
     }
 
-    @* ── Unbekanntes Zertifikat – First-Connect-Banner (nur TLS-Modus) ── *@
+    @* ── Unknown certificate – first-connect banner (TLS mode only) ── *@
     @if (!_isSerial && !string.IsNullOrEmpty(_unknownCertThumbprint))
     {
         <div class="settings-warn" style="margin:.4rem .6rem">
@@ -168,111 +173,39 @@
                 <button class="btn-primary btn-sm" @onclick="TrustCertAsync">
                     ✅ @Loc.T("Vertrauen & speichern", "Trust & save")
                 </button>
-                <button class="btn-secondary btn-sm" @onclick="() => _unknownCertThumbprint = null">
+                <button class="btn-action btn-sm" @onclick="() => _unknownCertThumbprint = null">
                     ✖ @Loc.T("Abbrechen", "Cancel")
                 </button>
             </div>
         </div>
     }
 
-    @* ── MHeard Popup ── *@
     @if (_showMh)
     {
-        <div class="ota-overlay" @onclick="() => _showMh = false">
-            <div class="mh-panel" @onclick:stopPropagation>
-                <div class="mh-header">
-                    <span>📋 MHeard</span>
-                    <button class="cch-console-close" @onclick="() => _showMh = false">✕</button>
-                </div>
-                @if (_mhEntries.Count == 0)
-                {
-                    <div class="mh-empty">@Loc.T("Warte auf Daten…", "Waiting for data…")</div>
-                }
-                else
-                {
-                    <div class="mh-table-wrap">
-                        <table class="mh-table">
-                            <thead>
-                                <tr>
-                                    <th>Call</th>
-                                    <th>@Loc.T("Datum", "Date")</th>
-                                    <th>@Loc.T("Zeit", "Time")</th>
-                                    <th>@Loc.T("Typ", "Type")</th>
-                                    <th>Hardware</th>
-                                    <th>Mod</th>
-                                    <th>RSSI</th>
-                                    <th>SNR</th>
-                                    <th>@Loc.T("Entf.", "Dist")</th>
-                                    <th>PL</th>
-                                    <th>M</th>
-                                    <th>NC</th>
-                                    @if (_mhEntries.Any(x => x.Role != ""))
-                                    {
-                                        <th>@Loc.T("Alter", "Age")</th>
-                                        <th title="@Loc.T("Rolle: N=Node, R=Relay", "Role: N=node, R=relay")">@Loc.T("Rolle", "Role")</th>
-                                        <th title="@Loc.T("Bidirektionale Nachbarn", "Bidirectional neighbours")">NB</th>
-                                        <th title="Gateway">GW</th>
-                                    }
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var e in _mhEntries)
-                                {
-                                    <tr>
-                                        <td class="mh-call">@e.Call</td>
-                                        <td>@e.Date</td>
-                                        <td>@e.Time</td>
-                                        <td><span class="mh-typ mh-typ-@e.Typ.ToLowerInvariant()">@e.Typ</span></td>
-                                        <td class="mh-hw">@e.Hardware</td>
-                                        <td>@e.Mod</td>
-                                        <td class="@RssiClass(e.Rssi)">@e.Rssi</td>
-                                        <td>@e.Snr</td>
-                                        <td>@e.Dist</td>
-                                        <td>@e.Pl</td>
-                                        <td>@e.M</td>
-                                        <td>@e.Nc</td>
-                                        @if (e.Role != "")
-                                        {
-                                            <td>@e.Age</td>
-                                            <td>@e.Role</td>
-                                            <td>@e.Nb</td>
-                                            <td>@e.Gw</td>
-                                        }
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                    </div>
-                }
-            </div>
-        </div>
+        <MhHeardDialog Entries="_mhEntries" OnClose="() => _showMh = false" />
     }
 
-    @* ── Help Popup ── *@
     @if (_showHelp)
     {
-        <div class="ota-overlay" @onclick="() => _showHelp = false">
-            <div class="cch-console-panel cch-help-panel" @onclick:stopPropagation>
-                <div class="cch-console-header">
-                    <span>❓ --help</span>
-                    <button class="cch-console-close" @onclick="() => _showHelp = false">✕</button>
-                </div>
-                <div class="cch-console-lines">
-                    @if (_helpDisplayLines.Count == 0)
-                    {
-                        <div class="cch-console-line cch-help-waiting">@Loc.T("Warte auf Antwort…", "Waiting for response…")</div>
-                    }
-                    @foreach (var line in _helpDisplayLines)
-                    {
-                        <div class="cch-console-line">@line</div>
-                    }
-                </div>
-            </div>
-        </div>
+        <ConsoleHelpDialog Lines="_helpDisplayLines" OnClose="() => _showHelp = false" />
     }
 
     @* ── Output ── *@
+    @{
+        int lineCount;
+        lock (Console.Lines) { lineCount = Console.Lines.Count; }
+    }
     <div class="telnet-output" id="telnet-output">
+        @if (!Console.IsConnected && lineCount == 0)
+        {
+            <div class="telnet-empty">
+                <div class="telnet-empty-icon" aria-hidden="true">🖥️</div>
+                <div class="telnet-empty-title">@Loc.T("Nicht verbunden", "Not connected")</div>
+                <div class="telnet-empty-target">@IdleTarget</div>
+                <button class="btn-primary btn-sm" @onclick="ConnectAsync">🔌 @Loc.T("Verbinden", "Connect")</button>
+                <p class="telnet-empty-hint">@IdleHint</p>
+            </div>
+        }
         @lock (Console.Lines)
         {
             @foreach (var line in Console.Lines)
@@ -302,18 +235,9 @@
                spellcheck="false"
                disabled="@(!Console.IsConnected)"
                id="telnet-input" />
-        @if (Console.IsConnected)
-        {
-            <button class="btn-action btn-sm" @onclick="SendInputAsync">
-                @Loc.T("Senden", "Send")
-            </button>
-        }
-        else
-        {
-            <button class="btn-action btn-sm" @onclick="ConnectAsync">
-                @Loc.T("Verbinden", "Connect")
-            </button>
-        }
+        <button class="btn-action btn-sm" @onclick="SendInputAsync" disabled="@(!Console.IsConnected)">
+            @Loc.T("Senden", "Send")
+        </button>
     </div>
 
 </div>
@@ -342,6 +266,32 @@
     private bool _showHelp;
     private int _helpFromLine;
     private List<string> _helpDisplayLines = [];
+
+    // Node menu (web interface, firmware, OTA, reboot) in the header
+    private bool _nodeMenu;
+
+    private string ModeLabel => _isSerial ? Loc.T("Seriell", "Serial") : _isHmac ? "NET (HMAC)" : "TLS";
+
+    /// <summary>What the open connection points to (serial port, or host:port).</summary>
+    private string ConnectedTarget => _isSerial
+        ? _settings.SerialPortName
+        : $"{(_isHmac ? HmacConsoleService.ConnectedHost : TelnetService.ConnectedHost)}:{_settings.TelnetPort}";
+
+    /// <summary>Shown in the empty output while disconnected: what a click on Connect would connect to.</summary>
+    private string IdleTarget => _isSerial
+        ? _settings.SerialPortName
+        : ActiveNodeProfile is { } n && !string.IsNullOrWhiteSpace(n.Name) && n.Name != ActiveNodeIp
+            ? $"{n.Name} ({ActiveNodeIp}:{_settings.TelnetPort})"
+            : $"{ActiveNodeIp}:{_settings.TelnetPort}";
+
+    private string IdleHint => _isSerial
+        ? Loc.T("Ist der Node per USB angeschlossen und der richtige Port in den Einstellungen unter Console gewählt?",
+                "Is the node connected by USB and the right port chosen in Settings → Console?")
+        : _isHmac
+            ? Loc.T("Am Node muss die Net-Console eingeschaltet sein (--netconsole on). Die Zugangsdaten stehen in den Einstellungen unter Console.",
+                    "The net console must be switched on at the node (--netconsole on). The access data is in Settings → Console.")
+            : Loc.T("Adresse, Port und Passwort des Nodes stehen in den Einstellungen unter Console.",
+                    "The node's address, port and password are in Settings → Console.");
 
     // Fingerprint of an unknown (first-connect) certificate, shown as a trust banner
     private string? _unknownCertThumbprint;
@@ -691,6 +641,18 @@
         await InvokeAsync(StateHasChanged);
     }
 
+    private void RebootFromMenu()
+    {
+        _nodeMenu = false;
+        _rebootConfirm = true;
+    }
+
+    private async Task OtaFromMenuAsync()
+    {
+        _nodeMenu = false;
+        await StartOtaAsync();
+    }
+
     private async Task StartOtaAsync()
     {
         await Console.SendLineAsync("--ota-update");
@@ -794,8 +756,6 @@
         _showHelp = true;
         await Console.SendLineAsync("--help");
     }
-
-    private static string RssiClass(string rssiStr) => MhParser.RssiClass(rssiStr);
 
     private record LineInfo(string Css, string Html, string Hint);
 

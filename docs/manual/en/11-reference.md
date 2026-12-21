@@ -91,8 +91,55 @@ The settings are arranged in five tabs. The search field at the top also finds a
   MeshCom groups and can be changed, exported and imported.
 - The interface exists in **German, English, French, Italian and Spanish**. You choose the language under **Language**. It
   applies immediately. The manual is so far available in German and English.
-- Your own translations or new languages go as a JSON file into `<DataPath>/languages/` (guide:
-  [translations.md](https://github.com/DH1FR/MeshcomWebDesk/blob/master/docs/translations.md)).
+- Your own translations or new languages go in as a JSON file – see the next section.
+
+### Adding your own language or translation
+
+German and English are built in; every other language is a plain JSON file. You can use one to improve a translation or add a
+whole new language (e.g. Dutch or Polish) without waiting for a new version.
+
+1. **Find the folder:** **Settings → Chat & display → Language** shows the folder for additional language files
+   (`<DataPath>/languages/`). If it does not exist yet, create it. With **Docker** this is the mounted data folder, e.g.
+   `./data/languages/` on the host.
+2. **Create a file:** the easiest way is to download a **template**: under **Translation template** enter the language code
+   (e.g. `nl`) and click **⬇ Download template**. The file `nl.json` contains every text of the interface with empty values – you
+   only fill in the translations and the name of the language (`name`, e.g. `Nederlands`). If you enter the code of an existing
+   language (`it`, `es`, `fr`), its current translations are already in the file. By hand, a file looks like this, one per language,
+   e.g. `nl.json`:
+
+   ```json
+   {
+     "code": "nl",
+     "name": "Nederlands",
+     "flag": "🇳🇱",
+     "strings": {
+       "Settings": "Instellingen",
+       "{0} min ago": "{0} min geleden"
+     }
+   }
+   ```
+
+   - The **English text is the key**, the translation follows it.
+   - `code` is a lower-case language code (`nl`, `pl`, `pt-br`); `de` and `en` are reserved. `name` appears in the selection list,
+     `flag` is optional.
+   - Placeholders like `{0}` or `{1}` (callsign, count, time) must stay in the translation; you may move them.
+   - An empty value is ignored and the English text is shown instead, so you do not have to translate everything.
+3. **Load it:** under **Language** click **🔄 Reload language files** (or restart WebDesk). The new language now appears in the
+   **UI Language** list; choose it and **Save**.
+
+**Changing single texts of an existing language:** use the same `code` in your file (e.g. `fr`) and list only the texts you want
+to change. They override the built-in ones, everything else stays.
+
+**After an update:** new texts are missing from your file and show in English until translated. Download the template with the
+same language code again: it contains every text of the new version together with your current translations (your file must be in
+the language folder for that), and the new texts are empty. Fill in only those. With a clone of the source code,
+`python scripts/check_translations.py nl` also shows what is missing.
+
+**Limits:** the spoken announcements (text-to-speech) exist only for German, English, French, Italian and Spanish; in any other
+language they are spoken in English. The manual itself is only available in German and English.
+
+Would you like to share your translation with everyone? Send it as a pull request (`MeshcomWebDesk/Languages/xx.json`) – details in
+[translations.md](https://github.com/DH1FR/MeshcomWebDesk/blob/master/docs/translations.md).
 
 ## Further guides
 
