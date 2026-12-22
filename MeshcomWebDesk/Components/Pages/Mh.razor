@@ -357,39 +357,8 @@
         }
     }
 
-    private IEnumerable<HeardStation> ApplySort(IEnumerable<HeardStation> source)
-    {
-        var asc = ChatService.MhSortAscending;
-        return ChatService.MhSortColumn switch
-        {
-            "Callsign"     => asc ? source.OrderBy(s => s.Callsign)      : source.OrderByDescending(s => s.Callsign),
-            "QrzName"      => asc ? source.OrderBy(QrzSortKey)           : source.OrderByDescending(QrzSortKey),
-            "MessageCount" => asc ? source.OrderBy(s => s.MessageCount)  : source.OrderByDescending(s => s.MessageCount),
-            "Altitude"     => asc ? source.OrderBy(s => s.Altitude)      : source.OrderByDescending(s => s.Altitude),
-            "Distance"     => asc ? source.OrderBy(CalcDistance)         : source.OrderByDescending(CalcDistance),
-            "Battery"      => asc ? source.OrderBy(s => s.Battery)       : source.OrderByDescending(s => s.Battery),
-            "Rssi"         => asc ? source.OrderBy(s => s.LastRssi)      : source.OrderByDescending(s => s.LastRssi),
-            "Snr"          => asc ? source.OrderBy(s => s.LastSnr)       : source.OrderByDescending(s => s.LastSnr),
-            "HopCount"     => asc ? source.OrderBy(HopSortKey).ThenByDescending(s => s.LastHeard)
-                                  : source.OrderByDescending(HopSortKey).ThenByDescending(s => s.LastHeard),
-            _              => asc ? source.OrderBy(s => s.LastHeard)     : source.OrderByDescending(s => s.LastHeard),
-        };
-    }
-
-    /// <summary>
-    /// Sort key for the hop column, matching the icons shown there: local/0-hop entries first,
-    /// then stations heard directly over LoRa (📡), then gateway/UDP (🌐), then relayed ones by hop count.
-    /// </summary>
-    private static int HopSortKey(HeardStation s)
-    {
-        if (s.HopCount != 0) return 2 + s.HopCount;
-        return s.LastSrcType switch
-        {
-            "lora" => 1,
-            "udp"  => 2,
-            _      => 0,
-        };
-    }
+    private IEnumerable<HeardStation> ApplySort(IEnumerable<HeardStation> source) =>
+        MhSorter.Apply(source, ChatService.MhSortColumn, ChatService.MhSortAscending, CalcDistance, QrzSortKey);
 
     private string QrzSortKey(HeardStation s) =>
         _qrzData.TryGetValue(s.Callsign, out var q) && q is not null
