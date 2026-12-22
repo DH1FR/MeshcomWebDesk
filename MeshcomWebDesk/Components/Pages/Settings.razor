@@ -1522,7 +1522,7 @@
                     @if (_telemetryMessages?.Count > 0)
                     {
                         <div style="margin-top:0.75rem">
-                            <strong style="font-size:13px">@Loc.T("Vorschau LoRa-Nachricht", "Preview LoRa Message")@(_telemetryMessages!.Count > 1 ? Loc.T("en", "s") : ""):</strong>
+                            <strong style="font-size:13px">@(_telemetryMessages!.Count > 1 ? Loc.T("Vorschau LoRa-Nachrichten", "Preview LoRa Messages") : Loc.T("Vorschau LoRa-Nachricht", "Preview LoRa Message")):</strong>
                             @foreach (var msg in _telemetryMessages)
                             {
                                 <div style="font-family:monospace;background:#16213e;color:#c9d1d9;padding:5px 10px;border-radius:4px;margin-top:4px;font-size:12px;word-break:break-all">

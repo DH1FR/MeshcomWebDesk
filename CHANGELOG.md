@@ -13,6 +13,10 @@
 - **🌐 Download a translation template** – **Settings → Language → Translation template**: enter a language code (e.g. `nl`) and **Download template** gives `nl.json` with every text of the interface and an empty value, plus the translations that already exist for that code – so it also brings an existing language (`it`, `es`, `fr` or your own file) up to date after an update. Put the filled file into the language folder and **Reload language files**. The manual (de/en) and `docs/translations.md` describe how to add your own language.
 - **🌍 `--gateway`: all firmware servers** – the dropdown now offers **`srv HB`, `srv SP`, `srv HC` and `srv PA`** besides OE, DL and IT. **PA** is the new server for the Netherlands (firmware 4.41a; reachable over HAMNET only, so there is no gateway dashboard to read for it). `TT` (test server) is left out on purpose.
 
+### Bugfixes
+- **MH list: sorting by hops keeps local, direct and relayed apart** – sorting the hop column mixed the local entry (*0 hops*) with stations heard directly over LoRa (📡). The order now follows the icons: local / 0-hop entries first, then **📡 direct LoRa**, then **🌐 gateway (UDP)**, then relayed stations by hop count; equal keys are ordered by last heard (#37).
+- **Plural forms in the MH list and telemetry preview** – the station counter built the plural by appending an "s" to the translated word ("Staziones" in Italian instead of "Stazioni"). It now uses real singular and plural texts, as does the *Preview LoRa Message(s)* heading in the telemetry settings (new key *Preview LoRa Messages* in es/fr/it) (#38).
+
 ---
 
 ## [1.20.1] – 2026-12-15

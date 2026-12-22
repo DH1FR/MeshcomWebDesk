@@ -10,6 +10,10 @@
 - **Translation template**: Settings → Language → *Download template* gives `<code>.json` with all texts and the existing translations.
 - **`--gateway`**: `srv HB`, `srv SP`, `srv HC` and `srv PA` (new Netherlands server, HAMNET only) added to the dropdown.
 
+### Bugfixes
+- **MH list**: sorting by hops now orders local / 0-hop entries, then direct LoRa (📡), then gateway (🌐), then relayed stations by hop count (#37).
+- **Plural forms** in the MH station counter and the telemetry preview heading are real singular/plural texts (no more "Staziones") (#38).
+
 ---
 
 ## [1.20.1] – 2026-12-15

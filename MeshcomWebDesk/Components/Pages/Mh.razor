@@ -49,7 +49,7 @@
             <span class="page-head-count">
                 @filteredList.Count
                 @if (!string.IsNullOrWhiteSpace(_searchText)) { <span class="mh-search-total"> / @_stations.Count</span> }
-                @(" ")@Loc.T("Station", "Station")@(filteredList.Count != 1 ? Loc.T("en", "s") : "")
+                @(" ")@(filteredList.Count == 1 ? Loc.T("Station", "Station") : Loc.T("Stationen", "Stations"))
             </span>
         </Status>
         <ChildContent>
@@ -370,8 +370,24 @@
             "Battery"      => asc ? source.OrderBy(s => s.Battery)       : source.OrderByDescending(s => s.Battery),
             "Rssi"         => asc ? source.OrderBy(s => s.LastRssi)      : source.OrderByDescending(s => s.LastRssi),
             "Snr"          => asc ? source.OrderBy(s => s.LastSnr)       : source.OrderByDescending(s => s.LastSnr),
-            "HopCount"     => asc ? source.OrderBy(s => s.HopCount)      : source.OrderByDescending(s => s.HopCount),
+            "HopCount"     => asc ? source.OrderBy(HopSortKey).ThenByDescending(s => s.LastHeard)
+                                  : source.OrderByDescending(HopSortKey).ThenByDescending(s => s.LastHeard),
             _              => asc ? source.OrderBy(s => s.LastHeard)     : source.OrderByDescending(s => s.LastHeard),
+        };
+    }
+
+    /// <summary>
+    /// Sort key for the hop column, matching the icons shown there: local/0-hop entries first,
+    /// then stations heard directly over LoRa (📡), then gateway/UDP (🌐), then relayed ones by hop count.
+    /// </summary>
+    private static int HopSortKey(HeardStation s)
+    {
+        if (s.HopCount != 0) return 2 + s.HopCount;
+        return s.LastSrcType switch
+        {
+            "lora" => 1,
+            "udp"  => 2,
+            _      => 0,
         };
     }
 
