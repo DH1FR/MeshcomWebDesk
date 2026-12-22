@@ -348,7 +348,7 @@ public partial class MeshcomUdpService : BackgroundService, IMeshcomSender, IMes
                         _logger.LogDebug("UDP RX from unknown node IP={Ip} – using legacy callsign '{Callsign}'",
                             sourceIp, myCallsign);
 
-                    var message = ParseMessage(raw);
+                    var message = ParseMessage(raw, _logger);
 
                     if (message != null)
                     {
@@ -1989,7 +1989,8 @@ public partial class MeshcomUdpService : BackgroundService, IMeshcomSender, IMes
         };
     }
 
-    private MeshcomMessage? ParseMessage(string raw)
+    /// <summary>Parses one ext-UDP datagram. Static and internal so the unit tests can call it without a running service.</summary>
+    internal static MeshcomMessage? ParseMessage(string raw, ILogger? logger = null)
     {
         raw = UnwrapExtMessage(raw);
 
@@ -2244,7 +2245,7 @@ public partial class MeshcomUdpService : BackgroundService, IMeshcomSender, IMes
         }
         catch (JsonException ex)
         {
-            _logger.LogWarning(ex, "Failed to parse JSON message: {Data}", raw);
+            logger?.LogWarning(ex, "Failed to parse JSON message: {Data}", raw);
             return null;
         }
     }
