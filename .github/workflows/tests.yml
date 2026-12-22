@@ -1,0 +1,31 @@
+# Runs the unit tests (MeshcomWebDesk.Tests) on every push to dev/master and on every pull request,
+# so a broken parser or expression change shows up before a release is cut.
+name: Tests
+
+on:
+  push:
+    branches: [dev, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push replaces a run that is still going.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: dotnet test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Test
+        run: dotnet test MeshcomWebDesk.Tests/MeshcomWebDesk.Tests.csproj --nologo

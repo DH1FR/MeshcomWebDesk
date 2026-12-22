@@ -10,3 +10,4 @@ certs/
 **/data/
 **/logs/
 *.bak*
+MeshcomWebDesk.Tests/
