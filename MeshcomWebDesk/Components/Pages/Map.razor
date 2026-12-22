@@ -283,7 +283,7 @@
             });
         }
         catch (OperationCanceledException) { }
-        catch (Exception) { }
+        catch (Exception ex) { IgnoredExceptions.Log(Logger, ex, "OnMhDataChanged"); }
     }
 
     private async Task InitMapAsync()
@@ -325,7 +325,7 @@
                         fsplNote      = Loc.T("Freiraumdämpfung, ohne Geländeberücksichtigung", "Free-space path loss, terrain not accounted for")
                     });
                 _mapInitialized = true;
-                try { _liveEnabled = await JS.InvokeAsync<bool>("meshcomMap.getLive"); } catch { }
+                try { _liveEnabled = await JS.InvokeAsync<bool>("meshcomMap.getLive"); } catch (Exception ex) { IgnoredExceptions.Log(Logger, ex, "InitMapAsync"); }
                 await UpdateMarkersAsync();
                 await ShowLocatorAsync(LocatorQuery);
                 StateHasChanged();
@@ -672,7 +672,7 @@
     {
         _shownLocator = null;
         try { await JS.InvokeVoidAsync("meshcomMap.clearLocator"); }
-        catch (Exception) { }
+        catch (Exception ex) { IgnoredExceptions.Log(Logger, ex, "ClearLocatorAsync"); }
     }
 
     private async Task FitOwnAsync()
@@ -684,7 +684,7 @@
                 await JS.InvokeVoidAsync("meshcomMap.fitOwn",
                     status.OwnLatitude.Value, status.OwnLongitude.Value, 50);
         }
-        catch (Exception) { }
+        catch (Exception ex) { IgnoredExceptions.Log(Logger, ex, "FitOwnAsync"); }
     }
 
     private async Task FitOwn100Async()
@@ -696,7 +696,7 @@
                 await JS.InvokeVoidAsync("meshcomMap.fitOwn",
                     status.OwnLatitude.Value, status.OwnLongitude.Value, 100);
         }
-        catch (Exception) { }
+        catch (Exception ex) { IgnoredExceptions.Log(Logger, ex, "FitOwn100Async"); }
     }
     private async Task FitOwn25Async()
     {
@@ -707,7 +707,7 @@
                 await JS.InvokeVoidAsync("meshcomMap.fitOwn",
                     status.OwnLatitude.Value, status.OwnLongitude.Value, 25);
         }
-        catch (Exception) { }
+        catch (Exception ex) { IgnoredExceptions.Log(Logger, ex, "FitOwn25Async"); }
     }
 
     private void OnSearchInput(ChangeEventArgs e)
@@ -758,13 +758,13 @@
                 _searchNotFound    = false;
             }
         }
-        catch (Exception) { }
+        catch (Exception ex) { IgnoredExceptions.Log(Logger, ex, "SearchCallsignAsync"); }
     }
 
     private async Task SelectSearchResultAsync(string callsign)
     {
         try { await JS.InvokeVoidAsync("meshcomMap.jumpToCallsign", callsign); }
-        catch (Exception) { }
+        catch (Exception ex) { IgnoredExceptions.Log(Logger, ex, "SelectSearchResultAsync"); }
         _searchCallsign = callsign;
         CloseSearchResults();
     }
@@ -774,7 +774,7 @@
     private async Task ToggleLiveAsync()
     {
         _liveEnabled = !_liveEnabled;
-        try { await JS.InvokeVoidAsync("meshcomMap.setLive", _liveEnabled); } catch { }
+        try { await JS.InvokeVoidAsync("meshcomMap.setLive", _liveEnabled); } catch (Exception ex) { IgnoredExceptions.Log(Logger, ex, "ToggleLiveAsync"); }
     }
 
     /// <summary>

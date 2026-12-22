@@ -1619,7 +1619,7 @@
         {
             _playCqSound = false;
             try { await JS.InvokeVoidAsync("playCqBeep"); }
-            catch (Exception) { }
+            catch (Exception ex) { IgnoredExceptions.Log(Logger, ex, "OnAfterRenderCoreAsync"); }
         }
         if (_playMentionSound)
         {
@@ -1653,7 +1653,7 @@
                 StateHasChanged();
             });
         }
-        catch (Exception) { }
+        catch (Exception ex) { IgnoredExceptions.Log(Logger, ex, "OnStatusChanged"); }
     }
 
     private async void OnChatChanged()
@@ -1671,9 +1671,10 @@
             if (await LoadQrzDataAsync() && !_disposed)
                 await InvokeAsync(StateHasChanged);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // Component may be disposed or circuit disconnected – safe to ignore
+            // Component may be disposed or circuit disconnected: that is silent, anything else is logged
+            IgnoredExceptions.Log(Logger, ex, "OnChatChanged");
         }
     }
 
@@ -1690,7 +1691,7 @@
                 _activeTabMessages = ChatService.GetTabMessages(_activeTabKey, _activeNodeId);
             await InvokeAsync(StateHasChanged);
         }
-        catch (Exception) { }
+        catch (Exception ex) { IgnoredExceptions.Log(Logger, ex, "OnEchoTimeout"); }
     }
 
     private void OnTelnetChanged()
@@ -2582,7 +2583,7 @@
                     StateHasChanged();
                 });
         }
-        catch (Exception) { }
+        catch (Exception ex) { IgnoredExceptions.Log(Logger, ex, "HandleWatchlistHit"); }
     }
 
     private async void HandleWatchGroupHit(string group, string callsign, MeshcomMessage message)
@@ -2628,7 +2629,7 @@
                     StateHasChanged();
                 });
         }
-        catch (Exception) { }
+        catch (Exception ex) { IgnoredExceptions.Log(Logger, ex, "HandleWatchGroupHit"); }
     }
 
     private async void HandleMentionHit(string tabKey, string callsign, MeshcomMessage message)
@@ -2691,7 +2692,7 @@
                     StateHasChanged();
                 });
         }
-        catch (Exception) { }
+        catch (Exception ex) { IgnoredExceptions.Log(Logger, ex, "HandleMentionHit"); }
     }
 
     /// <summary>A click on a mention alert opens its tab (only on the node that is shown right now).</summary>
@@ -2751,7 +2752,7 @@
                     StateHasChanged();
                 });
         }
-        catch (Exception) { }
+        catch (Exception ex) { IgnoredExceptions.Log(Logger, ex, "HandleCqHeard"); }
     }
 
     private string FormatRecentTime(DateTime t)

@@ -5,6 +5,7 @@
 @using MeshcomWebDesk.Helpers
 @using Microsoft.Extensions.Options
 @implements IDisposable
+@inject ILogger<Mh> Logger
 @inject ChatService ChatService
 @inject MeshcomUdpService UdpService
 @inject IOptions<MeshcomSettings> SettingsOptions
@@ -511,7 +512,7 @@
             if (hasNewCallsigns && await LoadQrzDataAsync(newList) && !_disposed)
                 await InvokeAsync(StateHasChanged);
         }
-        catch (Exception) { }
+        catch (Exception ex) { IgnoredExceptions.Log(Logger, ex, "OnChanged"); }
     }
 
     private async void OnStatusChanged()
@@ -526,7 +527,7 @@
                 StateHasChanged();
             });
         }
-        catch (Exception) { }
+        catch (Exception ex) { IgnoredExceptions.Log(Logger, ex, "OnStatusChanged"); }
     }
 
     private async Task<bool> LoadQrzDataAsync(IReadOnlyList<HeardStation> stations)
