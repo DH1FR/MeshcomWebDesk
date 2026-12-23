@@ -1,0 +1,323 @@
+﻿@using Microsoft.Extensions.Options
+@inject LanguageService Loc
+@inject IOptionsMonitor<MeshcomSettings> SettingsMonitor
+@inject SettingsService SettingsService
+@inject QsoSummaryService QsoSummaryService
+
+<SettingsSection Id="ai" Title="@($"🤖 {Loc.T("KI / QSO-Zusammenfassung", "AI / QSO Summary")}")" CssClass="@CssClass" Order="Order" Open="Open" OnToggle="OnToggle">
+    <div class="settings-grid">
+        <label>@Loc.T("Aktiviert", "Enabled")</label>
+        <label class="toggle-label">
+            <input type="checkbox" @bind="Model.AiEnabled" />
+            <span>@(Model.AiEnabled ? Loc.T("Aktiv", "Active") : Loc.T("Inaktiv", "Inactive"))</span>
+        </label>
+
+        <label>@Loc.T("Anbieter", "Provider")</label>
+        <select @bind="Model.AiProvider">
+            <option value="openai">OpenAI (api.openai.com)</option>
+            <option value="grok">Grok / xAI (api.x.ai)</option>
+            <option value="azure">Azure OpenAI (Microsoft)</option>
+        </select>
+
+        <label>API Key</label>
+        <input type="password" @bind="Model.AiApiKey" autocomplete="new-password"
+               placeholder="@(Model.AiProvider == "grok" ? "xai-..." : Model.AiProvider == "azure" ? "Azure API Key..." : "sk-...")" />
+
+        @if (Model.AiProvider == "openai")
+        {
+            <label>@Loc.T("Eigener Server (optional)", "Own server (optional)")</label>
+            <div>
+                <input type="text" @bind="Model.AiOpenAiEndpoint" placeholder="http://192.168.1.22:8000/v1" />
+                <div style="font-size:11px;color:#8b949e;margin-top:2px">@Loc.T("Leer = api.openai.com. Oder die URL eines OpenAI-kompatiblen Servers (Ollama, LM Studio, vLLM, MLX …) – der API-Key ist dann optional.", "Empty = api.openai.com. Or the URL of an OpenAI-compatible server (Ollama, LM Studio, vLLM, MLX …) – the API key is then optional.")</div>
+                @if (!string.IsNullOrWhiteSpace(Model.AiOpenAiEndpoint) && !(Model.AiOpenAiEndpoint.Trim().StartsWith("http://", StringComparison.OrdinalIgnoreCase) || Model.AiOpenAiEndpoint.Trim().StartsWith("https://", StringComparison.OrdinalIgnoreCase)))
+                {
+                    <div style="font-size:11px;color:#f0883e;margin-top:2px">⚠️ @Loc.T("Die Adresse muss mit http:// oder https:// beginnen.", "The address must start with http:// or https://.")</div>
+                }
+            </div>
+        }
+
+        @if (Model.AiProvider == "azure")
+        {
+            <label>@Loc.T("Azure Endpoint", "Azure Endpoint")</label>
+            <input type="text" @bind="Model.AiAzureEndpoint"
+                   placeholder="https://mein-name.openai.azure.com" />
+
+            <label>@Loc.T("API Version", "API Version")</label>
+            <input type="text" @bind="Model.AiAzureApiVersion"
+                   placeholder="2024-08-01-preview" />
+        }
+
+        <label>@Loc.T("Modell / Deployment", "Model / Deployment")</label>
+        @if (Model.AiProvider == "grok")
+        {
+            <select @bind="Model.AiModel">
+                <option value="grok-3-mini">grok-3-mini (@Loc.T("empfohlen", "recommended"))</option>
+                <option value="grok-3">grok-3</option>
+            </select>
+        }
+        else if (Model.AiProvider == "azure")
+        {
+            <input type="text" @bind="Model.AiModel"
+                   placeholder="@Loc.T("Deployment-Name aus Azure Portal", "Deployment name from Azure Portal")" />
+        }
+        else if (!string.IsNullOrWhiteSpace(Model.AiOpenAiEndpoint))
+        {
+            <input type="text" @bind="Model.AiModel"
+                   placeholder="@Loc.T("Modellname des Servers, z. B. qwen3-30b", "Model name of the server, e.g. qwen3-30b")" />
+        }
+        else
+        {
+            <select @bind="Model.AiModel">
+                <option value="auto">🤖 @Loc.T("Automatisch (empfohlen)", "Automatic (recommended)")</option>
+                <option value="gpt-4o-mini">gpt-4o-mini</option>
+                <option value="gpt-4.1-nano">gpt-4.1-nano (@Loc.T("günstig", "budget"))</option>
+                <option value="gpt-4.1-mini">gpt-4.1-mini (@Loc.T("empfohlen für große Suche", "recommended for large search"))</option>
+                <option value="gpt-4.1">gpt-4.1</option>
+                <option value="gpt-4o">gpt-4o</option>
+                <option value="gpt-3.5-turbo">gpt-3.5-turbo</option>
+            </select>
+        }
+
+        <label>@Loc.T("Icon-Schwellwert (Tage)", "Icon threshold (days)")</label>
+        <div>
+            <input type="number" min="0" max="365" @bind="Model.AiThresholdDays" />
+            <div style="font-size:11px;color:#8b949e;margin-top:2px">@Loc.T("Icon erscheint wenn letztes QSO ≥ X Tage zurück liegt. 0 = immer anzeigen.", "Icon appears when last QSO is ≥ X days ago. 0 = always show.")</div>
+        </div>
+
+        <label>@Loc.T("Auswertungszeitraum (Tage)", "Summary period (days)")</label>
+        <div>
+            <input type="number" min="0" max="3650" @bind="Model.AiSummaryDays" />
+            <div style="font-size:11px;color:#8b949e;margin-top:2px">@Loc.T("Nachrichten der letzten X Tage werden ausgewertet. 0 = alle verfügbaren.", "Messages from the last X days are evaluated. 0 = all available.")</div>
+        </div>
+
+        <label>@Loc.T("Max. Nachrichten (Zusammenfassung)", "Max. messages for AI summary")</label>
+        <input type="number" min="10" max="500" @bind="Model.AiMaxMessages" />
+
+        <label>@Loc.T("API-Anfragen loggen", "Log API requests")</label>
+        <label class="toggle-label">
+            <input type="checkbox" @bind="Model.AiLogRequests" />
+            <span>@(Model.AiLogRequests ? Loc.T("Aktiv", "Active") : Loc.T("Inaktiv", "Inactive"))</span>
+        </label>
+    </div>
+    @if (Model.AiEnabled)
+    {
+        <div class="settings-notice" style="background:#2a1a0a;border-color:#8a5a1a;margin-top:0.75rem">
+            ⚠️ @Loc.T(
+                "Datenschutzhinweis: Beim Generieren einer Zusammenfassung werden Nachrichtentexte an einen externen KI-Dienst gesendet. Bitte stelle sicher, dass alle Gesprächspartner damit einverstanden sind.",
+                "Privacy notice: When generating a summary, message texts are sent to an external AI service. Please ensure all conversation partners consent to this.")
+        </div>
+
+        <!-- Token-Statistik -->
+        <div style="margin-top:0.75rem">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:0.4rem">
+                <strong style="font-size:0.92rem">📊 @Loc.T("Token-Verbrauch (seit letztem Start)", "Token usage (since last start)")</strong>
+                <button type="button" class="btn-add" style="padding:2px 8px;font-size:11px" @onclick="RefreshAiUsageStats">🔄</button>
+            </div>
+            @{
+                var usage = _aiUsageStats ?? QsoSummaryService.GetUsageStats();
+            }
+            <div style="display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:0.87rem;color:#c9d1d9;max-width:340px">
+                <span style="color:#8b949e">@Loc.T("Anfragen:", "Requests:")</span>
+                <span>@usage.RequestCount</span>
+                <span style="color:#8b949e">@Loc.T("Prompt-Token:", "Prompt tokens:")</span>
+                <span>@usage.PromptTokens.ToString("N0")</span>
+                <span style="color:#8b949e">@Loc.T("Completion-Token:", "Completion tokens:")</span>
+                <span>@usage.CompletionTokens.ToString("N0")</span>
+                <span style="color:#8b949e">@Loc.T("Gesamt-Token:", "Total tokens:")</span>
+                <span><strong>@usage.TotalTokens.ToString("N0")</strong></span>
+                @if (usage.LastRequestAt.HasValue)
+                {
+                    <span style="color:#8b949e">@Loc.T("Letzte Anfrage:", "Last request:")</span>
+                    <span>@usage.LastRequestAt.Value.ToString("dd.MM.yyyy HH:mm")</span>
+                }
+            </div>
+        </div>
+
+        <!-- Guthaben-Abfrage (nur OpenAI) -->
+        @if (Model.AiProvider == "openai" && string.IsNullOrWhiteSpace(Model.AiOpenAiEndpoint))
+        {
+            <div style="margin-top:0.75rem;display:flex;flex-direction:column;gap:0.4rem">
+                <div style="display:flex;gap:8px;align-items:center">
+                    <button type="button" class="btn-send-now" @onclick="CheckAiBalanceAsync" disabled="@_aiBalanceChecking">
+                        @if (_aiBalanceChecking)
+                        {
+                            <span>⏳ @Loc.T("Prüfe…", "Checking…")</span>
+                        }
+                        else
+                        {
+                            <span>💰 @Loc.T("Guthaben prüfen", "Check balance")</span>
+                        }
+                    </button>
+                    <small style="color:#8b949e">@Loc.T(
+                        "Verbrauch: Projekt-Key reicht. Limit/Restguthaben: User-Key (sk-…) erforderlich.",
+                        "Usage: Project Key sufficient. Limit/balance: User Key (sk-…) required.")</small>
+                </div>
+                @if (_aiBalanceResult != null)
+                {
+                    <div class="@(_aiBalanceResult.StartsWith("✅") ? "settings-success" : _aiBalanceResult.StartsWith("❌") ? "settings-error" : "settings-notice")" style="margin-top:0">
+                        @if (_aiBalanceResult.Contains("https://"))
+                        {
+                            var txt = _aiBalanceResult[.._aiBalanceResult.IndexOf("https://")].TrimEnd();
+                            <span>@txt </span>
+                            <a href="https://platform.openai.com/settings/organization/billing/overview" target="_blank" rel="noopener" style="color:#58a6ff">Billing →</a>
+                            <span style="color:#8b949e"> | </span>
+                            <a href="https://platform.openai.com/usage" target="_blank" rel="noopener" style="color:#58a6ff">Usage →</a>
+                        }
+                        else
+                        {
+                            <span>@_aiBalanceResult </span>
+                            <a href="https://platform.openai.com/settings/organization/billing/overview" target="_blank" rel="noopener" style="color:#58a6ff">Billing →</a>
+                            <span style="color:#8b949e"> | </span>
+                            <a href="https://platform.openai.com/usage" target="_blank" rel="noopener" style="color:#58a6ff">Usage →</a>
+                        }
+                    </div>
+                }
+            </div>
+        }
+
+        <div style="margin-top:0.75rem;display:flex;flex-direction:column;gap:0.5rem">
+            <div style="display:flex;gap:8px;align-items:center">
+                <input type="text" @bind="_aiTestCallsign" placeholder="@Loc.T("Rufzeichen z.B. DL6WAB-1", "Callsign e.g. DL6WAB-1")"
+                       style="width:180px" />
+                <button type="button" class="btn-send-now" @onclick="TestAiAsync" disabled="@_aiTesting">
+                    @if (_aiTesting)
+                    {
+                        <span>⏳ @Loc.T("Teste...", "Testing...")</span>
+                    }
+                    else
+                    {
+                        <span>🔬 @Loc.T("DB + API testen", "Test DB + API")</span>
+                    }
+                </button>
+            </div>
+            @if (_aiTestResult != null)
+            {
+                <div class="@(_aiTestResult.StartsWith("✅") ? "settings-success" : "settings-error")" style="margin-top:0.25rem;white-space:pre-wrap">
+                    @_aiTestResult
+                </div>
+            }
+        </div>
+    }
+</SettingsSection>
+
+@code {
+    [Parameter, EditorRequired] public Settings.FormModel Model { get; set; } = default!;
+    [Parameter] public string CssClass { get; set; } = string.Empty;
+    [Parameter] public int Order { get; set; }
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback OnToggle { get; set; }
+
+    private bool    _aiTesting;
+    private string? _aiTestResult;
+    private string  _aiTestCallsign = string.Empty;
+    private bool    _aiBalanceChecking;
+    private string? _aiBalanceResult;
+    private AiUsageStats? _aiUsageStats;
+
+    private async Task TestAiAsync()
+    {
+        _aiTesting    = true;
+        _aiTestResult = null;
+        StateHasChanged();
+
+        try
+        {
+            // Save current settings first so QsoSummaryService picks them up
+            await SettingsService.SaveMeshcomSettingsAsync(Model.ToSettings());
+
+            var cs = _aiTestCallsign.Trim();
+            if (string.IsNullOrEmpty(cs))
+            {
+                _aiTestResult = Loc.T("❌ Bitte ein Rufzeichen eingeben.", "❌ Please enter a callsign.");
+                return;
+            }
+
+            // Strip SSID for the base callsign
+            var csBase = cs.Contains('-') ? cs[..cs.IndexOf('-')] : cs;
+
+            // Step 1: DB check
+            var hasData = await QsoSummaryService.HasSummaryAsync(csBase);
+            var lastQso = await QsoSummaryService.GetLastQsoTimeAsync(csBase);
+
+            var dbLine = lastQso.HasValue
+                ? Loc.TF("✅ DB: Letztes QSO mit {0}: {1:dd.MM.yyyy HH:mm}", "✅ DB: Last QSO with {0}: {1:dd.MM.yyyy HH:mm}", csBase, lastQso)
+                : Loc.TF("⚠️ DB: Keine Nachrichten für {0} gefunden.", "⚠️ DB: No messages found for {0}.", csBase);
+
+            var iconLine = hasData
+                ? Loc.T("✅ Icon: würde angezeigt werden.", "✅ Icon: would be shown.")
+                : Loc.T("ℹ️ Icon: wird nicht angezeigt (Schwellwert nicht erreicht oder keine Daten).",
+                         "ℹ️ Icon: not shown (threshold not reached or no data).");
+
+            // Step 2: quick API ping (generate with max 1 message to test connectivity)
+            var apiLine = string.Empty;
+            var s = SettingsMonitor.CurrentValue.Ai;
+            if (s.IsConfigured && !lastQso.HasValue)
+            {
+                // No messages at all -> GenerateSummaryAsync would return null without sending a request
+                apiLine = Loc.T("⚠️ API: Nicht getestet – keine Nachrichten für dieses Rufzeichen.",
+                                 "⚠️ API: Not tested – no messages for this callsign.");
+            }
+            else if (s.IsConfigured)
+            {
+                try
+                {
+                    var summary = await QsoSummaryService.GenerateSummaryAsync(csBase, Model.MyCallsign);
+                    apiLine = summary != null
+                        ? Loc.T("✅ API: Verbindung erfolgreich, Zusammenfassung generiert.",
+                                 "✅ API: Connection successful, summary generated.")
+                        : Loc.T("❌ API: Anfrage fehlgeschlagen oder keine Nachrichten im Auswertungszeitraum. Bitte Log prüfen.",
+                                 "❌ API: Request failed, or no messages within the summary period. Please check log.");
+                }
+                catch (Exception ex)
+                {
+                    apiLine = $"❌ API: {ex.Message}";
+                }
+            }
+            else
+            {
+                apiLine = Loc.T("ℹ️ API: Kein API-Key konfiguriert – nur DB-Test möglich.",
+                                 "ℹ️ API: No API key configured – DB test only.");
+            }
+
+            _aiTestResult = string.Join("\n", new[] { dbLine, iconLine, apiLine }.Where(l => !string.IsNullOrEmpty(l)));
+        }
+        catch (Exception ex)
+        {
+            _aiTestResult = $"❌ {ex.Message}";
+        }
+        finally
+        {
+            _aiTesting = false;
+        }
+    }
+
+    private void RefreshAiUsageStats()
+    {
+        _aiUsageStats = QsoSummaryService.GetUsageStats();
+    }
+
+    private async Task CheckAiBalanceAsync()
+    {
+        _aiBalanceChecking = true;
+        _aiBalanceResult   = null;
+        try
+        {
+            var result = await QsoSummaryService.CheckBalanceAsync();
+            _aiBalanceResult = result switch
+            {
+                null                                    => Loc.T(
+                    "ℹ️ Nur für OpenAI verfügbar. Bitte Provider und API-Key prüfen.",
+                    "ℹ️ Only available for OpenAI. Please check provider and API key."),
+                "⚠️ BILLING_API_RESTRICTED"             => Loc.T(
+                    "⚠️ OpenAI hat die Billing-API für diesen Key gesperrt. Guthaben direkt einsehen: https://platform.openai.com/settings/organization/billing/overview",
+                    "⚠️ OpenAI has restricted the Billing API for this key. Check balance directly: https://platform.openai.com/settings/organization/billing/overview"),
+                string r when r.StartsWith("❌")        => r,
+                string r                                => $"✅ {r}"
+            };
+        }
+        finally
+        {
+            _aiBalanceChecking = false;
+        }
+    }
+}
