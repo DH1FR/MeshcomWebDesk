@@ -388,6 +388,7 @@
                             @if (m.Temp2.HasValue && m.Temp2 != 0)  { <span class="mon-alt" title="@Loc.T("Temperatur 2", "Temperature 2")">&nbsp;·&nbsp;🌡️₂ @m.Temp2.Value.ToString("F1")°C</span> }
                             @if (m.Humidity.HasValue && m.Humidity != 0) { <span class="mon-alt">&nbsp;·&nbsp;💧 @m.Humidity.Value.ToString("F0")%</span> }
                             @if (m.Pressure.HasValue && m.Pressure != 0) { <span class="mon-alt">&nbsp;·&nbsp;🧭 @m.Pressure.Value.ToString("F1") hPa</span> }
+                            @if (m.Uv.HasValue) { <span class="mon-alt" title="@Loc.T("UV-Index", "UV index")">&nbsp;·&nbsp;☀️ UV @m.Uv.Value.ToString("F1")</span> }
                             @if (m.Battery.HasValue) { <span class="mon-alt">&nbsp;·&nbsp;</span><span style="color:@BattColor(m.Battery.Value)"><BatteryIcon Percent="m.Battery.Value" /> @m.Battery%</span> }
                         </span>
                     }
@@ -423,6 +424,12 @@
                                 <span class="mon-alt">&nbsp;·&nbsp;</span>
                                 <span class="mon-nb" title="@Loc.T("Nachbarn (direkt gehört)", "Neighbours (heard directly)")">👥&nbsp;@m.NeighbourCount</span>
                             }
+                            @* Sensor values inside the position frame (KISS: /T= /O= /H= /P= /S=) *@
+                            @if (m.Temp1.HasValue && m.Temp1 != 0)  { <span class="mon-alt">&nbsp;·&nbsp;🌡️ @m.Temp1.Value.ToString("F1")°C</span> }
+                            @if (m.Temp2.HasValue && m.Temp2 != 0)  { <span class="mon-alt" title="@Loc.T("Temperatur 2", "Temperature 2")">&nbsp;·&nbsp;🌡️₂ @m.Temp2.Value.ToString("F1")°C</span> }
+                            @if (m.Humidity.HasValue && m.Humidity != 0) { <span class="mon-alt">&nbsp;·&nbsp;💧 @m.Humidity.Value.ToString("F0")%</span> }
+                            @if (m.Pressure.HasValue && m.Pressure != 0) { <span class="mon-alt">&nbsp;·&nbsp;🧭 @m.Pressure.Value.ToString("F1") hPa</span> }
+                            @if (m.Uv.HasValue) { <span class="mon-alt" title="@Loc.T("UV-Index", "UV index")">&nbsp;·&nbsp;☀️ UV @m.Uv.Value.ToString("F1")</span> }
                         </span>
                     }
                     else if (!string.IsNullOrEmpty(m.Text) && (!m.Text.StartsWith('{') || m.IsTimeSync))
@@ -1612,7 +1619,7 @@
         {
             _playCqSound = false;
             try { await JS.InvokeVoidAsync("playCqBeep"); }
-            catch (Exception) { }
+            catch (Exception ex) { IgnoredExceptions.Log(Logger, ex, "OnAfterRenderCoreAsync"); }
         }
         if (_playMentionSound)
         {
@@ -1646,7 +1653,7 @@
                 StateHasChanged();
             });
         }
-        catch (Exception) { }
+        catch (Exception ex) { IgnoredExceptions.Log(Logger, ex, "OnStatusChanged"); }
     }
 
     private async void OnChatChanged()
@@ -1664,9 +1671,10 @@
             if (await LoadQrzDataAsync() && !_disposed)
                 await InvokeAsync(StateHasChanged);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // Component may be disposed or circuit disconnected – safe to ignore
+            // Component may be disposed or circuit disconnected: that is silent, anything else is logged
+            IgnoredExceptions.Log(Logger, ex, "OnChatChanged");
         }
     }
 
@@ -1683,7 +1691,7 @@
                 _activeTabMessages = ChatService.GetTabMessages(_activeTabKey, _activeNodeId);
             await InvokeAsync(StateHasChanged);
         }
-        catch (Exception) { }
+        catch (Exception ex) { IgnoredExceptions.Log(Logger, ex, "OnEchoTimeout"); }
     }
 
     private void OnTelnetChanged()
@@ -2575,7 +2583,7 @@
                     StateHasChanged();
                 });
         }
-        catch (Exception) { }
+        catch (Exception ex) { IgnoredExceptions.Log(Logger, ex, "HandleWatchlistHit"); }
     }
 
     private async void HandleWatchGroupHit(string group, string callsign, MeshcomMessage message)
@@ -2621,7 +2629,7 @@
                     StateHasChanged();
                 });
         }
-        catch (Exception) { }
+        catch (Exception ex) { IgnoredExceptions.Log(Logger, ex, "HandleWatchGroupHit"); }
     }
 
     private async void HandleMentionHit(string tabKey, string callsign, MeshcomMessage message)
@@ -2684,7 +2692,7 @@
                     StateHasChanged();
                 });
         }
-        catch (Exception) { }
+        catch (Exception ex) { IgnoredExceptions.Log(Logger, ex, "HandleMentionHit"); }
     }
 
     /// <summary>A click on a mention alert opens its tab (only on the node that is shown right now).</summary>
@@ -2744,7 +2752,7 @@
                     StateHasChanged();
                 });
         }
-        catch (Exception) { }
+        catch (Exception ex) { IgnoredExceptions.Log(Logger, ex, "HandleCqHeard"); }
     }
 
     private string FormatRecentTime(DateTime t)

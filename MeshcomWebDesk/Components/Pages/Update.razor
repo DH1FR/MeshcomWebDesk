@@ -215,6 +215,45 @@
                 </p>
             }
         }
+
+        <h3>@Loc.T("Neustart", "Restart")</h3>
+        @if (_restarting)
+        {
+            <p>⏳ @Loc.T("WebDesk startet neu … die Seite lädt sich danach automatisch neu (das kann eine Minute dauern).", "WebDesk is restarting … the page reloads by itself afterwards (this can take a minute).")</p>
+        }
+        else if (Updater.Install.Mode == InstallMode.Development)
+        {
+            <p style="opacity:.75">ℹ️ @Loc.T("Bei einem Entwicklungslauf ist kein Neustart per Klick möglich.", "A restart by click is not available for a development run.")</p>
+        }
+        else if (!IsDocker && _local == false)
+        {
+            <p>🔒 @Loc.T("Aus Sicherheitsgründen kann ein Neustart nur direkt am Rechner (localhost) ausgelöst werden.",
+                         "For security reasons a restart can only be triggered on the machine itself (localhost).")</p>
+        }
+        else
+        {
+            <p>
+                <button class="btn btn-secondary" disabled="@(_restartBusy || Updater.Status.Busy || (!IsDocker && _local != true))" @onclick="RestartNow">
+                    🔁 @Loc.T("WebDesk neu starten", "Restart WebDesk")
+                </button>
+            </p>
+            @if (_restartMsg is not null)
+            {
+                <p class="text-danger">@_restartMsg</p>
+            }
+            <p style="font-size:.85em;opacity:.75">
+                @if (IsDocker)
+                {
+                    @Loc.T("Der Container wird beendet und von Docker automatisch wieder gestartet (Neustart-Richtlinie „unless-stopped“ bzw. „always“ nötig).",
+                           "The container exits and Docker starts it again automatically (restart policy “unless-stopped” or “always” required).")
+                }
+                else
+                {
+                    @Loc.T("WebDesk wird beendet und neu gestartet. Einstellungen und Daten bleiben erhalten.",
+                           "WebDesk shuts down and starts again. Settings and data are kept.")
+                }
+            </p>
+        }
     </div>
 </div>
 
@@ -228,6 +267,9 @@
     private DateTime? _lastChecked;
     private bool _dockerRestarting;
     private string? _dockerMsg;
+    private bool _restarting;
+    private bool _restartBusy;
+    private string? _restartMsg;
 
     private bool IsDocker => Updater.Install.Mode == InstallMode.Docker;
 
@@ -329,6 +371,31 @@
             "Roll back to v{0}? Data and settings are reset to the backup state and WebDesk restarts.", backup.Version));
         if (!confirmed) return;
         await JS.InvokeVoidAsync("meshcomUpdate.post", "/api/update/rollback?name=" + Uri.EscapeDataString(backup.Name));
+    }
+
+    private async Task RestartNow()
+    {
+        var confirmed = await JS.InvokeAsync<bool>("confirm", Loc.T(
+            "WebDesk jetzt neu starten? Die Verbindung zum Node wird kurz unterbrochen.",
+            "Restart WebDesk now? The connection to the node is interrupted briefly."));
+        if (!confirmed) return;
+
+        _restartBusy = true; _restartMsg = null;
+        var result = await JS.InvokeAsync<PostResult>("meshcomUpdate.post", "/api/restart");
+        _restartBusy = false;
+        if (result.Ok)
+        {
+            _restarting = true;
+            await JS.InvokeVoidAsync("meshcomUpdate.watchRestart");
+            return;
+        }
+        _restartMsg = result.Message switch
+        {
+            "busy"        => Loc.T("Ein Update läuft gerade – bitte danach erneut versuchen.", "An update is running – please try again afterwards."),
+            "forbidden"   => Loc.T("Neustart nicht erlaubt (nur direkt am Rechner).", "Restart not allowed (only on the machine itself)."),
+            "development" => Loc.T("Bei einem Entwicklungslauf nicht möglich.", "Not possible for a development run."),
+            _             => Loc.TF("Der Neustart konnte nicht ausgelöst werden ({0}).", "The restart could not be triggered ({0}).", result.Message ?? "?"),
+        };
     }
 
     private string ModeText(InstallMode m) => m switch

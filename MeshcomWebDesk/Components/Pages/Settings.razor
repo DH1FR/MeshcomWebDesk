@@ -71,6 +71,7 @@
             @Loc.T("(Socket-Binding) und", "(socket binding) and")
             <strong>@Loc.T("Log-Pfad / Log-Aufbewahrung", "Log Path / Log Retention")</strong>
             @Loc.T("(Serilog) erfordern einen Neustart der Anwendung.", "(Serilog) require an application restart.")
+            <a href="/update">🔁 @Loc.T("WebDesk neu starten", "Restart WebDesk")</a>
         </div>
 
         @if (_errorMessage != null)
@@ -1521,7 +1522,7 @@
                     @if (_telemetryMessages?.Count > 0)
                     {
                         <div style="margin-top:0.75rem">
-                            <strong style="font-size:13px">@Loc.T("Vorschau LoRa-Nachricht", "Preview LoRa Message")@(_telemetryMessages!.Count > 1 ? Loc.T("en", "s") : ""):</strong>
+                            <strong style="font-size:13px">@(_telemetryMessages!.Count > 1 ? Loc.T("Vorschau LoRa-Nachrichten", "Preview LoRa Messages") : Loc.T("Vorschau LoRa-Nachricht", "Preview LoRa Message")):</strong>
                             @foreach (var msg in _telemetryMessages)
                             {
                                 <div style="font-family:monospace;background:#16213e;color:#c9d1d9;padding:5px 10px;border-radius:4px;margin-top:4px;font-size:12px;word-break:break-all">
@@ -1882,6 +1883,22 @@
                     @Loc.T("ablegen. Siehe docs/translations.md.", "See docs/translations.md.")
                     <button type="button" class="btn-small" @onclick="() => Loc.Reload()">🔄 @Loc.T("Sprachdateien neu laden", "Reload language files")</button>
                 </small></div>
+
+                <label>
+                    @Loc.T("Übersetzungsvorlage", "Translation template")<br />
+                    <small>@Loc.T("Datei mit allen Texten zum Übersetzen.", "File with all texts to translate.")</small>
+                </label>
+                <div>
+                    <input type="text" @bind="_langTemplateCode" @bind:event="oninput" maxlength="11"
+                           style="width:7rem" placeholder="nl" />
+                    <button type="button" class="btn-small" disabled="@(!LanguageService.IsValidLanguageCode(_langTemplateCode?.Trim().ToLowerInvariant()))"
+                            @onclick="ExportLanguageTemplateAsync">⬇ @Loc.T("Vorlage herunterladen", "Download template")</button>
+                    <br />
+                    <small>
+                        @Loc.T("Sprachcode eingeben (z. B. nl, pl, pt-br). Bei einer vorhandenen Sprache (it, es, fr) enthält die Datei auch deren bisherige Übersetzungen. Die Werte ausfüllen, die Datei im Ordner oben ablegen und die Sprachdateien neu laden.",
+                               "Enter a language code (e.g. nl, pl, pt-br). For an existing language (it, es, fr) the file also contains its current translations. Fill in the values, put the file in the folder above and reload the language files.")
+                    </small>
+                </div>
             </div>
             }
         </div>
@@ -3985,222 +4002,7 @@
         _checkRequested = query["check"] == "conn";
         _wizardRequested = query["wizard"] == "1";
         if (_restored) ShowSection("backup");
-        _model = new FormModel
-        {
-            ListenIp            = s.ListenIp,
-            ListenPort          = s.ListenPort,
-            DeviceIp            = s.DeviceIp,
-            DevicePort          = s.DevicePort,
-            MyCallsign          = s.MyCallsign,
-            Nodes               = s.Nodes.Select(n => new NodeProfile
-            {
-                Id                    = n.Id,
-                Name                  = n.Name,
-                Callsign              = n.Callsign,
-                DeviceIp              = n.DeviceIp,
-                DevicePort            = n.DevicePort,
-                ListenIp              = n.ListenIp,
-                ListenPort            = n.ListenPort,
-                IsPrimary             = n.IsPrimary,
-                Enabled               = n.Enabled,
-                Transport             = n.Transport,
-                KissPort              = n.KissPort,
-                TelnetCertThumbprint  = n.TelnetCertThumbprint,
-                TelnetPassword        = n.TelnetPassword,
-                ConsoleLogEnabled     = n.ConsoleLogEnabled
-            }).ToList(),
-            LogPath             = s.LogPath,
-            PublicBaseUrl       = s.PublicBaseUrl,
-            LogRetainDays       = s.LogRetainDays,
-            LogUdpTraffic       = s.LogUdpTraffic,
-            ConsoleLogEnabled   = s.ConsoleLogEnabled,
-            MonitorMaxMessages  = s.MonitorMaxMessages,
-            TabMaxMessages      = s.TabMaxMessages,
-            MhMaxAgeHours       = s.MhMaxAgeHours,
-            GroupFilterEnabled  = s.GroupFilterEnabled,
-            GroupsText          = string.Join("\n", s.Groups),
-            WatchCallsignsText  = string.Join("\n", s.WatchCallsigns),
-            WatchGroupsText     = string.Join("\n", s.WatchGroups),
-            BlacklistCallsignsText = string.Join("\n", s.BlacklistCallsigns),
-            WatchOnMessage      = s.WatchOnMessage,
-            WatchOnPosition     = s.WatchOnPosition,
-            WatchOnTelemetry    = s.WatchOnTelemetry,
-            WatchOnAck          = s.WatchOnAck,
-            MentionAlertEnabled = s.MentionAlertEnabled,
-            TabTitleUnreadEnabled = s.TabTitleUnreadEnabled,
-            CqAlertEnabled = s.CqAlertEnabled,
-            CqOnBroadcastEnabled = s.CqOnBroadcastEnabled,
-            DesktopNotifyEnabled = s.DesktopNotifyEnabled,
-            DesktopNotifyWatchlist = s.DesktopNotifyWatchlist,
-            DesktopNotifyWatchGroup = s.DesktopNotifyWatchGroup,
-            DesktopNotifyCq = s.DesktopNotifyCq,
-            DesktopNotifyMention = s.DesktopNotifyMention,
-            DesktopNotifyDirect = s.DesktopNotifyDirect,
-            DesktopNotifySilent = s.DesktopNotifySilent,
-            WatchAlertMinutes   = s.WatchAlertMinutes,
-            DataPath            = s.DataPath,
-            TimeOffsetHours     = s.TimeOffsetHours,
-            AutoReplyEnabled    = s.AutoReplyEnabled,
-            AutoReplyText       = s.AutoReplyText,
-            ReplyDelaySeconds   = s.ReplyDelaySeconds,
-            BotEnabled                  = s.BotEnabled,
-            BotCommands                 = s.BotCommands
-                .Select(c => new BotCommandEntry { Name = c.Name, Response = c.Response, Description = c.Description, IsExternal = c.IsExternal, ExternalFileName = c.ExternalFileName, TimeoutSeconds = c.TimeoutSeconds })
-                .ToList(),
-            BotExternalCommandsPath     = s.BotExternalCommandsPath,
-            BeaconEnabled               = s.BeaconEnabled,
-            BeaconGroup                 = s.BeaconGroup,
-            BeaconText                  = s.BeaconText,
-            BeaconIntervalHours         = s.BeaconIntervalHours,
-            CalendarBeacons             = s.CalendarBeacons
-                .Select(e => new MeshcomWebDesk.Models.CalendarBeaconEntry
-                {
-                    Id                = e.Id,
-                    Title             = e.Title,
-                    Enabled           = e.Enabled,
-                    Group             = e.Group,
-                    Text              = e.Text,
-                    RecurrenceType    = e.RecurrenceType,
-                    EventDayOfWeek    = e.EventDayOfWeek,
-                    EventDaysOfWeek   = e.EventDaysOfWeek,
-                    EventDayOfMonth   = e.EventDayOfMonth,
-                    WeekdayOrdinal    = e.WeekdayOrdinal,
-                    EventTime         = e.EventTime,
-                    ReferenceDate     = e.ReferenceDate,
-                    AnnounceLeadTimes = e.AnnounceLeadTimes,
-                    AnnounceAtEvent   = e.AnnounceAtEvent,
-                    IsExternal        = e.IsExternal,
-                    ExternalFileName  = e.ExternalFileName,
-                    TimeoutSeconds    = e.TimeoutSeconds
-                })
-                .ToList(),
-            TelemetryEnabled       = s.TelemetryEnabled,
-            TelemetryFilePath      = s.TelemetryFilePath,
-            TelemetryGroup         = s.TelemetryGroup,
-            TelemetryScheduleHours = s.TelemetryScheduleHours,
-            TelemetryMapping       = s.TelemetryMapping
-                .Select(m => new TelemetryMappingEntry
-                {
-                    JsonKey     = m.JsonKey,
-                    Label       = m.Label,
-                    Unit        = m.Unit,
-                    Decimals    = m.Decimals,
-                    WeatherRole = m.WeatherRole
-                })
-                .ToList(),
-            TelemetryApiEnabled    = s.TelemetryApiEnabled,
-            TelemetryApiKey        = s.TelemetryApiKey,
-            TelemetryExtUdpEnabled            = s.TelemetryExtUdpEnabled,
-            TelemetryExtUdpMinIntervalMinutes = s.TelemetryExtUdpMinIntervalMinutes,
-            Language               = s.Language,
-            Appearance             = new AppearanceSettings
-            {
-                ActiveTheme  = s.Appearance.ActiveTheme,
-                CustomThemes = s.Appearance.CustomThemes
-                    .Select(t => new CustomTheme
-                    {
-                        Name    = t.Name,
-                        BasedOn = t.BasedOn,
-                        Colors  = new Dictionary<string, string>(t.Colors)
-                    })
-                    .ToList()
-            },
-            DbProvider              = s.Database.Provider,
-            DbMySqlConnectionString = s.Database.MySqlConnectionString,
-            DbMySqlTableName        = s.Database.MySqlTableName,
-            DbInfluxUrl             = s.Database.InfluxUrl,
-            DbInfluxToken           = s.Database.InfluxToken,
-            DbInfluxOrg             = s.Database.InfluxOrg,
-            DbInfluxBucket          = s.Database.InfluxBucket,
-            DbRetentionDays         = s.Database.RetentionDays,
-            DbLogInserts            = s.Database.LogInserts,
-            WebhookEnabled          = s.Webhook.Enabled,
-            WebhookUrl              = s.Webhook.Url,
-            WebhookOnMessage        = s.Webhook.OnMessage,
-            WebhookOnPosition       = s.Webhook.OnPosition,
-            WebhookOnTelemetry      = s.Webhook.OnTelemetry,
-            KissHubEnabled          = s.KissHub.Enabled,
-            KissHubPort             = s.KissHub.Port,
-            KissHubNodeId           = s.KissHub.NodeId?.ToString() ?? string.Empty,
-            KissHubBindLan          = s.KissHub.BindLan,
-            MqttEnabled             = s.Mqtt.Enabled,
-            MqttHost                = s.Mqtt.Host,
-            MqttPort                = s.Mqtt.Port,
-            MqttClientId            = s.Mqtt.ClientId,
-            MqttUsername            = s.Mqtt.Username,
-            MqttPassword            = s.Mqtt.Password,
-            MqttUseTls              = s.Mqtt.UseTls,
-            MqttTopicPrefix         = s.Mqtt.TopicPrefix,
-            MqttPublishMessage      = s.Mqtt.PublishMessage,
-            MqttPublishPosition     = s.Mqtt.PublishPosition,
-            MqttPublishTelemetry    = s.Mqtt.PublishTelemetry,
-            MqttUnreadAlertEnabled  = s.Mqtt.UnreadAlertEnabled,
-            MqttUnreadAlertSeconds  = s.Mqtt.UnreadAlertSeconds,
-            MqttUnreadActiveSeconds = s.Mqtt.UnreadActiveSeconds,
-            MqttSubscribeEnabled    = s.Mqtt.SubscribeEnabled,
-            MqttLogRequests         = s.Mqtt.LogRequests,
-            QrzEnabled              = s.Qrz.Enabled,
-            QrzUsername             = s.Qrz.Username,
-            QrzPassword             = s.Qrz.Password,
-            QrzLogRequests          = s.Qrz.LogRequests,
-            QrzCacheMaxAgeDays      = s.Qrz.CacheMaxAgeDays,
-            AiEnabled               = s.Ai.Enabled,
-            AiProvider              = s.Ai.Provider,
-            AiApiKey                = s.Ai.ApiKey,
-            AiModel                 = s.Ai.Model,
-            AiOpenAiEndpoint        = s.Ai.OpenAiEndpoint,
-            AiAzureEndpoint         = s.Ai.AzureEndpoint,
-            AiAzureApiVersion       = s.Ai.AzureApiVersion,
-            AiThresholdDays         = s.Ai.ThresholdDays,
-            AiSummaryDays           = s.Ai.SummaryDays,
-            AiMaxMessages           = s.Ai.MaxMessages,
-            AiLogRequests           = s.Ai.LogRequests,
-            TxPowerDbm              = s.TxPowerDbm,
-            CableType               = s.CableType,
-            CableLengthM            = s.CableLengthM,
-            CustomCableLossDbPer10m = s.CustomCableLossDbPer10m,
-            AntennaGainDbi          = s.AntennaGainDbi,
-            AntennaType             = s.AntennaType,
-            AntennaHeightM          = s.AntennaHeightM,
-            FrequencyMhz            = s.FrequencyMhz,
-            SystemMarginDb          = s.SystemMarginDb,
-            OwnMessagesAlignLeft    = s.OwnMessagesAlignLeft,
-            EmoticonsToEmoji        = s.EmoticonsToEmoji,
-            TxCooldownSeconds       = s.TxCooldownSeconds,
-            PresenceEnabled         = s.PresenceEnabled,
-            PresenceFreshMinutes    = s.PresenceFreshMinutes,
-            PresenceStaleMinutes    = s.PresenceStaleMinutes,
-            GatewayHighlightEnabled = s.GatewayHighlightEnabled,
-            GatewayServer           = s.GatewayServer,
-            GatewaySources          = s.GatewaySources
-                .Select(g => new GatewaySourceEntry { Name = g.Name, Url = g.Url, Enabled = g.Enabled })
-                .ToList(),
-            WebLinks                = s.WebLinks
-                .Select(w => new WebLinkEntry { Name = w.Name, Url = w.Url, Enabled = w.Enabled })
-                .ToList(),
-            TelnetEnabled           = s.TelnetEnabled,
-            ConsoleMode             = s.ConsoleMode == "tls" ? "hmac" : s.ConsoleMode,
-            TelnetPort              = s.TelnetPort,
-            TelnetPassword          = s.TelnetPassword,
-            TelnetCertThumbprint    = s.TelnetCertThumbprint,
-            SerialPortName          = s.SerialPortName,
-            SerialBaudRate          = s.SerialBaudRate,
-            QuickTexts              = s.QuickTexts
-                .Select(q => new QuickTextEntry { Label = q.Label, Text = q.Text })
-                .ToList(),
-            GroupLabels             = s.GroupLabels
-                .Select(g => new GroupLabelEntry { Group = g.Group, ShortLabel = g.ShortLabel, Label = g.Label })
-                .ToList(),
-            WeatherApi              = new MeshcomWebDesk.Models.WeatherApiSettings
-            {
-                Provider           = s.WeatherApi.Provider,
-                ApiKey             = s.WeatherApi.ApiKey,
-                StationId          = s.WeatherApi.StationId,
-                PollIntervalMinutes= s.WeatherApi.PollIntervalMinutes,
-                LogRequests        = s.WeatherApi.LogRequests,
-            },
-            LicenseToken            = s.LicenseToken
-        };
+        _model = FormModel.FromSettings(s);
         _model.MigrateLegacyGatewayServer();
     }
 
@@ -4294,6 +4096,21 @@
     // Export filenames (user-editable, with defaults)
     private string _filenameGroupLabels  = "MeshComWebDesk-group-labels.json";
     private string _filenameBackup       = "MeshComWebDesk-settings.enc";
+
+    // ── Translation template (Settings → Language) ───────────────────────
+
+    private string? _langTemplateCode = "";
+
+    private async Task ExportLanguageTemplateAsync()
+    {
+        var code = _langTemplateCode?.Trim().ToLowerInvariant();
+        if (!LanguageService.IsValidLanguageCode(code)) return;
+        try
+        {
+            await JS.InvokeVoidAsync("meshcomChat.downloadJson", $"{code}.json", Loc.ExportTemplate(code!));
+        }
+        catch (Exception ex) { _importError = $"Export: {ex.Message}"; }
+    }
 
     // ── Group Labels ──────────────────────────────────────────────────────
 
@@ -4759,206 +4576,7 @@
 
             // Load imported settings into form model (same mapping as OnInitialized)
             var s = imported;
-            _model = new FormModel
-            {
-                ListenIp            = s.ListenIp,
-                ListenPort          = s.ListenPort,
-                DeviceIp            = s.DeviceIp,
-                DevicePort          = s.DevicePort,
-                MyCallsign          = s.MyCallsign,
-                Nodes               = (s.Nodes ?? []).Select(n => new NodeProfile
-                {
-                    Id                    = n.Id,
-                    Name                  = n.Name,
-                    Callsign              = n.Callsign,
-                    DeviceIp              = n.DeviceIp,
-                    DevicePort            = n.DevicePort,
-                    ListenIp              = n.ListenIp,
-                    ListenPort            = n.ListenPort,
-                    IsPrimary             = n.IsPrimary,
-                    Enabled               = n.Enabled,
-                    Transport             = n.Transport,
-                    KissPort              = n.KissPort,
-                    TelnetCertThumbprint  = n.TelnetCertThumbprint,
-                    TelnetPassword        = n.TelnetPassword,
-                    ConsoleLogEnabled     = n.ConsoleLogEnabled
-                }).ToList(),
-                LogPath             = s.LogPath,
-                PublicBaseUrl       = s.PublicBaseUrl,
-            LogRetainDays       = s.LogRetainDays,
-                LogUdpTraffic       = s.LogUdpTraffic,
-                ConsoleLogEnabled   = s.ConsoleLogEnabled,
-                MonitorMaxMessages  = s.MonitorMaxMessages,
-                TabMaxMessages      = s.TabMaxMessages,
-                MhMaxAgeHours       = s.MhMaxAgeHours,
-                GroupFilterEnabled  = s.GroupFilterEnabled,
-                GroupsText          = string.Join("\n", s.Groups),
-                WatchCallsignsText  = string.Join("\n", s.WatchCallsigns),
-                WatchGroupsText     = string.Join("\n", s.WatchGroups),
-            BlacklistCallsignsText = string.Join("\n", s.BlacklistCallsigns),
-                WatchOnMessage      = s.WatchOnMessage,
-                WatchOnPosition     = s.WatchOnPosition,
-                WatchOnTelemetry    = s.WatchOnTelemetry,
-                WatchOnAck          = s.WatchOnAck,
-                MentionAlertEnabled = s.MentionAlertEnabled,
-                TabTitleUnreadEnabled = s.TabTitleUnreadEnabled,
-                CqAlertEnabled = s.CqAlertEnabled,
-                CqOnBroadcastEnabled = s.CqOnBroadcastEnabled,
-                DesktopNotifyEnabled = s.DesktopNotifyEnabled,
-                DesktopNotifyWatchlist = s.DesktopNotifyWatchlist,
-                DesktopNotifyWatchGroup = s.DesktopNotifyWatchGroup,
-                DesktopNotifyCq = s.DesktopNotifyCq,
-                DesktopNotifyMention = s.DesktopNotifyMention,
-                DesktopNotifyDirect = s.DesktopNotifyDirect,
-                DesktopNotifySilent = s.DesktopNotifySilent,
-                WatchAlertMinutes   = s.WatchAlertMinutes,
-                DataPath            = s.DataPath,
-                TimeOffsetHours     = s.TimeOffsetHours,
-                AutoReplyEnabled    = s.AutoReplyEnabled,
-                AutoReplyText       = s.AutoReplyText,
-                ReplyDelaySeconds   = s.ReplyDelaySeconds,
-                BotEnabled                  = s.BotEnabled,
-                BotCommands                 = s.BotCommands
-                    .Select(c => new BotCommandEntry { Name = c.Name, Response = c.Response, Description = c.Description, IsExternal = c.IsExternal, ExternalFileName = c.ExternalFileName, TimeoutSeconds = c.TimeoutSeconds })
-                    .ToList(),
-                BotExternalCommandsPath     = s.BotExternalCommandsPath,
-                BeaconEnabled               = s.BeaconEnabled,
-                BeaconGroup         = s.BeaconGroup,
-                BeaconText          = s.BeaconText,
-                BeaconIntervalHours = s.BeaconIntervalHours,
-                CalendarBeacons     = s.CalendarBeacons
-                    .Select(e => new MeshcomWebDesk.Models.CalendarBeaconEntry
-                    {
-                        Id                = e.Id,
-                        Title             = e.Title,
-                        Enabled           = e.Enabled,
-                        Group             = e.Group,
-                        Text              = e.Text,
-                        RecurrenceType    = e.RecurrenceType,
-                        EventDayOfWeek    = e.EventDayOfWeek,
-                        EventDaysOfWeek   = e.EventDaysOfWeek,
-                        EventDayOfMonth   = e.EventDayOfMonth,
-                        WeekdayOrdinal    = e.WeekdayOrdinal,
-                        EventTime         = e.EventTime,
-                        ReferenceDate     = e.ReferenceDate,
-                        AnnounceLeadTimes = e.AnnounceLeadTimes,
-                        AnnounceAtEvent   = e.AnnounceAtEvent,
-                        IsExternal        = e.IsExternal,
-                        ExternalFileName  = e.ExternalFileName,
-                        TimeoutSeconds    = e.TimeoutSeconds
-                    })
-                    .ToList(),
-                TelemetryEnabled       = s.TelemetryEnabled,
-                TelemetryFilePath      = s.TelemetryFilePath,
-                TelemetryGroup         = s.TelemetryGroup,
-                TelemetryScheduleHours = s.TelemetryScheduleHours,
-                TelemetryMapping       = s.TelemetryMapping
-                    .Select(m => new TelemetryMappingEntry { JsonKey = m.JsonKey, Label = m.Label, Unit = m.Unit, Decimals = m.Decimals, WeatherRole = m.WeatherRole })
-                    .ToList(),
-                TelemetryApiEnabled    = s.TelemetryApiEnabled,
-                TelemetryApiKey        = s.TelemetryApiKey,
-                TelemetryExtUdpEnabled            = s.TelemetryExtUdpEnabled,
-                TelemetryExtUdpMinIntervalMinutes = s.TelemetryExtUdpMinIntervalMinutes,
-                Language            = s.Language,
-                Appearance          = new AppearanceSettings
-                {
-                    ActiveTheme  = (s.Appearance ?? new()).ActiveTheme,
-                    CustomThemes = (s.Appearance ?? new()).CustomThemes
-                        .Select(t => new CustomTheme
-                        {
-                            Name    = t.Name,
-                            BasedOn = t.BasedOn,
-                            Colors  = new Dictionary<string, string>(t.Colors ?? [])
-                        })
-                        .ToList()
-                },
-                QuickTexts              = s.QuickTexts
-                    .Select(q => new QuickTextEntry { Label = q.Label, Text = q.Text })
-                    .ToList(),
-                FrequencyMhz            = s.FrequencyMhz,
-                SystemMarginDb          = s.SystemMarginDb,
-                DbProvider              = s.Database.Provider,
-                DbMySqlConnectionString = s.Database.MySqlConnectionString,
-                DbMySqlTableName        = s.Database.MySqlTableName,
-                DbInfluxUrl             = s.Database.InfluxUrl,
-                DbInfluxToken           = s.Database.InfluxToken,
-                DbInfluxOrg             = s.Database.InfluxOrg,
-                DbInfluxBucket          = s.Database.InfluxBucket,
-                DbRetentionDays         = s.Database.RetentionDays,
-                DbLogInserts            = s.Database.LogInserts,
-                WebhookEnabled     = s.Webhook.Enabled,
-                WebhookUrl         = s.Webhook.Url,
-                WebhookOnMessage   = s.Webhook.OnMessage,
-                WebhookOnPosition  = s.Webhook.OnPosition,
-                WebhookOnTelemetry = s.Webhook.OnTelemetry,
-                KissHubEnabled          = (s.KissHub ?? new()).Enabled,
-                KissHubPort             = (s.KissHub ?? new()).Port,
-                KissHubNodeId           = (s.KissHub ?? new()).NodeId?.ToString() ?? string.Empty,
-                KissHubBindLan          = (s.KissHub ?? new()).BindLan,
-                MqttEnabled             = s.Mqtt.Enabled,
-                MqttHost                = s.Mqtt.Host,
-                MqttPort                = s.Mqtt.Port,
-                MqttClientId            = s.Mqtt.ClientId,
-                MqttUsername            = s.Mqtt.Username,
-                MqttPassword            = s.Mqtt.Password,
-                MqttUseTls              = s.Mqtt.UseTls,
-                MqttTopicPrefix         = s.Mqtt.TopicPrefix,
-                MqttPublishMessage      = s.Mqtt.PublishMessage,
-                MqttPublishPosition     = s.Mqtt.PublishPosition,
-                MqttPublishTelemetry    = s.Mqtt.PublishTelemetry,
-                MqttUnreadAlertEnabled  = s.Mqtt.UnreadAlertEnabled,
-                MqttUnreadAlertSeconds  = s.Mqtt.UnreadAlertSeconds,
-                MqttUnreadActiveSeconds = s.Mqtt.UnreadActiveSeconds,
-                MqttSubscribeEnabled    = s.Mqtt.SubscribeEnabled,
-                MqttLogRequests         = s.Mqtt.LogRequests,
-                QrzEnabled         = s.Qrz.Enabled,
-                QrzUsername        = s.Qrz.Username,
-                QrzPassword        = s.Qrz.Password,
-                QrzLogRequests     = s.Qrz.LogRequests,
-                QrzCacheMaxAgeDays = s.Qrz.CacheMaxAgeDays,
-                AiEnabled          = s.Ai.Enabled,
-                AiProvider         = s.Ai.Provider,
-                AiApiKey           = s.Ai.ApiKey,
-                AiModel            = s.Ai.Model,
-                AiOpenAiEndpoint   = s.Ai.OpenAiEndpoint,
-                AiAzureEndpoint    = s.Ai.AzureEndpoint,
-                AiAzureApiVersion  = s.Ai.AzureApiVersion,
-                AiThresholdDays    = s.Ai.ThresholdDays,
-                AiSummaryDays      = s.Ai.SummaryDays,
-                AiMaxMessages      = s.Ai.MaxMessages,
-                AiLogRequests      = s.Ai.LogRequests,
-                WeatherApi              = s.WeatherApi,
-                LicenseToken            = s.LicenseToken,
-                TxPowerDbm              = s.TxPowerDbm,
-                CableType               = s.CableType,
-                CableLengthM            = s.CableLengthM,
-                CustomCableLossDbPer10m = s.CustomCableLossDbPer10m,
-                AntennaGainDbi          = s.AntennaGainDbi,
-                AntennaType             = s.AntennaType,
-                AntennaHeightM          = s.AntennaHeightM,
-                OwnMessagesAlignLeft    = s.OwnMessagesAlignLeft,
-                EmoticonsToEmoji        = s.EmoticonsToEmoji,
-                TxCooldownSeconds       = s.TxCooldownSeconds,
-                PresenceEnabled         = s.PresenceEnabled,
-                PresenceFreshMinutes    = s.PresenceFreshMinutes,
-                PresenceStaleMinutes    = s.PresenceStaleMinutes,
-                GatewayHighlightEnabled = s.GatewayHighlightEnabled,
-                GatewayServer           = s.GatewayServer,
-                GatewaySources          = s.GatewaySources
-                    .Select(g => new GatewaySourceEntry { Name = g.Name, Url = g.Url, Enabled = g.Enabled })
-                    .ToList(),
-                WebLinks                = s.WebLinks
-                    .Select(w => new WebLinkEntry { Name = w.Name, Url = w.Url, Enabled = w.Enabled })
-                    .ToList(),
-                TelnetEnabled           = s.TelnetEnabled,
-                ConsoleMode             = s.ConsoleMode == "tls" ? "hmac" : s.ConsoleMode,
-                TelnetPort              = s.TelnetPort,
-                TelnetPassword          = s.TelnetPassword,
-                TelnetCertThumbprint    = s.TelnetCertThumbprint,
-                SerialPortName          = s.SerialPortName,
-                SerialBaudRate          = s.SerialBaudRate,
-                GroupLabels = s.GroupLabels.Select(g => new GroupLabelEntry { Group = g.Group, ShortLabel = g.ShortLabel, Label = g.Label }).ToList()
-            };
+            _model = FormModel.FromSettings(s);
             _model.MigrateLegacyGatewayServer();
             await SettingsService.SaveMeshcomSettingsAsync(_model.ToSettings());
             // Reload page – file-watcher triggers config reload which drops the SignalR
@@ -5164,6 +4782,227 @@
                 InfluxBucket          = DbInfluxBucket,
                 RetentionDays         = DbRetentionDays,
                 LogInserts            = DbLogInserts
+            };
+        }
+
+        /// <summary>The form model for the given settings (page start and backup import share this mapping).</summary>
+        public static FormModel FromSettings(MeshcomSettings s)
+        {
+            return new FormModel
+            {
+                ListenIp            = s.ListenIp,
+                ListenPort          = s.ListenPort,
+                DeviceIp            = s.DeviceIp,
+                DevicePort          = s.DevicePort,
+                MyCallsign          = s.MyCallsign,
+                Nodes               = (s.Nodes ?? []).Select(n => new NodeProfile
+                {
+                    Id                    = n.Id,
+                    Name                  = n.Name,
+                    Callsign              = n.Callsign,
+                    DeviceIp              = n.DeviceIp,
+                    DevicePort            = n.DevicePort,
+                    ListenIp              = n.ListenIp,
+                    ListenPort            = n.ListenPort,
+                    IsPrimary             = n.IsPrimary,
+                    Enabled               = n.Enabled,
+                    Transport             = n.Transport,
+                    KissPort              = n.KissPort,
+                    TelnetCertThumbprint  = n.TelnetCertThumbprint,
+                    TelnetPassword        = n.TelnetPassword,
+                    ConsoleLogEnabled     = n.ConsoleLogEnabled
+                }).ToList(),
+                LogPath             = s.LogPath,
+                PublicBaseUrl       = s.PublicBaseUrl,
+                LogRetainDays       = s.LogRetainDays,
+                LogUdpTraffic       = s.LogUdpTraffic,
+                ConsoleLogEnabled   = s.ConsoleLogEnabled,
+                MonitorMaxMessages  = s.MonitorMaxMessages,
+                TabMaxMessages      = s.TabMaxMessages,
+                MhMaxAgeHours       = s.MhMaxAgeHours,
+                GroupFilterEnabled  = s.GroupFilterEnabled,
+                GroupsText          = string.Join("\n", s.Groups),
+                WatchCallsignsText  = string.Join("\n", s.WatchCallsigns),
+                WatchGroupsText     = string.Join("\n", s.WatchGroups),
+                BlacklistCallsignsText = string.Join("\n", s.BlacklistCallsigns),
+                WatchOnMessage      = s.WatchOnMessage,
+                WatchOnPosition     = s.WatchOnPosition,
+                WatchOnTelemetry    = s.WatchOnTelemetry,
+                WatchOnAck          = s.WatchOnAck,
+                MentionAlertEnabled = s.MentionAlertEnabled,
+                TabTitleUnreadEnabled = s.TabTitleUnreadEnabled,
+                CqAlertEnabled = s.CqAlertEnabled,
+                CqOnBroadcastEnabled = s.CqOnBroadcastEnabled,
+                DesktopNotifyEnabled = s.DesktopNotifyEnabled,
+                DesktopNotifyWatchlist = s.DesktopNotifyWatchlist,
+                DesktopNotifyWatchGroup = s.DesktopNotifyWatchGroup,
+                DesktopNotifyCq = s.DesktopNotifyCq,
+                DesktopNotifyMention = s.DesktopNotifyMention,
+                DesktopNotifyDirect = s.DesktopNotifyDirect,
+                DesktopNotifySilent = s.DesktopNotifySilent,
+                WatchAlertMinutes   = s.WatchAlertMinutes,
+                DataPath            = s.DataPath,
+                TimeOffsetHours     = s.TimeOffsetHours,
+                AutoReplyEnabled    = s.AutoReplyEnabled,
+                AutoReplyText       = s.AutoReplyText,
+                ReplyDelaySeconds   = s.ReplyDelaySeconds,
+                BotEnabled                  = s.BotEnabled,
+                BotCommands                 = s.BotCommands
+                    .Select(c => new BotCommandEntry { Name = c.Name, Response = c.Response, Description = c.Description, IsExternal = c.IsExternal, ExternalFileName = c.ExternalFileName, TimeoutSeconds = c.TimeoutSeconds })
+                    .ToList(),
+                BotExternalCommandsPath     = s.BotExternalCommandsPath,
+                BeaconEnabled               = s.BeaconEnabled,
+                BeaconGroup                 = s.BeaconGroup,
+                BeaconText                  = s.BeaconText,
+                BeaconIntervalHours         = s.BeaconIntervalHours,
+                CalendarBeacons             = s.CalendarBeacons
+                    .Select(e => new MeshcomWebDesk.Models.CalendarBeaconEntry
+                    {
+                        Id                = e.Id,
+                        Title             = e.Title,
+                        Enabled           = e.Enabled,
+                        Group             = e.Group,
+                        Text              = e.Text,
+                        RecurrenceType    = e.RecurrenceType,
+                        EventDayOfWeek    = e.EventDayOfWeek,
+                        EventDaysOfWeek   = e.EventDaysOfWeek,
+                        EventDayOfMonth   = e.EventDayOfMonth,
+                        WeekdayOrdinal    = e.WeekdayOrdinal,
+                        EventTime         = e.EventTime,
+                        ReferenceDate     = e.ReferenceDate,
+                        AnnounceLeadTimes = e.AnnounceLeadTimes,
+                        AnnounceAtEvent   = e.AnnounceAtEvent,
+                        IsExternal        = e.IsExternal,
+                        ExternalFileName  = e.ExternalFileName,
+                        TimeoutSeconds    = e.TimeoutSeconds
+                    })
+                    .ToList(),
+                TelemetryEnabled       = s.TelemetryEnabled,
+                TelemetryFilePath      = s.TelemetryFilePath,
+                TelemetryGroup         = s.TelemetryGroup,
+                TelemetryScheduleHours = s.TelemetryScheduleHours,
+                TelemetryMapping       = s.TelemetryMapping
+                    .Select(m => new TelemetryMappingEntry
+                    {
+                        JsonKey     = m.JsonKey,
+                        Label       = m.Label,
+                        Unit        = m.Unit,
+                        Decimals    = m.Decimals,
+                        WeatherRole = m.WeatherRole
+                    })
+                    .ToList(),
+                TelemetryApiEnabled    = s.TelemetryApiEnabled,
+                TelemetryApiKey        = s.TelemetryApiKey,
+                TelemetryExtUdpEnabled            = s.TelemetryExtUdpEnabled,
+                TelemetryExtUdpMinIntervalMinutes = s.TelemetryExtUdpMinIntervalMinutes,
+                Language               = s.Language,
+                Appearance             = new AppearanceSettings
+                {
+                    ActiveTheme  = (s.Appearance ?? new()).ActiveTheme,
+                    CustomThemes = (s.Appearance ?? new()).CustomThemes
+                        .Select(t => new CustomTheme
+                        {
+                            Name    = t.Name,
+                            BasedOn = t.BasedOn,
+                            Colors  = new Dictionary<string, string>(t.Colors ?? [])
+                        })
+                        .ToList()
+                },
+                DbProvider              = s.Database.Provider,
+                DbMySqlConnectionString = s.Database.MySqlConnectionString,
+                DbMySqlTableName        = s.Database.MySqlTableName,
+                DbInfluxUrl             = s.Database.InfluxUrl,
+                DbInfluxToken           = s.Database.InfluxToken,
+                DbInfluxOrg             = s.Database.InfluxOrg,
+                DbInfluxBucket          = s.Database.InfluxBucket,
+                DbRetentionDays         = s.Database.RetentionDays,
+                DbLogInserts            = s.Database.LogInserts,
+                WebhookEnabled          = s.Webhook.Enabled,
+                WebhookUrl              = s.Webhook.Url,
+                WebhookOnMessage        = s.Webhook.OnMessage,
+                WebhookOnPosition       = s.Webhook.OnPosition,
+                WebhookOnTelemetry      = s.Webhook.OnTelemetry,
+                KissHubEnabled          = (s.KissHub ?? new()).Enabled,
+                KissHubPort             = (s.KissHub ?? new()).Port,
+                KissHubNodeId           = (s.KissHub ?? new()).NodeId?.ToString() ?? string.Empty,
+                KissHubBindLan          = (s.KissHub ?? new()).BindLan,
+                MqttEnabled             = s.Mqtt.Enabled,
+                MqttHost                = s.Mqtt.Host,
+                MqttPort                = s.Mqtt.Port,
+                MqttClientId            = s.Mqtt.ClientId,
+                MqttUsername            = s.Mqtt.Username,
+                MqttPassword            = s.Mqtt.Password,
+                MqttUseTls              = s.Mqtt.UseTls,
+                MqttTopicPrefix         = s.Mqtt.TopicPrefix,
+                MqttPublishMessage      = s.Mqtt.PublishMessage,
+                MqttPublishPosition     = s.Mqtt.PublishPosition,
+                MqttPublishTelemetry    = s.Mqtt.PublishTelemetry,
+                MqttUnreadAlertEnabled  = s.Mqtt.UnreadAlertEnabled,
+                MqttUnreadAlertSeconds  = s.Mqtt.UnreadAlertSeconds,
+                MqttUnreadActiveSeconds = s.Mqtt.UnreadActiveSeconds,
+                MqttSubscribeEnabled    = s.Mqtt.SubscribeEnabled,
+                MqttLogRequests         = s.Mqtt.LogRequests,
+                QrzEnabled              = s.Qrz.Enabled,
+                QrzUsername             = s.Qrz.Username,
+                QrzPassword             = s.Qrz.Password,
+                QrzLogRequests          = s.Qrz.LogRequests,
+                QrzCacheMaxAgeDays      = s.Qrz.CacheMaxAgeDays,
+                AiEnabled               = s.Ai.Enabled,
+                AiProvider              = s.Ai.Provider,
+                AiApiKey                = s.Ai.ApiKey,
+                AiModel                 = s.Ai.Model,
+                AiOpenAiEndpoint        = s.Ai.OpenAiEndpoint,
+                AiAzureEndpoint         = s.Ai.AzureEndpoint,
+                AiAzureApiVersion       = s.Ai.AzureApiVersion,
+                AiThresholdDays         = s.Ai.ThresholdDays,
+                AiSummaryDays           = s.Ai.SummaryDays,
+                AiMaxMessages           = s.Ai.MaxMessages,
+                AiLogRequests           = s.Ai.LogRequests,
+                TxPowerDbm              = s.TxPowerDbm,
+                CableType               = s.CableType,
+                CableLengthM            = s.CableLengthM,
+                CustomCableLossDbPer10m = s.CustomCableLossDbPer10m,
+                AntennaGainDbi          = s.AntennaGainDbi,
+                AntennaType             = s.AntennaType,
+                AntennaHeightM          = s.AntennaHeightM,
+                FrequencyMhz            = s.FrequencyMhz,
+                SystemMarginDb          = s.SystemMarginDb,
+                OwnMessagesAlignLeft    = s.OwnMessagesAlignLeft,
+                EmoticonsToEmoji        = s.EmoticonsToEmoji,
+                TxCooldownSeconds       = s.TxCooldownSeconds,
+                PresenceEnabled         = s.PresenceEnabled,
+                PresenceFreshMinutes    = s.PresenceFreshMinutes,
+                PresenceStaleMinutes    = s.PresenceStaleMinutes,
+                GatewayHighlightEnabled = s.GatewayHighlightEnabled,
+                GatewayServer           = s.GatewayServer,
+                GatewaySources          = s.GatewaySources
+                    .Select(g => new GatewaySourceEntry { Name = g.Name, Url = g.Url, Enabled = g.Enabled })
+                    .ToList(),
+                WebLinks                = s.WebLinks
+                    .Select(w => new WebLinkEntry { Name = w.Name, Url = w.Url, Enabled = w.Enabled })
+                    .ToList(),
+                TelnetEnabled           = s.TelnetEnabled,
+                ConsoleMode             = s.ConsoleMode == "tls" ? "hmac" : s.ConsoleMode,
+                TelnetPort              = s.TelnetPort,
+                TelnetPassword          = s.TelnetPassword,
+                TelnetCertThumbprint    = s.TelnetCertThumbprint,
+                SerialPortName          = s.SerialPortName,
+                SerialBaudRate          = s.SerialBaudRate,
+                QuickTexts              = s.QuickTexts
+                    .Select(q => new QuickTextEntry { Label = q.Label, Text = q.Text })
+                    .ToList(),
+                GroupLabels             = s.GroupLabels
+                    .Select(g => new GroupLabelEntry { Group = g.Group, ShortLabel = g.ShortLabel, Label = g.Label })
+                    .ToList(),
+                WeatherApi              = new MeshcomWebDesk.Models.WeatherApiSettings
+                {
+                    Provider           = s.WeatherApi.Provider,
+                    ApiKey             = s.WeatherApi.ApiKey,
+                    StationId          = s.WeatherApi.StationId,
+                    PollIntervalMinutes= s.WeatherApi.PollIntervalMinutes,
+                    LogRequests        = s.WeatherApi.LogRequests,
+                },
+                LicenseToken            = s.LicenseToken
             };
         }
 

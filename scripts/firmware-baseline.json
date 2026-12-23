@@ -1,6 +1,6 @@
 {
-  "tag": "v4.41a",
-  "checked": "2026-12-06",
+  "tag": "v4.41a.12.20.P",
+  "checked": "2026-12-23",
   "hardware": [
     "no info",
     "TLORA_V2",
@@ -48,6 +48,7 @@
     "E22_1262_S3-DevKitC-1-N16R8",
     "E22_1268_S3-DevKitC-1-N16R8",
     "E22_XML-DevKitC",
+    "EoRa-S3-400TB",
     "LilyGo_T-Beam-1W",
     "LilyGo_T3_S3_V1_3",
     "LilyGo_T_Connect_Pro",

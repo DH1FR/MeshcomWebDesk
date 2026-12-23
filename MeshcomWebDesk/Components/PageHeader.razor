@@ -1,0 +1,24 @@
+@* Common title bar of every window/page: icon + title (left), optional status, then the actions (right).
+   Actions go into the child content; group them with <div class="tb-group"> and separate groups with <span class="tb-sep"></span>. *@
+<div class="page-head">
+    <h2 class="page-head-title"><span class="page-head-icon" aria-hidden="true">@Icon</span> @Title</h2>
+    @if (Status is not null)
+    {
+        <div class="page-head-status">@Status</div>
+    }
+    @if (ChildContent is not null)
+    {
+        <div class="page-head-actions">@ChildContent</div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Icon { get; set; } = "";
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    /// <summary>Badges/short status right of the title (connection state, counts …).</summary>
+    [Parameter] public RenderFragment? Status { get; set; }
+
+    /// <summary>The buttons/controls, right-aligned.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

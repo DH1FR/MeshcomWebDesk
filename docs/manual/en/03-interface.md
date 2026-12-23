@@ -9,7 +9,7 @@ The menu bar at the top takes you to every area of WebDesk:
 | **Map** | Live map of the stations |
 | **Charts** | Line charts of the measurements (see below) |
 | **Web** | Web pages of your choice shown inside WebDesk (only visible when at least one is set up, see below) |
-| **NET Console** | The node's command line in the browser (only visible when switched on in the settings, see [Maintenance](10-maintenance.md)) |
+| **Console** | The node's command line in the browser (only visible when switched on in the settings, see [Maintenance](10-maintenance.md)) |
 | **Settings** | All settings in the browser |
 | **Clear** | Deletes all stored chats, monitor entries and the MH list (with a confirmation) |
 | **About** | Version, links, update and backups |

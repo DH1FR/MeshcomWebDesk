@@ -457,6 +457,7 @@ public sealed class KissClientService : BackgroundService
                 msg.Temp2            = info.Temperature2;
                 msg.Humidity         = info.Humidity;
                 msg.Pressure         = info.Pressure;
+                msg.Uv               = info.UvIndex;
 
                 if (string.Equals(src, node.Callsign, StringComparison.OrdinalIgnoreCase) &&
                     _nodes.PrimaryNode?.Id == node.Id)

@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.20.2] – 2026-12-23
+
+### Improvements
+- **☀️ UV index from firmware 4.41a** – the UV index the node reports (ext-UDP telemetry `uv`, KISS position comment `/S=`, values 0–20) is shown in the monitor (telemetry and position rows), in the map popup (heard stations and your own node) and in the MQTT payload. It is also a new **history metric "UV index"**: chart and sparkline, local history, MySQL (column `uv`, created or migrated automatically, only written when there is a reading) and InfluxDB (field `uv`).
+- **📡 KISS stations show their sensor values** – a KISS position frame that carries sensor values (`/T= /O= /H= /P= /S=`) now updates the heard station like a telemetry packet. Before, stations heard over KISS showed no sensor values on the map or in the MH list.
+- **🎛️ New console commands in the Command Helper** – cards for `--aprswxfields`, `--posprec`, `--posvalues`, `--uvtag`, `--tempswap`, `--posparmkeep` and `--heapmarks` (firmware 4.41a). Checked against firmware v4.41a.12.18 and v4.41a.12.20: the ext-UDP format and the `--info` lines WebDesk reads are unchanged.
+- **🔄 Restart WebDesk from the update page** – **/update** (linked from Settings) has a **Restart WebDesk** button. The program stops cleanly so data is saved, then exits so Docker (restart policy), systemd or the Windows service starts it again; a manual install relaunches itself through a helper. With **Docker** the button also works from another device (access protection applies); every other install type only from the computer itself. It is refused for development runs and while an update is running, and the page reloads itself once the server answers again. The manual (chapter *Quick start and installation*, de/en) has a new section **Restarting WebDesk**.
+- **🪟 One look for all windows** – new shared building blocks give MH list, charts, console, quick texts and bot commands the same header (icon, title, status, actions) and the same dialogs (**Esc**, click outside or ✕ closes; same sizes and footer). The old separate styles are gone.
+- **🖥️ Console: one name, clearer toolbar** – the page is called **Console** everywhere (it was "NET Console" / "TLS Console"); the mode is a badge (*TLS*, *NET (HMAC)*, *Serial*). The toolbar is split into four groups, the node actions (Web, Firmware, OTA, Reboot) sit in one menu, and an empty console says which node it is connected to and what to do. The manual uses the new name.
+- **🎛️ Command Helper easier to find things in** – the page is called **Commands**; its cards are sorted into 15 sub-groups with a **search** (name, description, unit), a filter **only what the node reports**, a chip bar that jumps to a group, and groups that stay folded (WebDesk remembers which are open). Harmless actions (no confirmation, e.g. queries) are one **Queries & actions** button bar. **☆ Favourites** put a command in a block at the top (saved per browser). The descriptions are translated (en/es/fr/it). The old mini console popup is removed.
+- **🌐 Download a translation template** – **Settings → Language → Translation template**: enter a language code (e.g. `nl`) and **Download template** gives `nl.json` with every text of the interface and an empty value, plus the translations that already exist for that code – so it also brings an existing language (`it`, `es`, `fr` or your own file) up to date after an update. Put the filled file into the language folder and **Reload language files**. The manual (de/en) and `docs/translations.md` describe how to add your own language.
+- **🌍 `--gateway`: all firmware servers** – the dropdown now offers **`srv HB`, `srv SP`, `srv HC` and `srv PA`** besides OE, DL and IT. **PA** is the new server for the Netherlands (firmware 4.41a; reachable over HAMNET only, so there is no gateway dashboard to read for it). `TT` (test server) is left out on purpose.
+
+### Bugfixes
+- **MH list: sorting by hops keeps local, direct and relayed apart** – sorting the hop column mixed the local entry (*0 hops*) with stations heard directly over LoRa (📡). The order now follows the icons: local / 0-hop entries first, then **📡 direct LoRa**, then **🌐 gateway (UDP)**, then relayed stations by hop count; equal keys are ordered by last heard (#37).
+- **Plural forms in the MH list and telemetry preview** – the station counter built the plural by appending an "s" to the translated word ("Staziones" in Italian instead of "Stazioni"). It now uses real singular and plural texts, as does the *Preview LoRa Message(s)* heading in the telemetry settings (new key *Preview LoRa Messages* in es/fr/it) (#38).
+- **Error logging** – unexpected errors in the chat, map and MH pages are now written to the log instead of being silently ignored.
+
+---
+
 ## [1.20.1] – 2026-12-15
 
 ### Improvements

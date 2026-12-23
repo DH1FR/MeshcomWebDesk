@@ -102,4 +102,19 @@ Standardmäßig lauscht WebDesk auf Port **5162**. Vom Handy oder Tablet im selb
   Alle Wege beschreibt die [Docker-Update-Anleitung](https://github.com/DH1FR/MeshcomWebDesk/blob/master/docs/docker-update-de.md).
   Deine Daten in `./data`, `./logs` und `./keys` bleiben erhalten.
 
+### WebDesk neu starten
+
+Manche Einstellungen (**Listen IP / Listen Port** und **Log-Pfad / Log-Aufbewahrung**) gelten erst nach einem Neustart. Dafür
+brauchst du kein Terminal: Auf der Seite **Über → Aktualisieren / Sicherungen** (`/update`) gibt es den Knopf
+**🔁 WebDesk neu starten**; ein Link dorthin steht auch oben unter **Einstellungen**. Nach einer Rückfrage beendet sich WebDesk
+sauber, speichert seine Daten und startet wieder. Die Seite lädt sich danach selbst neu, das kann bis zu einer Minute dauern;
+Einstellungen und Daten bleiben erhalten.
+
+- **Docker:** Der Container wird beendet und von Docker neu gestartet. Dafür muss die Neustart-Richtlinie `unless-stopped` oder
+  `always` gesetzt sein (in den mitgelieferten Compose-Dateien der Fall). Der Knopf funktioniert auch von einem anderen Gerät
+  aus, sofern du dort angemeldet bist (Zugriffsschutz).
+- **Alle anderen Installationen** (Windows, Linux, macOS): Der Knopf ist nur direkt am Rechner (`localhost`) bedienbar. Läuft
+  WebDesk als Dienst (Windows-Dienst, systemd), startet der Dienst es neu, sonst startet WebDesk sich selbst neu.
+- **Nicht möglich** ist der Neustart bei einem Entwicklungslauf (aus dem Quellcode gestartet) und solange gerade ein Update läuft.
+
 Weiter mit [Node verbinden](02-connect-node.md).

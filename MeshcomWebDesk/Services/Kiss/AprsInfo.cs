@@ -31,6 +31,7 @@ public sealed class AprsInfoResult
     public double? Humidity       { get; set; }
     public double? Temperature    { get; set; }
     public double? Temperature2   { get; set; }   // "/O=" OneWire / outdoor probe
+    public double? UvIndex        { get; set; }   // "/S=" UV index (firmware >= 4.41a, --uvtag on)
     public string? RelayNodeList  { get; set; }
 }
 
@@ -178,6 +179,7 @@ public static partial class AprsInfo
     [GeneratedRegex(@"/H=(-?\d+(?:\.\d+)?)")]                private static partial Regex HumPattern();
     [GeneratedRegex(@"/T=(-?\d+(?:\.\d+)?)")]                private static partial Regex TempPattern();
     [GeneratedRegex(@"/O=(-?\d+(?:\.\d+)?)")]                private static partial Regex Temp2Pattern();
+    [GeneratedRegex(@"/S=(\d+(?:\.\d+)?)")]                    private static partial Regex UvPattern();
     [GeneratedRegex(@"/R=([0-9;]+)")]                        private static partial Regex RelayPattern();
 
     private static void ApplyCommentExtensions(AprsInfoResult r, string comment)
@@ -212,6 +214,12 @@ public static partial class AprsInfo
             double.TryParse(t2.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double temp2) &&
             temp2 != 0)   // the firmware only sends "/O=" when the probe value is != 0
             r.Temperature2 = temp2;
+
+        // The firmware only sends "/S=" with a valid reading and accepts 0..20 itself.
+        if (UvPattern().Match(comment) is { Success: true } uvm &&
+            double.TryParse(uvm.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double uvIdx) &&
+            uvIdx is >= 0 and <= 20)
+            r.UvIndex = uvIdx;
 
         if (RelayPattern().Match(comment) is { Success: true } rel)
             r.RelayNodeList = rel.Groups[1].Value;

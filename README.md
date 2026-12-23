@@ -20,7 +20,7 @@
 A **Blazor Server** web application for communicating with a [MeshCom 4.0](https://icssw.org/meshcom/) node via UDP (EXTUDP JSON protocol).  
 Built with **.NET 10** and **Blazor Interactive Server**.
 
-> **MeshCom Firmware:** Compatible with [icssw-org/MeshCom-Firmware](https://github.com/icssw-org/MeshCom-Firmware) v4.35+ (incl. 4.40a; checked against the source of v4.40a.11.22)  
+> **MeshCom Firmware:** Compatible with [icssw-org/MeshCom-Firmware](https://github.com/icssw-org/MeshCom-Firmware) v4.35+ (incl. 4.41a; checked against the source of v4.41a.12.20)  
 > Hardware IDs 1–61 supported (`TLORA`, `T-BEAM`, `T-ECHO`, `T-DECK`, `T-DECK-PLUS`, `T-DECK-PRO`, `T-ETH-ELITE`, `HELTEC-V1`–`V4`, `HELTEC-T114`, `HELTEC-E213`, `HELTEC-WPAPER`, `RAK4631`, `EBYTE-E22`, `T5-EPAPER`, `T3-S3`, `T-CONNECT-PRO`, `ESP32-LORAPRS`, `T-WATCH-S3`, …)
 
 > 🔵 **Node without WiFi?** (e.g. Heltec T114) – connect it over Bluetooth with the [**MeshCom UDP Bluetooth Hub**](https://github.com/DH1FR/MeshComUDPBluetoothHub) (BLE-to-ext-UDP/NET-console hub: it presents itself to WebDesk as a node). Setup: [node connection guide](docs/node-connection-en.md#bluetooth-hub-meshcom-udp-bluetooth-hub).
@@ -33,31 +33,20 @@ Built with **.NET 10** and **Blazor Interactive Server**.
 
 ---
 
-## 🆕 What's New in v1.20.1
+## 🆕 What's New in v1.20.2
 
 ### ✨ New
-- **💳 Support form with the amount first** – the form now asks for the **amount** and uses it for both payment options: **PayPal** opens the payment page with the amount already filled in (`paypal.me/DH1FR/12.50EUR`), **Wero** gets it as the amount to request. The bare `paypal.me` link left some users with an amount field stuck at 0,00 € so that they could not donate at all. New: an optional **e-mail** field (goes into the mail) and, for PayPal, callsign and e-mail as a one-line **note to copy** into PayPal's message field.
-- **⟶ Via route in the chat history** – a message that reached you (or that you sent) through a via node now shows a small **⟶ via DJ4XI-12** mark behind its text in the chat window; the tooltip shows the whole route. Until now the route was only visible in the monitor (#25).
+- **☀️ UV index (firmware 4.41a)** – shown in the monitor, the map popup and the MQTT payload, and a new **history metric** (chart, sparkline, local history, MySQL column `uv`, InfluxDB field `uv`). KISS position frames with sensor values (`/T= /O= /H= /P= /S=`) now update the heard station like a telemetry packet, so KISS stations show their values on the map and in the MH list.
+- **🎛️ Command Helper** – new cards for `--aprswxfields`, `--posprec`, `--posvalues`, `--uvtag`, `--tempswap`, `--posparmkeep` and `--heapmarks`; easier to navigate with a **search**, 15 sub-groups, a *only what the node reports* filter, a chip bar, folded groups, **☆ favourites** and one button bar for harmless actions. Descriptions are translated.
+- **🔄 Restart WebDesk** – a button on the update page (`/update`); Docker, systemd and the Windows service bring the program back, a manual install relaunches itself.
+- **🪟 One look for all windows** – shared header and dialogs (**Esc** closes) in MH list, charts, console, quick texts and bot commands; the console is simply called **Console**, with a mode badge and a clearer toolbar.
+- **🌐 Translation template** – **Settings → Language → Download template**: enter a language code (e.g. `nl`) and get a file with every text of the interface plus the translations that already exist, ready to fill in – no checkout needed.
+- **🌍 `--gateway` with all firmware servers** – `srv HB`, `srv SP`, `srv HC` and `srv PA` (the new **Netherlands** server, HAMNET only) join OE, DL and IT.
 
 ### 🔧 Bug Fixes
-- **🕐 Time-sync broadcasts in the monitor** – the network time-sync packets (`{CET}2026-12-14 08:44:56`) are shown in the monitor with their text again (it was hidden because it starts with `{`), and only **once** – when KISS and ext-udp both deliver the packet it used to appear twice. They still do not open or fill any chat tab, not even *All*.
-- **🤖 AI connection test** – the *DB + API test* no longer reports "Request failed" when there are simply no messages for the callsign; it says "Not tested – no messages for this callsign" instead (#34).
-
----
-
-## 🆕 What's New in v1.20.0
-
-### ✨ New
-- **🔀 Conditions in texts** – a block `{= … }` is calculated and replaced by its result, e.g. `{=if({tele:Rain} > 0, 'it is raining', 'dry')}` or `{=if({node-temp} < 3, 'black ice', '')}`. Works in beacon, calendar beacon, auto-reply, bot commands, quick texts and the send bar; **Settings** shows a preview of the finished text (or the error) under the field. New variables `{hour}`, `{minute}`, `{weekday}`, `{day}`, `{month}`, and `{days_until}` / `{hours_until}` in the calendar beacon. See *Features → Chat → Conditions in texts* and the manual (chapter *Writing messages*, with a worked example).
-- **📝 Log viewer in the browser** – **Settings → System → Logging** lists the log files, shows the last entries with text and level filter and optional auto refresh, and downloads a file (works with Docker on a server as well).
-- **↗ Own browser window** – log files, **quick texts** and **bot commands** can be opened in a separate window (`/logs`, `/quicktexts`, `/botcommands`), handy next to the chat on a second screen; both places edit the same list and stay in step.
-- **✍️ Multi-line quick texts and bot responses** (up to 2000 characters, line breaks become one blank when sent) and a **{=} Format** button that lays a long condition out readably – the sent text stays the same.
-- **🤖 Own / local LLM server** – with the provider *OpenAI* the new field **Own server** takes the base URL of any OpenAI-compatible server (Ollama, LM Studio, vLLM, llama.cpp, MLX …); API key optional, model name typed in freely (#34).
-
-### 🔧 Bug Fixes
-- **📱 Own window on iPhone / iPad** – the pages had no way back and were cut off at the bottom. They now fit the visible screen and show a **✕ Close** button on touch devices; on phones the **Own window** button is hidden. The quick-text and bot-command lists show one card per entry on narrow screens (they pushed the delete button off the screen on Android and iPhone).
-- **Settings: fields and long paths ran over the right edge** – fixed.
-- **🐳 Docker** – `docker compose pull` failed because of a wrong image name in `docker-compose.yml` (#32); the compose files and the README now explain that `DATAPROTECTION_KEYPATH=/app/keys` is what keeps the keys in `./keys` (#33).
+- **MH list: sorting by hops** – local / 0-hop entries, direct LoRa (📡), gateway (🌐) and relayed stations are no longer mixed (#37).
+- **Plural forms** – the MH station counter and the telemetry preview heading use real singular and plural texts (no more "Staziones") (#38).
+- **Error logging** – unexpected errors in the chat, map and MH pages are now written to the log instead of being silently ignored.
 
 ---
 
@@ -380,6 +369,7 @@ see the clamped `-15`.)
 - Language is selected in **Settings → Language** and persisted in `appsettings.override.json`
 - Switching applies **instantly** across all pages without any page reload or restart
 - **Languages are plain JSON files** – German and English are built into the source, all others (`it`, `es`, `fr`) are files in [`MeshcomWebDesk/Languages/`](MeshcomWebDesk/Languages) keyed on the English text. You can **add a language or improve a translation without touching any code**:
+  - **Easiest start:** under **Settings → Language → Translation template** enter a language code (e.g. `nl`) and click **Download template** – the file lists every text of the current version with an empty value (and the translations that already exist for that code), so you only fill it in.
   - Put a file `xx.json` into `<DataPath>/languages/` (Docker: `./data/languages/`, the mounted data volume) – the exact folder is shown under **Settings → Language**, where **Reload language files** applies it without a restart.
   - A file with the code of a built-in language (e.g. `fr`) **overrides single strings**; a new code (e.g. `nl`) **adds a new language** to the drop-down. Missing strings fall back to English.
   - Format: `{ "code": "nl", "name": "Nederlands", "flag": "🇳🇱", "strings": { "Settings": "Instellingen" } }`. Texts with values use `{0}`, `{1}` placeholders (keep them, you may move them).
@@ -439,7 +429,10 @@ This is particularly useful when the node is **not physically accessible** via U
 The **Console Command Helper** (`/console-commands`) provides a graphical interface for reading and setting MeshCom node parameters – without having to remember or type raw console commands.
 
 - **Live status display** – reads current parameter values from the connected node on demand via the **🔄 Refresh** button
-- **Grouped cards** – commands are organised by category (e.g. Network, LoRa, System) with collapsible group panels and an item counter
+- **Grouped cards** – commands are organised into sub-groups (e.g. Network, LoRa, Display & sound, Security) with collapsible group panels that remember whether they are open, and an item counter
+- **Search and filters** – a search field (name, description, unit), a *only what the node reports* filter and a chip bar that jumps to a group
+- **☆ Favourites** – a star on a card puts the command into a block at the top (saved per browser)
+- **Queries & actions** – harmless actions (no confirmation needed) are collected in one button bar
 - **Command types supported:**
   - **Toggle** – on/off switch (e.g. `--lora-tx-enable`); card colour reflects the current state
   - **Value** – numeric input or dropdown for commands with a fixed option list; includes unit hint
@@ -447,7 +440,6 @@ The **Console Command Helper** (`/console-commands`) provides a graphical interf
   - **Action** – sends a command immediately; critical commands (e.g. reboot, OTA) require a confirmation dialog
 - **Covers the firmware's newer commands** – gateway network (`--setnet`), MTU, blocked calls, remote management, APRS-IS weather, firmware update (`--update`, `--autoupdate`, `--updchan`), time zone, T-Deck display (`--bl`, `--theme`, `--chatfont`), UV / wind sensors and more
 - **Spectrum chart** – when the node returns a spectrum scan, the result is displayed as an inline chart (`SpectrumChart`)
-- **Mini console popup** – a lightweight console overlay is accessible directly from the helper page for quick manual commands
 - **Connection state badge** – a clear ⚠ indicator when the node is not connected; all send buttons are disabled automatically
 - **Toast notifications** – brief on-screen feedback after each command is sent or an error occurs
 - Requires an active **TLS or Serial console connection** (configure in Settings → 🖥️ Console)

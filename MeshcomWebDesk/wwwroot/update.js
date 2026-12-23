@@ -23,6 +23,21 @@ window.meshcomUpdate = {
             } catch (e) { /* the container is being replaced */ }
         }, 4000);
     },
+    // After a restart was requested: wait until the server has gone away and answers again, then reload.
+    watchRestart: function () {
+        const started = Date.now();
+        let wentDown = false;
+        const timer = setInterval(async function () {
+            if (Date.now() - started > 5 * 60 * 1000) { clearInterval(timer); return; }
+            try {
+                const r = await fetch('/api/update/local', { cache: 'no-store' });
+                if (r.ok && (wentDown || Date.now() - started > 30 * 1000)) {
+                    clearInterval(timer);
+                    location.reload();
+                }
+            } catch (e) { wentDown = true; }
+        }, 2000);
+    },
     post: async function (path) {
         try {
             const r = await fetch(path, { method: 'POST', headers: { 'X-MeshcomWebDesk': '1' } });

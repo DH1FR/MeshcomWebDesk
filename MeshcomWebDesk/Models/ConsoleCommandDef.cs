@@ -17,12 +17,20 @@ public enum ConsoleCommandType
 public enum ConsoleCommandGroup
 {
     LoRa,
-    System,
-    Netzwerk,
-    Debug,
+    Identitaet,
+    SpeicherZeit,
+    AnzeigeTon,
+    HardwareEnergie,
+    Update,
     GPS,
+    Mesh,
+    WlanIp,
+    Dienste,
+    Aprs,
+    Sicherheit,
     Sensoren,
     Telemetrie,
+    Experten,
 }
 
 /// <summary>Definition eines MeshCom-Konsolenbefehls.</summary>
@@ -39,6 +47,9 @@ public sealed class ConsoleCommandDef
 
     /// <summary>Kurzbeschreibung für den User.</summary>
     public required string Description { get; init; }
+
+    /// <summary>Englische Kurzbeschreibung (für es/fr/it Schlüssel der Übersetzungsdateien). Leer = gleiche Beschreibung in allen Sprachen.</summary>
+    public string? DescriptionEn { get; init; }
 
     /// <summary>Einheit für Value-Befehle, z.B. "MHz", "dBm", "kHz".</summary>
     public string? Unit { get; init; }
@@ -89,6 +100,9 @@ public sealed class ConsoleCommandDef
     /// Der eingegebene Wert wird als Parameter an den Befehl gesendet (z.B. --via OE5XYZ).
     /// </summary>
     public string? ExtraTextPlaceholder { get; init; }
+
+    /// <summary>Englische Fassung von <see cref="ExtraTextPlaceholder"/>.</summary>
+    public string? ExtraTextPlaceholderEn { get; init; }
 
     /// <summary>
     /// Wenn gesetzt, wird der zuletzt gesendete Nicht-Toggle-Wert (also kein on/off)

@@ -52,6 +52,29 @@ public static class UpdateEndpoints
             return Results.Json(new { ok, message });
         }).DisableAntiforgery();
 
+        // Restart button: Docker is normally reached over the network (the access protection covers it), every
+        // other install type may only be restarted from the machine itself, like the update.
+        app.MapPost("/api/restart", (HttpContext ctx, SelfUpdateService update, IHostApplicationLifetime lifetime) =>
+        {
+            if (!ctx.Request.Headers.ContainsKey(RequiredHeader))
+                return Results.Json(new { ok = false, message = "forbidden" }, statusCode: 403);
+            var mode = update.Install.Mode;
+            if (mode == InstallMode.Development)
+                return Results.Json(new { ok = false, message = "development" });
+            if (mode != InstallMode.Docker && !IsLocalRequest(ctx))
+                return Results.Json(new { ok = false, message = "forbidden" }, statusCode: 403);
+            if (update.Status.Busy)
+                return Results.Json(new { ok = false, message = "busy" });
+
+            Serilog.Log.Information("Restart requested from the web UI ({Mode})", mode);
+            _ = Task.Run(async () =>
+            {
+                await Task.Delay(1000);   // let the answer reach the browser
+                UpdateRestart.RestartGracefully(update.Install, lifetime);
+            });
+            return Results.Json(new { ok = true, message = "restarting" });
+        }).DisableAntiforgery();
+
         app.MapPost("/api/update/rollback", async (HttpContext ctx, SelfUpdateService update, string name) =>
         {
             if (!IsLocalRequest(ctx) || !ctx.Request.Headers.ContainsKey(RequiredHeader))

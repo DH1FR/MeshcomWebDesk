@@ -30,6 +30,7 @@
         (HistoryMetric.Temp2,    "🌡️₂", "°C", "F1"),
         (HistoryMetric.Humidity, "💧", "%",   "F0"),
         (HistoryMetric.Pressure, "🧭", "hPa", "F1"),
+        (HistoryMetric.Uv,       "☀️", "",    "F1"),
         (HistoryMetric.Battery,  "🔋", "%",   "F0"),
         (HistoryMetric.Rssi,     "RSSI", "dBm", "F0"),
         (HistoryMetric.Snr,      "SNR", "dB", "F1"),
@@ -62,7 +63,7 @@
                     var inv = System.Globalization.CultureInfo.CurrentCulture;
                     var min = pts.Min(p => p.Value).ToString(d.Fmt, inv);
                     var max = pts.Max(p => p.Value).ToString(d.Fmt, inv);
-                    return new Row(d.Icon, pts, $"{pts[^1].Value.ToString(d.Fmt, inv)} {d.Unit}", $"min {min} – max {max} {d.Unit}");
+                    return new Row(d.Icon, pts, $"{pts[^1].Value.ToString(d.Fmt, inv)} {d.Unit}".TrimEnd(), $"min {min} – max {max} {d.Unit}".TrimEnd());
                 })
                 .ToList();
         }

@@ -5,6 +5,7 @@
 @using MeshcomWebDesk.Helpers
 @using Microsoft.Extensions.Options
 @implements IDisposable
+@inject ILogger<Mh> Logger
 @inject ChatService ChatService
 @inject MeshcomUdpService UdpService
 @inject IOptions<MeshcomSettings> SettingsOptions
@@ -14,7 +15,7 @@
 @inject NavigationManager Nav
 @inject GatewayService GatewayService
 
-<PageTitle>MH – @Loc.T("Zuletzt gehört", "Most Recently Heard")</PageTitle>
+<PageTitle>MH – @Loc.T("Zuletzt gehört", "Most Recently Heard") – MeshCom WebDesk</PageTitle>
 
 <div class="mh-page">
 
@@ -44,32 +45,34 @@
     }
 
     @* ── Header ── *@
-    <div class="mh-header">
-        <div class="mh-title-row">
-            <h2 class="mh-title">📻 @Loc.T("Zuletzt gehört", "Most Recently Heard")</h2>
-            <span class="mh-subtitle">
+    <PageHeader Icon="📻" Title="@Loc.T("Zuletzt gehört", "Most Recently Heard")">
+        <Status>
+            <span class="page-head-count">
                 @filteredList.Count
                 @if (!string.IsNullOrWhiteSpace(_searchText)) { <span class="mh-search-total"> / @_stations.Count</span> }
-                @(" ")@Loc.T("Station", "Station")@(filteredList.Count != 1 ? Loc.T("en", "s") : "")
+                @(" ")@(filteredList.Count == 1 ? Loc.T("Station", "Station") : Loc.T("Stationen", "Stations"))
             </span>
-        </div>
-        @if (_stations.Count > 0)
-        {
-            <div class="mh-search-wrap">
-                <input class="mh-search" type="search"
-                       placeholder="@Loc.T("Suchen…", "Search…")"
-                       value="@_searchText"
-                       @oninput="OnSearchInput"
-                       @onkeydown="OnSearchKeyDown" />
-                @if (!string.IsNullOrEmpty(_searchText))
-                {
-                    <button class="mh-search-clear" @onclick="ClearSearch"
-                            title="@Loc.T("Suche löschen", "Clear search")">&#xd7;</button>
-                }
-            </div>
-            <button class="mh-clear-btn" @onclick="ClearList">🗑️ @Loc.T("Liste leeren", "Clear List")</button>
-        }
-    </div>
+        </Status>
+        <ChildContent>
+            @if (_stations.Count > 0)
+            {
+                <div class="mh-search-wrap">
+                    <input class="mh-search" type="search"
+                           placeholder="@Loc.T("Suchen…", "Search…")"
+                           value="@_searchText"
+                           @oninput="OnSearchInput"
+                           @onkeydown="OnSearchKeyDown" />
+                    @if (!string.IsNullOrEmpty(_searchText))
+                    {
+                        <button class="mh-search-clear" @onclick="ClearSearch"
+                                title="@Loc.T("Suche löschen", "Clear search")">&#xd7;</button>
+                    }
+                </div>
+                <span class="tb-sep"></span>
+                <button class="btn-danger btn-sm" @onclick="ClearList">🗑️ <span class="btn-label">@Loc.T("Liste leeren", "Clear List")</span></button>
+            }
+        </ChildContent>
+    </PageHeader>
 
     @* ── Table ── *@
     @if (_stations.Count == 0)
@@ -355,23 +358,8 @@
         }
     }
 
-    private IEnumerable<HeardStation> ApplySort(IEnumerable<HeardStation> source)
-    {
-        var asc = ChatService.MhSortAscending;
-        return ChatService.MhSortColumn switch
-        {
-            "Callsign"     => asc ? source.OrderBy(s => s.Callsign)      : source.OrderByDescending(s => s.Callsign),
-            "QrzName"      => asc ? source.OrderBy(QrzSortKey)           : source.OrderByDescending(QrzSortKey),
-            "MessageCount" => asc ? source.OrderBy(s => s.MessageCount)  : source.OrderByDescending(s => s.MessageCount),
-            "Altitude"     => asc ? source.OrderBy(s => s.Altitude)      : source.OrderByDescending(s => s.Altitude),
-            "Distance"     => asc ? source.OrderBy(CalcDistance)         : source.OrderByDescending(CalcDistance),
-            "Battery"      => asc ? source.OrderBy(s => s.Battery)       : source.OrderByDescending(s => s.Battery),
-            "Rssi"         => asc ? source.OrderBy(s => s.LastRssi)      : source.OrderByDescending(s => s.LastRssi),
-            "Snr"          => asc ? source.OrderBy(s => s.LastSnr)       : source.OrderByDescending(s => s.LastSnr),
-            "HopCount"     => asc ? source.OrderBy(s => s.HopCount)      : source.OrderByDescending(s => s.HopCount),
-            _              => asc ? source.OrderBy(s => s.LastHeard)     : source.OrderByDescending(s => s.LastHeard),
-        };
-    }
+    private IEnumerable<HeardStation> ApplySort(IEnumerable<HeardStation> source) =>
+        MhSorter.Apply(source, ChatService.MhSortColumn, ChatService.MhSortAscending, CalcDistance, QrzSortKey);
 
     private string QrzSortKey(HeardStation s) =>
         _qrzData.TryGetValue(s.Callsign, out var q) && q is not null
@@ -524,7 +512,7 @@
             if (hasNewCallsigns && await LoadQrzDataAsync(newList) && !_disposed)
                 await InvokeAsync(StateHasChanged);
         }
-        catch (Exception) { }
+        catch (Exception ex) { IgnoredExceptions.Log(Logger, ex, "OnChanged"); }
     }
 
     private async void OnStatusChanged()
@@ -539,7 +527,7 @@
                 StateHasChanged();
             });
         }
-        catch (Exception) { }
+        catch (Exception ex) { IgnoredExceptions.Log(Logger, ex, "OnStatusChanged"); }
     }
 
     private async Task<bool> LoadQrzDataAsync(IReadOnlyList<HeardStation> stations)

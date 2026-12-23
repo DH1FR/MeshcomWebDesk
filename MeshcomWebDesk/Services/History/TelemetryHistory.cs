@@ -9,6 +9,7 @@ public enum HistoryMetric
     Temp2,
     Humidity,
     Pressure,
+    Uv,
     Battery,
     Rssi,
     Snr
@@ -54,6 +55,7 @@ internal static class HistoryHelper
         HistoryMetric.Temp2    => "temp2",
         HistoryMetric.Humidity => "humidity",
         HistoryMetric.Pressure => "pressure",
+        HistoryMetric.Uv       => "uv",
         HistoryMetric.Battery  => "battery",
         HistoryMetric.Rssi     => "rssi",
         HistoryMetric.Snr      => "snr",
@@ -66,6 +68,7 @@ internal static class HistoryHelper
         HistoryMetric.Temp2    => msg.Temp2,
         HistoryMetric.Humidity => msg.Humidity,
         HistoryMetric.Pressure => msg.Pressure,
+        HistoryMetric.Uv       => msg.Uv,
         HistoryMetric.Battery  => msg.Battery,
         HistoryMetric.Rssi     => msg.Rssi,
         HistoryMetric.Snr      => msg.Snr,

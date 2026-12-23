@@ -144,7 +144,8 @@ public sealed class MqttService : IHostedService, IAsyncDisposable
             temp1      = msg.Temp1,
             temp2      = msg.Temp2,
             humidity   = msg.Humidity,
-            pressure   = msg.Pressure
+            pressure   = msg.Pressure,
+            uv         = msg.Uv
         };
 
         try
