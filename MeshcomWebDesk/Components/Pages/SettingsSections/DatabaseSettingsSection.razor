@@ -1,0 +1,280 @@
+﻿@using MeshcomWebDesk.Services.Database
+@inject LanguageService Loc
+@inject DatabaseSetupService DatabaseSetupService
+@inject DatabaseRetentionService DbRetention
+
+<SettingsSection Id="db" Title="@($"🗄️ {Loc.T("Datenbank", "Database")}")" CssClass="@CssClass" Order="Order" Open="Open" OnToggle="OnToggle">
+    <div class="settings-notice" style="background:#1a2535;border-color:#3a5a8a;margin-bottom:0.75rem">
+        🔒 @Loc.T(
+            "Alle Monitor-Einträge (Rufzeichen, Nachrichtentexte, GPS, RSSI) werden in die externe Datenbank geschrieben. Nur im eigenen, abgesicherten Netz betreiben. Datenschutz beachten.",
+            "All monitor entries (callsigns, message texts, GPS, RSSI) are written to the external database. Only operate in your own secured network. Consider privacy implications.")
+    </div>
+    <div class="settings-grid">
+        <label>@Loc.T("Anbieter", "Provider")</label>
+        <select @bind="Model.DbProvider" @bind:after="ResetDbTestState">
+            <option value="@DatabaseSettings.ProviderNone">@Loc.T("Deaktiviert", "Disabled")</option>
+            <option value="@DatabaseSettings.ProviderMySql">MySQL / MariaDB</option>
+            <option value="@DatabaseSettings.ProviderInfluxDb">InfluxDB 2</option>
+        </select>
+
+        @if (Model.DbProvider == DatabaseSettings.ProviderMySql)
+        {
+            <label>
+                @Loc.T("Verbindungsstring", "Connection String")<br />
+                <small>z.B. Server=localhost;Database=meshcom;User=mc;Password=secret;</small>
+            </label>
+            <input type="password" autocomplete="new-password" @bind="Model.DbMySqlConnectionString"
+                   placeholder="Server=localhost;Database=meshcom;User=mc;Password=..." />
+
+            <label>@Loc.T("Tabellenname", "Table Name")</label>
+            <input type="text" @bind="Model.DbMySqlTableName" placeholder="meshcom_monitor" />
+        }
+
+        @if (Model.DbProvider == DatabaseSettings.ProviderInfluxDb)
+        {
+            <label>URL</label>
+            <input type="text" @bind="Model.DbInfluxUrl" placeholder="http://localhost:8086" />
+
+            <label>Token</label>
+            <input type="password" autocomplete="new-password" @bind="Model.DbInfluxToken" />
+
+            <label>@Loc.T("Organisation", "Organisation")</label>
+            <input type="text" @bind="Model.DbInfluxOrg" placeholder="meshcom" />
+
+            <label>Bucket</label>
+            <input type="text" @bind="Model.DbInfluxBucket" placeholder="meshcom" />
+        }
+
+        @if (Model.DbProvider != DatabaseSettings.ProviderNone)
+        {
+            <label>
+                @Loc.T("Daten aufbewahren", "Keep data")
+                <small>@Loc.T("Ältere Daten werden automatisch gelöscht (MySQL: täglich durch WebDesk, InfluxDB: per Retention-Regel des Buckets). Mindestens 7 Tage.", "Older data is deleted automatically (MySQL: daily by WebDesk, InfluxDB: via the bucket retention rule). Minimum 7 days.")</small>
+            </label>
+            <select @bind="Model.DbRetentionDays">
+                <option value="0">@Loc.T("Unbegrenzt", "Unlimited")</option>
+                <option value="30">30 @Loc.T("Tage", "days")</option>
+                <option value="90">90 @Loc.T("Tage", "days")</option>
+                <option value="180">180 @Loc.T("Tage", "days")</option>
+                <option value="365">365 @Loc.T("Tage", "days")</option>
+                @if (Model.DbRetentionDays is not (0 or 30 or 90 or 180 or 365))
+                {
+                    <option value="@Model.DbRetentionDays">@Model.DbRetentionDays @Loc.T("Tage", "days")</option>
+                }
+            </select>
+        }
+
+        @if (Model.DbProvider != DatabaseSettings.ProviderNone)
+        {
+            <label>
+                @Loc.T("DB-Inserts loggen", "Log DB Inserts")
+            </label>
+            <label class="settings-toggle">
+                <input type="checkbox" @bind="Model.DbLogInserts" />
+                <span>@(Model.DbLogInserts ? Loc.T("Aktiv", "Active") : Loc.T("Inaktiv", "Inactive"))</span>
+            </label>
+        }
+    </div>
+
+    @if (Model.DbProvider != DatabaseSettings.ProviderNone)
+    {
+        <div style="margin-top:1rem">
+            <button type="button" class="btn-send-now" @onclick="TestDbConnectionAsync" disabled="@_dbTesting">
+                @if (_dbTesting)
+                {
+                    <span>⏳ @Loc.T("Teste…", "Testing…")</span>
+                }
+                else
+                {
+                    <span>🔌 @Loc.T("Verbindung testen", "Test Connection")</span>
+                }
+            </button>
+        </div>
+
+        @if (Model.DbRetentionDays > 0)
+        {
+            <div style="margin-top:0.5rem">
+                <button type="button" class="btn-send-now" @onclick="CheckRetentionAsync" disabled="@_dbRetentionBusy">
+                    🧹 @Loc.T("Bereinigung prüfen", "Check cleanup")
+                </button>
+                @if (_dbRetentionInfo != null)
+                {
+                    <div style="margin-top:0.5rem">@_dbRetentionInfo</div>
+                }
+                @if (_dbRetentionConfirm)
+                {
+                    <div style="margin-top:0.5rem;display:flex;gap:8px">
+                        <button type="button" class="btn-remove" @onclick="RunRetentionAsync" disabled="@_dbRetentionBusy">
+                            🗑️ @Loc.T("Jetzt löschen", "Delete now")
+                        </button>
+                        <button type="button" class="btn-save" @onclick="CancelRetention">
+                            @Loc.T("Abbrechen", "Cancel")
+                        </button>
+                    </div>
+                }
+            </div>
+        }
+
+        @if (_dbTestResult != null)
+        {
+            @if (!_dbTestResult.IsConnected)
+            {
+                <div class="settings-error" style="margin-top:0.5rem">
+                    ❌ @Loc.T("Verbindung fehlgeschlagen:", "Connection failed:") @_dbTestResult.ErrorMessage
+                </div>
+            }
+            else if (_dbTestResult.DatabaseExists && _dbTestResult.TableOrBucketExists)
+            {
+                <div class="settings-success" style="margin-top:0.5rem">
+                    ✅ @Loc.T("Verbindung OK – Datenbank und Tabelle vorhanden.", "Connection OK – database and table exist.")
+                </div>
+            }
+            else
+            {
+                <div style="margin-top:0.5rem;padding:0.75rem;background:#2d1f0a;border:1px solid #e3b341;border-radius:6px">
+                    <div style="color:#e3b341">
+                        ⚠️
+                        @if (!_dbTestResult.DatabaseExists)
+                        {
+                            <span>@Loc.T("Datenbank nicht gefunden.", "Database not found.")</span>
+                        }
+                        @if (!_dbTestResult.TableOrBucketExists)
+                        {
+                            @if (Model.DbProvider == DatabaseSettings.ProviderMySql)
+                            {
+                                <span>@Loc.T("Tabelle nicht gefunden.", "Table not found.")</span>
+                            }
+                            else
+                            {
+                                <span>@Loc.T("Bucket nicht gefunden.", "Bucket not found.")</span>
+                            }
+                        }
+                        <br />
+                        @Loc.T("Soll automatisch angelegt werden?", "Should it be created automatically?")
+                    </div>
+                    <div style="margin-top:0.5rem;display:flex;gap:8px">
+                        <button type="button" class="btn-save" @onclick="SetupDbAsync" disabled="@_dbSettingUp">
+                            @if (_dbSettingUp)
+                            {
+                                <span>⏳ @Loc.T("Wird angelegt…", "Creating…")</span>
+                            }
+                            else
+                            {
+                                <span>✅ @Loc.T("Ja, anlegen", "Yes, create")</span>
+                            }
+                        </button>
+                        <button type="button" class="btn-remove" @onclick="ResetDbTestState">
+                            @Loc.T("Abbrechen", "Cancel")
+                        </button>
+                    </div>
+                    @if (_dbSetupError != null)
+                    {
+                        <div class="settings-error" style="margin-top:0.5rem">❌ @_dbSetupError</div>
+                    }
+                </div>
+            }
+        }
+    }
+</SettingsSection>
+
+@code {
+    [Parameter, EditorRequired] public Settings.FormModel Model { get; set; } = default!;
+    [Parameter] public string CssClass { get; set; } = string.Empty;
+    [Parameter] public int Order { get; set; }
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback OnToggle { get; set; }
+
+    private DbTestResult? _dbTestResult;
+    private bool          _dbTesting;
+    private bool          _dbSettingUp;
+    private string?       _dbSetupError;
+
+    private void ResetDbTestState()
+    {
+        _dbTestResult = null;
+        _dbSetupError = null;
+    }
+
+    // ── Database retention (manual check / run; the daily job is DatabaseRetentionService) ──
+    private bool    _dbRetentionBusy;
+    private bool    _dbRetentionConfirm;
+    private string? _dbRetentionInfo;
+
+    private void CancelRetention() { _dbRetentionConfirm = false; _dbRetentionInfo = null; }
+
+    private async Task CheckRetentionAsync()
+    {
+        _dbRetentionBusy = true; _dbRetentionConfirm = false; _dbRetentionInfo = null;
+        try
+        {
+            var db    = Model.ToDbSettings();
+            if (db.Provider == DatabaseSettings.ProviderMySql)
+            {
+                var n = await DbRetention.CountExpiredAsync(db);
+                if (n == 0) _dbRetentionInfo = "✅ " + Loc.T("Nichts zu löschen.", "Nothing to delete.");
+                else
+                {
+                    _dbRetentionInfo = $"⚠️ {n:N0} " + Loc.T("Einträge sind älter als die eingestellte Frist und werden gelöscht – das kann nicht rückgängig gemacht werden.",
+                                                              "entries are older than the retention limit and will be deleted – this cannot be undone.");
+                    _dbRetentionConfirm = true;
+                }
+            }
+            else
+            {
+                _dbRetentionInfo = "⚠️ " + Loc.T("Die Retention-Regel des Buckets wird auf die gewählte Frist gesetzt; InfluxDB löscht ältere Daten danach selbst – das kann nicht rückgängig gemacht werden.",
+                                                  "The bucket retention rule will be set to the chosen limit; InfluxDB then deletes older data itself – this cannot be undone.");
+                _dbRetentionConfirm = true;
+            }
+        }
+        catch (Exception ex) { _dbRetentionInfo = "❌ " + ex.Message; }
+        finally { _dbRetentionBusy = false; }
+    }
+
+    private async Task RunRetentionAsync()
+    {
+        _dbRetentionBusy = true; _dbRetentionConfirm = false;
+        try
+        {
+            var n = await DbRetention.RunAsync(Model.ToDbSettings());
+            _dbRetentionInfo = "✅ " + (Model.DbProvider == DatabaseSettings.ProviderMySql
+                ? $"{n:N0} " + Loc.T("Einträge gelöscht.", "entries deleted.")
+                : Loc.T("Retention-Regel gesetzt.", "Retention rule set."));
+        }
+        catch (Exception ex) { _dbRetentionInfo = "❌ " + ex.Message; }
+        finally { _dbRetentionBusy = false; }
+    }
+
+    private async Task TestDbConnectionAsync()
+    {
+        _dbTestResult = null;
+        _dbSetupError = null;
+        _dbTesting    = true;
+        try
+        {
+            _dbTestResult = await DatabaseSetupService.TestAsync(Model.ToDbSettings());
+        }
+        finally
+        {
+            _dbTesting = false;
+        }
+    }
+
+    private async Task SetupDbAsync()
+    {
+        if (_dbTestResult is null) return;
+        _dbSetupError = null;
+        _dbSettingUp  = true;
+        try
+        {
+            var error = await DatabaseSetupService.SetupAsync(Model.ToDbSettings(), _dbTestResult);
+            if (error is null)
+                _dbTestResult = await DatabaseSetupService.TestAsync(Model.ToDbSettings());
+            else
+                _dbSetupError = error;
+        }
+        finally
+        {
+            _dbSettingUp = false;
+        }
+    }
+}
