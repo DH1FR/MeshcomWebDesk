@@ -4,6 +4,7 @@
 
 ### Bugfixes
 - **Settings: white input fields** – password fields, the backup file name and the access-protection selection now look like the other fields.
+- **Removed groups and bot commands came back** – a saved list that was shorter than the default list in `appsettings.json` was filled up with the default entries again when the settings were loaded.
 
 ---
 
