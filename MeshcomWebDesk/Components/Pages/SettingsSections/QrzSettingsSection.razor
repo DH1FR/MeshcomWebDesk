@@ -1,0 +1,112 @@
+﻿@inject LanguageService Loc
+@inject SettingsService SettingsService
+@inject QrzService QrzService
+
+<SettingsSection Id="qrz" Title="🔍 QRZ.com" CssClass="@CssClass" Order="Order" Open="Open" OnToggle="OnToggle">
+    <div class="settings-notice" style="background:#1a2535;border-color:#3a5a8a;margin-bottom:0.75rem">
+        ℹ️ @Loc.T(
+            "Abfragen des QRZ.com XML-API. Kostenloser Account liefert Basisdaten (Vorname, Ort). Ein XML-Abo (ca. $30/Jahr) schaltet vollständige Profildaten frei.",
+            "Queries the QRZ.com XML API. A free account provides basic data (first name, location). An XML subscription (~$30/year) unlocks full profile data.")
+    </div>
+    <div class="settings-grid">
+        <label>@Loc.T("QRZ.com aktiv", "QRZ.com Active")</label>
+        <label class="settings-toggle">
+            <input type="checkbox" @bind="Model.QrzEnabled" />
+            <span>@(Model.QrzEnabled ? Loc.T("Aktiv", "Active") : Loc.T("Inaktiv", "Inactive"))</span>
+        </label>
+
+        <label>@Loc.T("Benutzername", "Username")</label>
+        <input type="text" @bind="Model.QrzUsername" autocomplete="username"
+               placeholder="@Loc.T("QRZ.com Benutzername", "QRZ.com username")" />
+
+        <label>@Loc.T("Passwort", "Password")</label>
+        <input type="password" @bind="Model.QrzPassword" autocomplete="new-password"
+               placeholder="@Loc.T("QRZ.com Passwort", "QRZ.com password")" />
+
+        <label>
+            @Loc.T("Anfragen loggen", "Log Requests")<br />
+            <small>@Loc.T("Jede Abfrage (Cache & API) wird in die Log-Datei geschrieben.", "Every lookup (cache &amp; API) is written to the log file.")</small>
+        </label>
+        <label class="settings-toggle">
+            <input type="checkbox" @bind="Model.QrzLogRequests" />
+            <span>@(Model.QrzLogRequests ? Loc.T("Aktiv", "Active") : Loc.T("Inaktiv", "Inactive"))</span>
+        </label>
+
+        <label>
+            @Loc.T("Cache-Gültigkeit (Tage)", "Cache validity (days)")<br />
+            <small>@Loc.T("0\u00a0= unbegrenzt (nie erneuern)", "0\u00a0= unlimited (never refresh)")</small>
+        </label>
+        <input type="number" min="0" @bind="Model.QrzCacheMaxAgeDays" />
+    </div>
+    @if (Model.QrzEnabled)
+    {
+        <div style="margin-top:0.75rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <button type="button" class="btn-send-now" @onclick="TestQrzAsync" disabled="@_qrzTesting">
+                @if (_qrzTesting)
+                {
+                    <span>⏳ @Loc.T("Teste…", "Testing…")</span>
+                }
+                else
+                {
+                    <span>🔍 @Loc.T("Verbindung testen", "Test Connection")</span>
+                }
+            </button>
+            <button type="button" class="btn-remove" @onclick="ClearQrzCacheAsync">
+                🗑️ @Loc.T("Cache leeren", "Clear Cache")
+            </button>
+        </div>
+        @if (_qrzTestResult != null)
+        {
+            <div class="@(_qrzTestResult.StartsWith("✅") ? "settings-success" : "settings-error")" style="margin-top:0.5rem">
+                @_qrzTestResult
+            </div>
+        }
+    }
+</SettingsSection>
+
+@code {
+    [Parameter, EditorRequired] public Settings.FormModel Model { get; set; } = default!;
+    [Parameter] public string CssClass { get; set; } = string.Empty;
+    [Parameter] public int Order { get; set; }
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback OnToggle { get; set; }
+
+    private bool    _qrzTesting;
+    private string? _qrzTestResult;
+
+    private async Task TestQrzAsync()
+    {
+        _qrzTesting    = true;
+        _qrzTestResult = null;
+        try
+        {
+            // Save first so QrzService picks up the new credentials
+            await SettingsService.SaveMeshcomSettingsAsync(Model.ToSettings());
+            QrzService.ClearCache();
+
+            var testCallsign = Model.MyCallsign.Contains('-')
+                ? Model.MyCallsign[..Model.MyCallsign.IndexOf('-')]
+                : Model.MyCallsign;
+
+            var info = await QrzService.LookupAsync(testCallsign);
+            if (info is not null)
+                _qrzTestResult = $"✅ {testCallsign}: {info.FirstName} / {info.Location}";
+            else
+                _qrzTestResult = Loc.TF("⚠️ Kein Eintrag für {0} gefunden (Login OK oder Rufzeichen unbekannt).", "⚠️ No entry found for {0} (login OK or callsign unknown).", testCallsign);
+        }
+        catch (Exception ex)
+        {
+            _qrzTestResult = $"❌ {ex.Message}";
+        }
+        finally
+        {
+            _qrzTesting = false;
+        }
+    }
+
+    private void ClearQrzCacheAsync()
+    {
+        QrzService.ClearCache();
+        _qrzTestResult = Loc.T("✅ Cache geleert.", "✅ Cache cleared.");
+    }
+}
