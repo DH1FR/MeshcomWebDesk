@@ -192,6 +192,9 @@ builder.Host.UseSerilog((context, config) => config
 
 // Bind MeshCom settings from configuration
 builder.Services.Configure<MeshcomSettings>(meshcomSection);
+// Lists in the saved override file replace those of appsettings.json instead of being merged entry by entry.
+// Must stay before DecryptMeshcomSettingsPostConfigure (post-configure steps run in registration order).
+builder.Services.PostConfigure<MeshcomSettings>(o => MeshcomWebDesk.Helpers.SettingsListOverride.Apply(o, overrideFile));
 // Fresh install (no override file written yet): pre-fill the official MeshCom group labels.
 // Done here instead of in the property initializer – the configuration binder appends to
 // list defaults, which duplicated the entries on every start. Once the user has saved
