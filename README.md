@@ -20,7 +20,7 @@
 A **Blazor Server** web application for communicating with a [MeshCom 4.0](https://icssw.org/meshcom/) node via UDP (EXTUDP JSON protocol).  
 Built with **.NET 10** and **Blazor Interactive Server**.
 
-> **MeshCom Firmware:** Compatible with [icssw-org/MeshCom-Firmware](https://github.com/icssw-org/MeshCom-Firmware) v4.35+ (incl. 4.40a; checked against the source of v4.40a.11.22)  
+> **MeshCom Firmware:** Compatible with [icssw-org/MeshCom-Firmware](https://github.com/icssw-org/MeshCom-Firmware) v4.35+ (incl. 4.41a; checked against the source of v4.41a.12.20)  
 > Hardware IDs 1–61 supported (`TLORA`, `T-BEAM`, `T-ECHO`, `T-DECK`, `T-DECK-PLUS`, `T-DECK-PRO`, `T-ETH-ELITE`, `HELTEC-V1`–`V4`, `HELTEC-T114`, `HELTEC-E213`, `HELTEC-WPAPER`, `RAK4631`, `EBYTE-E22`, `T5-EPAPER`, `T3-S3`, `T-CONNECT-PRO`, `ESP32-LORAPRS`, `T-WATCH-S3`, …)
 
 > 🔵 **Node without WiFi?** (e.g. Heltec T114) – connect it over Bluetooth with the [**MeshCom UDP Bluetooth Hub**](https://github.com/DH1FR/MeshComUDPBluetoothHub) (BLE-to-ext-UDP/NET-console hub: it presents itself to WebDesk as a node). Setup: [node connection guide](docs/node-connection-en.md#bluetooth-hub-meshcom-udp-bluetooth-hub).
@@ -33,7 +33,7 @@ Built with **.NET 10** and **Blazor Interactive Server**.
 
 ---
 
-## 🆕 What's New in v1.20.2 *(in development on `dev`)*
+## 🆕 What's New in v1.20.2
 
 ### ✨ New
 - **☀️ UV index (firmware 4.41a)** – shown in the monitor, the map popup and the MQTT payload, and a new **history metric** (chart, sparkline, local history, MySQL column `uv`, InfluxDB field `uv`). KISS position frames with sensor values (`/T= /O= /H= /P= /S=`) now update the heard station like a telemetry packet, so KISS stations show their values on the map and in the MH list.
@@ -43,33 +43,10 @@ Built with **.NET 10** and **Blazor Interactive Server**.
 - **🌐 Translation template** – **Settings → Language → Download template**: enter a language code (e.g. `nl`) and get a file with every text of the interface plus the translations that already exist, ready to fill in – no checkout needed.
 - **🌍 `--gateway` with all firmware servers** – `srv HB`, `srv SP`, `srv HC` and `srv PA` (the new **Netherlands** server, HAMNET only) join OE, DL and IT.
 
----
-
-## 🆕 What's New in v1.20.1
-
-### ✨ New
-- **💳 Support form with the amount first** – the form now asks for the **amount** and uses it for both payment options: **PayPal** opens the payment page with the amount already filled in (`paypal.me/DH1FR/12.50EUR`), **Wero** gets it as the amount to request. The bare `paypal.me` link left some users with an amount field stuck at 0,00 € so that they could not donate at all. New: an optional **e-mail** field (goes into the mail) and, for PayPal, callsign and e-mail as a one-line **note to copy** into PayPal's message field.
-- **⟶ Via route in the chat history** – a message that reached you (or that you sent) through a via node now shows a small **⟶ via DJ4XI-12** mark behind its text in the chat window; the tooltip shows the whole route. Until now the route was only visible in the monitor (#25).
-
 ### 🔧 Bug Fixes
-- **🕐 Time-sync broadcasts in the monitor** – the network time-sync packets (`{CET}2026-12-14 08:44:56`) are shown in the monitor with their text again (it was hidden because it starts with `{`), and only **once** – when KISS and ext-udp both deliver the packet it used to appear twice. They still do not open or fill any chat tab, not even *All*.
-- **🤖 AI connection test** – the *DB + API test* no longer reports "Request failed" when there are simply no messages for the callsign; it says "Not tested – no messages for this callsign" instead (#34).
-
----
-
-## 🆕 What's New in v1.20.0
-
-### ✨ New
-- **🔀 Conditions in texts** – a block `{= … }` is calculated and replaced by its result, e.g. `{=if({tele:Rain} > 0, 'it is raining', 'dry')}` or `{=if({node-temp} < 3, 'black ice', '')}`. Works in beacon, calendar beacon, auto-reply, bot commands, quick texts and the send bar; **Settings** shows a preview of the finished text (or the error) under the field. New variables `{hour}`, `{minute}`, `{weekday}`, `{day}`, `{month}`, and `{days_until}` / `{hours_until}` in the calendar beacon. See *Features → Chat → Conditions in texts* and the manual (chapter *Writing messages*, with a worked example).
-- **📝 Log viewer in the browser** – **Settings → System → Logging** lists the log files, shows the last entries with text and level filter and optional auto refresh, and downloads a file (works with Docker on a server as well).
-- **↗ Own browser window** – log files, **quick texts** and **bot commands** can be opened in a separate window (`/logs`, `/quicktexts`, `/botcommands`), handy next to the chat on a second screen; both places edit the same list and stay in step.
-- **✍️ Multi-line quick texts and bot responses** (up to 2000 characters, line breaks become one blank when sent) and a **{=} Format** button that lays a long condition out readably – the sent text stays the same.
-- **🤖 Own / local LLM server** – with the provider *OpenAI* the new field **Own server** takes the base URL of any OpenAI-compatible server (Ollama, LM Studio, vLLM, llama.cpp, MLX …); API key optional, model name typed in freely (#34).
-
-### 🔧 Bug Fixes
-- **📱 Own window on iPhone / iPad** – the pages had no way back and were cut off at the bottom. They now fit the visible screen and show a **✕ Close** button on touch devices; on phones the **Own window** button is hidden. The quick-text and bot-command lists show one card per entry on narrow screens (they pushed the delete button off the screen on Android and iPhone).
-- **Settings: fields and long paths ran over the right edge** – fixed.
-- **🐳 Docker** – `docker compose pull` failed because of a wrong image name in `docker-compose.yml` (#32); the compose files and the README now explain that `DATAPROTECTION_KEYPATH=/app/keys` is what keeps the keys in `./keys` (#33).
+- **MH list: sorting by hops** – local / 0-hop entries, direct LoRa (📡), gateway (🌐) and relayed stations are no longer mixed (#37).
+- **Plural forms** – the MH station counter and the telemetry preview heading use real singular and plural texts (no more "Staziones") (#38).
+- **Error logging** – unexpected errors in the chat, map and MH pages are now written to the log instead of being silently ignored.
 
 ---
 

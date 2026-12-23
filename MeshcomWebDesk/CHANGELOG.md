@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.20.2] – unreleased
+## [1.20.2] – released
 
 ### Improvements
 - **UV index** (firmware 4.41a): shown in the monitor, map popup and MQTT payload; new history metric (chart, sparkline, local history, MySQL column `uv`, InfluxDB field `uv`). KISS position frames with sensor values (`/T= /O= /H= /P= /S=`) now update the heard station like a telemetry packet.
@@ -13,6 +13,7 @@
 ### Bugfixes
 - **MH list**: sorting by hops now orders local / 0-hop entries, then direct LoRa (📡), then gateway (🌐), then relayed stations by hop count (#37).
 - **Plural forms** in the MH station counter and the telemetry preview heading are real singular/plural texts (no more "Staziones") (#38).
+- **Error logging** – unexpected errors in the chat, map and MH pages are now written to the log instead of being silently ignored.
 
 ---
 
