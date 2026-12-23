@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.20.3] – unreleased
+
+### Bugfixes
+- **Settings: white input fields** – password fields, the backup file name and the access-protection selection now look like the other fields.
+
+---
+
 ## [1.20.2] – released
 
 ### Improvements
