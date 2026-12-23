@@ -12,7 +12,6 @@
 @inject LanguageService Loc
 @inject DatabaseSetupService DatabaseSetupService
 @inject DatabaseRetentionService DbRetention
-@inject QrzService QrzService
 @inject IJSRuntime JS
 @inject MeshcomWebDesk.Services.Bot.BotCommandService BotCommandService
 @inject MeshcomWebDesk.Services.QsoSummaryService QsoSummaryService
@@ -2201,110 +2200,16 @@
         </div>
 
         <!-- Webhook -->
-        <div id="sec-webhook" class="settings-section @SecClass("webhook")" style="order:@SecOrder("webhook")">
-            <h2 class="settings-section-title" @onclick='() => Toggle("webhook")'>🔗 Webhook <span class="section-chevron">@(IsOpen("webhook") ? "▲" : "▼")</span></h2>
-            @if (IsOpen("webhook")) {
-            <div class="settings-grid">
-                <label>@Loc.T("Webhook aktiv", "Webhook Active")</label>
-                <label class="settings-toggle">
-                    <input type="checkbox" @bind="_model.WebhookEnabled" />
-                    <span>@(_model.WebhookEnabled ? Loc.T("Aktiv", "Active") : Loc.T("Inaktiv", "Inactive"))</span>
-                </label>
-
-                <label>
-                    URL<br />
-                    <small>@Loc.T("HTTP POST · JSON-Body mit event, from, to, text, rssi, lat, lon …", "HTTP POST · JSON body with event, from, to, text, rssi, lat, lon …")</small>
-                </label>
-                <input type="text" @bind="_model.WebhookUrl" placeholder="https://homeassistant.local/api/webhook/meshcom" />
-
-                <label>@Loc.T("Auslöser", "Triggers")</label>
-                <div style="display:flex;flex-direction:column;gap:4px">
-                    <label style="display:flex;align-items:center;gap:6px;font-weight:normal">
-                        <input type="checkbox" @bind="_model.WebhookOnMessage" />
-                        @Loc.T("Nachrichten (msg)", "Messages (msg)")
-                    </label>
-                    <label style="display:flex;align-items:center;gap:6px;font-weight:normal">
-                        <input type="checkbox" @bind="_model.WebhookOnPosition" />
-                        @Loc.T("Position (pos)", "Position (pos)")
-                    </label>
-                    <label style="display:flex;align-items:center;gap:6px;font-weight:normal">
-                        <input type="checkbox" @bind="_model.WebhookOnTelemetry" />
-                        @Loc.T("Telemetrie (tele)", "Telemetry (tele)")
-                    </label>
-                </div>
-            </div>
-            }
-        </div>
+        <WebhookSettingsSection Model="_model" CssClass='@SecClass("webhook")' Order='SecOrder("webhook")'
+                                Open='IsOpen("webhook")' OnToggle='() => Toggle("webhook")' />
 
         <!-- MQTT -->
         <MqttSettingsSection Model="_model" CssClass='@SecClass("mqtt")' Order='SecOrder("mqtt")'
                              Open='IsOpen("mqtt")' OnToggle='() => Toggle("mqtt")' />
 
         <!-- QRZ.com -->
-        <div id="sec-qrz" class="settings-section @SecClass("qrz")" style="order:@SecOrder("qrz")">
-            <h2 class="settings-section-title" @onclick='() => Toggle("qrz")'>🔍 QRZ.com <span class="section-chevron">@(IsOpen("qrz") ? "▲" : "▼")</span></h2>
-            @if (IsOpen("qrz")) {
-            <div class="settings-notice" style="background:#1a2535;border-color:#3a5a8a;margin-bottom:0.75rem">
-                ℹ️ @Loc.T(
-                    "Abfragen des QRZ.com XML-API. Kostenloser Account liefert Basisdaten (Vorname, Ort). Ein XML-Abo (ca. $30/Jahr) schaltet vollständige Profildaten frei.",
-                    "Queries the QRZ.com XML API. A free account provides basic data (first name, location). An XML subscription (~$30/year) unlocks full profile data.")
-            </div>
-            <div class="settings-grid">
-                <label>@Loc.T("QRZ.com aktiv", "QRZ.com Active")</label>
-                <label class="settings-toggle">
-                    <input type="checkbox" @bind="_model.QrzEnabled" />
-                    <span>@(_model.QrzEnabled ? Loc.T("Aktiv", "Active") : Loc.T("Inaktiv", "Inactive"))</span>
-                </label>
-
-                <label>@Loc.T("Benutzername", "Username")</label>
-                <input type="text" @bind="_model.QrzUsername" autocomplete="username"
-                       placeholder="@Loc.T("QRZ.com Benutzername", "QRZ.com username")" />
-
-                <label>@Loc.T("Passwort", "Password")</label>
-                <input type="password" @bind="_model.QrzPassword" autocomplete="new-password"
-                       placeholder="@Loc.T("QRZ.com Passwort", "QRZ.com password")" />
-
-                <label>
-                    @Loc.T("Anfragen loggen", "Log Requests")<br />
-                    <small>@Loc.T("Jede Abfrage (Cache & API) wird in die Log-Datei geschrieben.", "Every lookup (cache &amp; API) is written to the log file.")</small>
-                </label>
-                <label class="settings-toggle">
-                    <input type="checkbox" @bind="_model.QrzLogRequests" />
-                    <span>@(_model.QrzLogRequests ? Loc.T("Aktiv", "Active") : Loc.T("Inaktiv", "Inactive"))</span>
-                </label>
-
-                <label>
-                    @Loc.T("Cache-Gültigkeit (Tage)", "Cache validity (days)")<br />
-                    <small>@Loc.T("0\u00a0= unbegrenzt (nie erneuern)", "0\u00a0= unlimited (never refresh)")</small>
-                </label>
-                <input type="number" min="0" @bind="_model.QrzCacheMaxAgeDays" />
-            </div>
-            @if (_model.QrzEnabled && IsOpen("qrz"))
-            {
-                <div style="margin-top:0.75rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-                    <button type="button" class="btn-send-now" @onclick="TestQrzAsync" disabled="@_qrzTesting">
-                        @if (_qrzTesting)
-                        {
-                            <span>⏳ @Loc.T("Teste…", "Testing…")</span>
-                        }
-                        else
-                        {
-                            <span>🔍 @Loc.T("Verbindung testen", "Test Connection")</span>
-                        }
-                    </button>
-                    <button type="button" class="btn-remove" @onclick="ClearQrzCacheAsync">
-                        🗑️ @Loc.T("Cache leeren", "Clear Cache")
-                    </button>
-                </div>
-                @if (_qrzTestResult != null)
-                {
-                    <div class="@(_qrzTestResult.StartsWith("✅") ? "settings-success" : "settings-error")" style="margin-top:0.5rem">
-                        @_qrzTestResult
-                    </div>
-                }
-            }
-            }
-        </div>
+        <QrzSettingsSection Model="_model" CssClass='@SecClass("qrz")' Order='SecOrder("qrz")'
+                            Open='IsOpen("qrz")' OnToggle='() => Toggle("qrz")' />
 
         <!-- Schnelltexte / Quick Texts -->
         <div id="sec-quicktexts" class="settings-section @SecClass("quicktexts")" style="order:@SecOrder("quicktexts")">
@@ -2736,8 +2641,6 @@
         StateHasChanged();
     }
 
-    private bool    _qrzTesting;
-    private string? _qrzTestResult;
 
     private bool    _aiTesting;
     private string? _aiTestResult;
@@ -3558,54 +3461,6 @@
                     "mc-test", _model.DesktopNotifySilent, "", "");
         }
         catch (JSException) { _notifyPermission = "unsupported"; }
-    }
-
-    private async Task TestQrzAsync()
-    {
-        _qrzTesting    = true;
-        _qrzTestResult = null;
-        try
-        {
-            // Apply current form credentials temporarily via a scoped settings override
-            var saved   = SettingsMonitor.CurrentValue.Qrz;
-            var tempSettings = new MeshcomSettings
-            {
-                Qrz = new MeshcomWebDesk.Models.QrzSettings
-                {
-                    Enabled  = true,
-                    Username = _model.QrzUsername,
-                    Password = _model.QrzPassword
-                }
-            };
-
-            // Save first so QrzService picks up the new credentials
-            await SettingsService.SaveMeshcomSettingsAsync(_model.ToSettings());
-            QrzService.ClearCache();
-
-            var testCallsign = _model.MyCallsign.Contains('-')
-                ? _model.MyCallsign[.._model.MyCallsign.IndexOf('-')]
-                : _model.MyCallsign;
-
-            var info = await QrzService.LookupAsync(testCallsign);
-            if (info is not null)
-                _qrzTestResult = $"✅ {testCallsign}: {info.FirstName} / {info.Location}";
-            else
-                _qrzTestResult = Loc.TF("⚠️ Kein Eintrag für {0} gefunden (Login OK oder Rufzeichen unbekannt).", "⚠️ No entry found for {0} (login OK or callsign unknown).", testCallsign);
-        }
-        catch (Exception ex)
-        {
-            _qrzTestResult = $"❌ {ex.Message}";
-        }
-        finally
-        {
-            _qrzTesting = false;
-        }
-    }
-
-    private void ClearQrzCacheAsync()
-    {
-        QrzService.ClearCache();
-        _qrzTestResult = Loc.T("✅ Cache geleert.", "✅ Cache cleared.");
     }
 
     private async Task TestAiAsync()

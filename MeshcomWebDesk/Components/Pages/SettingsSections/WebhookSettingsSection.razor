@@ -1,0 +1,41 @@
+﻿@inject LanguageService Loc
+
+<SettingsSection Id="webhook" Title="🔗 Webhook" CssClass="@CssClass" Order="Order" Open="Open" OnToggle="OnToggle">
+    <div class="settings-grid">
+        <label>@Loc.T("Webhook aktiv", "Webhook Active")</label>
+        <label class="settings-toggle">
+            <input type="checkbox" @bind="Model.WebhookEnabled" />
+            <span>@(Model.WebhookEnabled ? Loc.T("Aktiv", "Active") : Loc.T("Inaktiv", "Inactive"))</span>
+        </label>
+
+        <label>
+            URL<br />
+            <small>@Loc.T("HTTP POST · JSON-Body mit event, from, to, text, rssi, lat, lon …", "HTTP POST · JSON body with event, from, to, text, rssi, lat, lon …")</small>
+        </label>
+        <input type="text" @bind="Model.WebhookUrl" placeholder="https://homeassistant.local/api/webhook/meshcom" />
+
+        <label>@Loc.T("Auslöser", "Triggers")</label>
+        <div style="display:flex;flex-direction:column;gap:4px">
+            <label style="display:flex;align-items:center;gap:6px;font-weight:normal">
+                <input type="checkbox" @bind="Model.WebhookOnMessage" />
+                @Loc.T("Nachrichten (msg)", "Messages (msg)")
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;font-weight:normal">
+                <input type="checkbox" @bind="Model.WebhookOnPosition" />
+                @Loc.T("Position (pos)", "Position (pos)")
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;font-weight:normal">
+                <input type="checkbox" @bind="Model.WebhookOnTelemetry" />
+                @Loc.T("Telemetrie (tele)", "Telemetry (tele)")
+            </label>
+        </div>
+    </div>
+</SettingsSection>
+
+@code {
+    [Parameter, EditorRequired] public Settings.FormModel Model { get; set; } = default!;
+    [Parameter] public string CssClass { get; set; } = string.Empty;
+    [Parameter] public int Order { get; set; }
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback OnToggle { get; set; }
+}
