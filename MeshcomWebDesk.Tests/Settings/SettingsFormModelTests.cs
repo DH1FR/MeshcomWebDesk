@@ -12,7 +12,7 @@ public class SettingsFormModelTests
 {
     private static readonly Type FormModel = typeof(MeshcomSettings).Assembly
         .GetType("MeshcomWebDesk.Components.Pages.Settings", throwOnError: true)!
-        .GetNestedType("FormModel", BindingFlags.NonPublic)
+        .GetNestedType("FormModel", BindingFlags.Public)
         ?? throw new InvalidOperationException("Settings.FormModel not found – was it renamed?");
 
     private static MeshcomSettings RoundTrip(MeshcomSettings s)
