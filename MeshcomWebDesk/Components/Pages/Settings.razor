@@ -2,6 +2,7 @@
 @rendermode InteractiveServer
 @using Microsoft.Extensions.Options
 @using MeshcomWebDesk.Services.Database
+@using MeshcomWebDesk.Components.Pages.SettingsSections
 @inject IOptionsMonitor<MeshcomSettings> SettingsMonitor
 @inject SettingsService SettingsService
 @inject MeshcomUdpService UdpService
@@ -2236,134 +2237,8 @@
         </div>
 
         <!-- MQTT -->
-        <div id="sec-mqtt" class="settings-section @SecClass("mqtt")" style="order:@SecOrder("mqtt")">
-            <h2 class="settings-section-title" @onclick='() => Toggle("mqtt")'>📡 MQTT <span class="section-chevron">@(IsOpen("mqtt") ? "▲" : "▼")</span></h2>
-            @if (IsOpen("mqtt")) {
-            <div class="settings-grid">
-                <label>@Loc.T("MQTT aktiv", "MQTT Active")</label>
-                <label class="settings-toggle">
-                    <input type="checkbox" @bind="_model.MqttEnabled" />
-                    <span>@(_model.MqttEnabled ? Loc.T("Aktiv", "Active") : Loc.T("Inaktiv", "Inactive"))</span>
-                </label>
-
-                <label>@Loc.T("Broker Host", "Broker Host")</label>
-                <input type="text" @bind="_model.MqttHost" placeholder="localhost" />
-
-                <label>@Loc.T("Port", "Port")</label>
-                <input type="number" min="1" max="65535" @bind="_model.MqttPort" />
-
-                <label>Client ID</label>
-                <input type="text" @bind="_model.MqttClientId" placeholder="meshcom-webdesk" />
-
-                <label>@Loc.T("Benutzername", "Username")</label>
-                <input type="text" @bind="_model.MqttUsername" autocomplete="username" />
-
-                <label>@Loc.T("Passwort", "Password")</label>
-                <input type="password" @bind="_model.MqttPassword" autocomplete="new-password" />
-
-                <label>TLS</label>
-                <label class="settings-toggle">
-                    <input type="checkbox" @bind="_model.MqttUseTls" />
-                    <span>@(_model.MqttUseTls ? Loc.T("Aktiv", "Active") : Loc.T("Inaktiv", "Inactive"))</span>
-                </label>
-
-                <label>
-                    @Loc.T("Topic-Präfix", "Topic Prefix")<br />
-                    <small>@Loc.T("Basis-Präfix für alle Topics, z.B. \"meshcom\"", "Base prefix for all topics, e.g. \"meshcom\"")</small>
-                </label>
-                <input type="text" @bind="_model.MqttTopicPrefix" placeholder="meshcom" />
-
-                <label>@Loc.T("Publisher – Auslöser", "Publisher – Triggers")</label>
-                <div style="display:flex;flex-direction:column;gap:4px">
-                    <label style="display:flex;align-items:center;gap:6px;font-weight:normal">
-                        <input type="checkbox" @bind="_model.MqttPublishMessage" />
-                        @Loc.T("Nachrichten (msg)", "Messages (msg)")
-                    </label>
-                    <label style="display:flex;align-items:center;gap:6px;font-weight:normal">
-                        <input type="checkbox" @bind="_model.MqttPublishPosition" />
-                        @Loc.T("Position (pos)", "Position (pos)")
-                    </label>
-                    <label style="display:flex;align-items:center;gap:6px;font-weight:normal">
-                        <input type="checkbox" @bind="_model.MqttPublishTelemetry" />
-                        @Loc.T("Telemetrie (tele)", "Telemetry (tele)")
-                    </label>
-                </div>
-
-                <label>
-                    @Loc.T("Ungelesen-Hinweis", "Unread alert")<br />
-                    <small>@Loc.T("Sendet {Präfix}/unread/{Rufzeichen}, wenn eine Direktnachricht nicht rechtzeitig angesehen wurde, und {Präfix}/read/{Rufzeichen}, sobald sie gelesen wurde.", "Publishes {prefix}/unread/{callsign} when a direct message has not been looked at in time, and {prefix}/read/{callsign} once it has been read.")</small>
-                </label>
-                <label class="settings-toggle">
-                    <input type="checkbox" @bind="_model.MqttUnreadAlertEnabled" />
-                    <span>@(_model.MqttUnreadAlertEnabled ? Loc.T("Aktiv", "Active") : Loc.T("Inaktiv", "Inactive"))</span>
-                </label>
-
-                @if (_model.MqttUnreadAlertEnabled)
-                {
-                    <label>
-                        @Loc.T("Wartezeit (Sekunden)", "Wait time (seconds)")<br />
-                        <small>@Loc.T("So lange darf eine Direktnachricht ungesehen bleiben, bevor der Hinweis gesendet wird.", "How long a direct message may stay unseen before the alert is sent.")</small>
-                    </label>
-                    <input type="number" min="5" max="3600" @bind="_model.MqttUnreadAlertSeconds" />
-
-                    <label>
-                        @Loc.T("Aktivitätsfenster (Sekunden)", "Activity window (seconds)")<br />
-                        <small>@Loc.T("Als „sieht hin“ zählt ein sichtbarer Browser-Tab mit Maus-, Tastatur- oder Touch-Aktivität innerhalb dieser Zeit.", "A visible browser tab with mouse, keyboard or touch activity within this time counts as “looking”.")</small>
-                    </label>
-                    <input type="number" min="5" max="3600" @bind="_model.MqttUnreadActiveSeconds" />
-                }
-
-                <label>
-                    @Loc.T("Subscriber aktiv", "Subscriber Active")<br />
-                    <small>@Loc.T("Empfängt Sende-Befehle vom Broker und leitet sie ans Mesh weiter.", "Receives send commands from the broker and forwards them to the mesh.")</small>
-                </label>
-                <label class="settings-toggle">
-                    <input type="checkbox" @bind="_model.MqttSubscribeEnabled" />
-                    <span>@(_model.MqttSubscribeEnabled ? Loc.T("Aktiv", "Active") : Loc.T("Inaktiv", "Inactive"))</span>
-                </label>
-
-                @if (_model.MqttSubscribeEnabled && IsOpen("mqtt"))
-                {
-                    <label>@Loc.T("Send-Topics", "Send Topics")</label>
-                    <div style="display:flex;flex-direction:column;gap:2px;font-size:0.78rem;color:#8ba3c4;font-family:monospace">
-                        <span>@(_model.MqttTopicPrefix)/send/broadcast</span>
-                        <span>@(_model.MqttTopicPrefix)/send/group/{"{"}group{"}"}</span>
-                        <span>@(_model.MqttTopicPrefix)/send/dm/{"{"}callsign{"}"}</span>
-                        <span style="font-family:sans-serif;font-size:0.75rem;color:#5a7a9a">@Loc.T("Payload: JSON { \"text\": \"…\" }", "Payload: JSON { \"text\": \"…\" }")</span>
-                    </div>
-                }
-
-                <label>
-                    @Loc.T("Aktivitäten loggen", "Log Activity")<br />
-                    <small>@Loc.T("Jedes Publish und eingehende Send-Topic wird in die Log-Datei geschrieben.", "Every publish and incoming send-topic is written to the log file.")</small>
-                </label>
-                <label class="settings-toggle">
-                    <input type="checkbox" @bind="_model.MqttLogRequests" />
-                    <span>@(_model.MqttLogRequests ? Loc.T("Aktiv", "Active") : Loc.T("Inaktiv", "Inactive"))</span>
-                </label>
-            </div>
-
-            <div style="margin-top:1rem">
-                <button type="button" class="btn-send-now" @onclick="TestMqttConnectionAsync" disabled="@_mqttTesting">
-                    @if (_mqttTesting)
-                    {
-                        <span>⏳ @Loc.T("Teste…", "Testing…")</span>
-                    }
-                    else
-                    {
-                        <span>🔌 @Loc.T("Verbindung testen", "Test Connection")</span>
-                    }
-                </button>
-            </div>
-
-            @if (_mqttTestResult != null)
-            {
-                <div class="@(_mqttTestResult.StartsWith("✅") ? "settings-success" : "settings-error")" style="margin-top:0.5rem">
-                    @_mqttTestResult
-                </div>
-            }
-            }
-        </div>
+        <MqttSettingsSection Model="_model" CssClass='@SecClass("mqtt")' Order='SecOrder("mqtt")'
+                             Open='IsOpen("mqtt")' OnToggle='() => Toggle("mqtt")' />
 
         <!-- QRZ.com -->
         <div id="sec-qrz" class="settings-section @SecClass("qrz")" style="order:@SecOrder("qrz")">
@@ -2850,8 +2725,6 @@
     private bool          _dbSettingUp;
     private string?       _dbSetupError;
 
-    private bool    _mqttTesting;
-    private string? _mqttTestResult;
 
     // Telnet: unknown cert fingerprint from first-connect
     private string? _telnetUnknownCert;
@@ -3842,40 +3715,6 @@
         }
     }
 
-    private async Task TestMqttConnectionAsync()
-    {
-        _mqttTestResult = null;
-        _mqttTesting    = true;
-        try
-        {
-            var cfg = _model.ToSettings().Mqtt;
-            using var client = new MQTTnet.MqttFactory().CreateMqttClient();
-            var optBuilder = new MQTTnet.Client.MqttClientOptionsBuilder()
-                .WithTcpServer(cfg.Host, cfg.Port)
-                .WithClientId(cfg.ClientId + "-test")
-                .WithCleanSession();
-
-            if (!string.IsNullOrEmpty(cfg.Username))
-                optBuilder = optBuilder.WithCredentials(cfg.Username, cfg.Password);
-
-            if (cfg.UseTls)
-                optBuilder = optBuilder.WithTlsOptions(o => o.UseTls());
-
-            using var cts = new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(10));
-            await client.ConnectAsync(optBuilder.Build(), cts.Token);
-            await client.DisconnectAsync(new MQTTnet.Client.MqttClientDisconnectOptionsBuilder().Build());
-            _mqttTestResult = $"✅ {Loc.T("Verbindung erfolgreich.", "Connection successful.")})";
-        }
-        catch (Exception ex)
-        {
-            _mqttTestResult = $"❌ {Loc.T("Verbindung fehlgeschlagen:", "Connection failed:")} {ex.Message}";
-        }
-        finally
-        {
-            _mqttTesting = false;
-        }
-    }
-
     private void ResetDbTestState()
     {
         _dbTestResult = null;
@@ -4590,7 +4429,7 @@
         }
     }
 
-    private sealed class FormModel
+    public sealed class FormModel
     {
         public string ListenIp            { get; set; } = "0.0.0.0";
         public int    ListenPort          { get; set; } = 1799;

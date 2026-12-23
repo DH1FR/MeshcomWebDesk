@@ -2489,6 +2489,16 @@ html.mon-animate .lower-pane {
     overflow-wrap: anywhere;
 }
 
+/* Fields outside a .settings-grid (backup file name, access protection …) would otherwise be white.
+   :where() keeps the priority minimal, so every more specific style still wins. */
+:where(.settings-page) input:where([type="text"], [type="date"], [type="time"]),
+:where(.settings-page) select {
+    background: var(--bg-input);
+    color: var(--text);
+    border: 1px solid var(--accent);
+    border-radius: 5px;
+}
+
 .settings-grid > label:not(.settings-toggle) {
     color: var(--text-muted);
     font-size: 0.88rem;
@@ -2497,6 +2507,7 @@ html.mon-animate .lower-pane {
 
 .settings-grid input[type="text"],
 .settings-grid input[type="number"],
+.settings-page input[type="password"],
 .settings-grid textarea {
     padding: 6px 10px;
     border: 1px solid var(--accent);
@@ -2512,6 +2523,7 @@ html.mon-animate .lower-pane {
 
 .settings-grid input[type="text"]:focus,
 .settings-grid input[type="number"]:focus,
+.settings-page input[type="password"]:focus,
 .settings-grid textarea:focus {
     outline: none;
     border-color: var(--primary);
@@ -4699,6 +4711,7 @@ html[data-display="compact"] .settings-grid {
 }
 html[data-display="compact"] .settings-grid input[type="text"],
 html[data-display="compact"] .settings-grid input[type="number"],
+html[data-display="compact"] .settings-page input[type="password"],
 html[data-display="compact"] .settings-grid select {
     min-height: 34px;
 }
