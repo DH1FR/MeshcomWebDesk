@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.20.3] – 2026-12-23
+
+### Bugfixes
+- **Settings: white input fields** – password fields, the backup file name and the access-protection selection now look like the other fields.
+- **Removed groups and bot commands came back** – a saved list that was shorter than the default list in `appsettings.json` was filled up with the default entries again when the settings were loaded. If you saved your settings with an affected version, remove the reappeared entries once more.
+
+### Under the hood
+- The settings page is split into components, one per section (MQTT, webhook, QRZ.com, database, AI, telemetry, calendar beacon, watchlist, appearance, chat & monitor); leftover unused files removed.
+
+---
+
 ## [1.20.2] – 2026-12-23
 
 ### Improvements
