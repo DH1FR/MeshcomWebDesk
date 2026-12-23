@@ -33,20 +33,14 @@ Built with **.NET 10** and **Blazor Interactive Server**.
 
 ---
 
-## 🆕 What's New in v1.20.2
-
-### ✨ New
-- **☀️ UV index (firmware 4.41a)** – shown in the monitor, the map popup and the MQTT payload, and a new **history metric** (chart, sparkline, local history, MySQL column `uv`, InfluxDB field `uv`). KISS position frames with sensor values (`/T= /O= /H= /P= /S=`) now update the heard station like a telemetry packet, so KISS stations show their values on the map and in the MH list.
-- **🎛️ Command Helper** – new cards for `--aprswxfields`, `--posprec`, `--posvalues`, `--uvtag`, `--tempswap`, `--posparmkeep` and `--heapmarks`; easier to navigate with a **search**, 15 sub-groups, a *only what the node reports* filter, a chip bar, folded groups, **☆ favourites** and one button bar for harmless actions. Descriptions are translated.
-- **🔄 Restart WebDesk** – a button on the update page (`/update`); Docker, systemd and the Windows service bring the program back, a manual install relaunches itself.
-- **🪟 One look for all windows** – shared header and dialogs (**Esc** closes) in MH list, charts, console, quick texts and bot commands; the console is simply called **Console**, with a mode badge and a clearer toolbar.
-- **🌐 Translation template** – **Settings → Language → Download template**: enter a language code (e.g. `nl`) and get a file with every text of the interface plus the translations that already exist, ready to fill in – no checkout needed.
-- **🌍 `--gateway` with all firmware servers** – `srv HB`, `srv SP`, `srv HC` and `srv PA` (the new **Netherlands** server, HAMNET only) join OE, DL and IT.
+## 🆕 What's New in v1.20.3
 
 ### 🔧 Bug Fixes
-- **MH list: sorting by hops** – local / 0-hop entries, direct LoRa (📡), gateway (🌐) and relayed stations are no longer mixed (#37).
-- **Plural forms** – the MH station counter and the telemetry preview heading use real singular and plural texts (no more "Staziones") (#38).
-- **Error logging** – unexpected errors in the chat, map and MH pages are now written to the log instead of being silently ignored.
+- **Removed groups and bot commands came back** – a saved list that was shorter than the default list was filled up with the default entries again when the settings were loaded. If you saved your settings with an affected version, remove the reappeared entries once more.
+- **Settings: white input fields** – password fields, the backup file name and the access-protection selection now look like the other fields.
+
+### 🧹 Under the hood
+- The settings page is split into one component per section; leftover unused files are removed.
 
 ---
 
