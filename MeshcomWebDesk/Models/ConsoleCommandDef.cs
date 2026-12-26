@@ -88,6 +88,9 @@ public sealed class ConsoleCommandDef
     /// <summary>Bei Action: Bestätigung erforderlich (z.B. Reboot).</summary>
     public bool NeedsConfirm { get; init; }
 
+    /// <summary>For toggles: ask before switching off (e.g. --wifi off can cut the connection to the node).</summary>
+    public bool ConfirmOff { get; init; }
+
     /// <summary>
     /// Gibt an dass die Firmware für diesen Befehl keinen Statuswert zurückliefert.
     /// Der gesendete Wert wird nach Timeout optimistisch übernommen,

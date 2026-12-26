@@ -310,7 +310,11 @@
     {
         <Dialog Title="@Loc.T("Befehl wirklich senden?", "Really send command?")" Icon="⚠" Size="sm" OnClose="() => _confirmCmd = null">
             <ChildContent>
-                <p class="dlg-text"><code class="dlg-cmd">--@_confirmCmd.Name</code></p>
+                <p class="dlg-text"><code class="dlg-cmd">--@_confirmCmd.Name@(_confirmCmd.ConfirmOff ? " off" : "")</code></p>
+                @if (_confirmCmd.ConfirmOff)
+                {
+                    <p class="dlg-text">@Loc.T("Ein per WLAN verbundener Node ist danach für WebDesk nicht mehr erreichbar.", "A node connected over WiFi can no longer be reached by WebDesk afterwards.")</p>
+                }
             </ChildContent>
             <Footer>
                 <button class="btn-danger btn-sm" @onclick="ConfirmSendAsync">✓ @Loc.T("Ja, senden", "Yes, send")</button>
@@ -657,6 +661,11 @@
     private async Task SendToggleAsync(ConsoleCommandDef cmd)
     {
         var newVal = IsActive(cmd.Name) ? "off" : "on";
+        if (newVal == "off" && cmd.ConfirmOff)
+        {
+            _confirmCmd = cmd;
+            return;
+        }
         await CmdHelper.SendCommandAsync(cmd.Name, newVal);
         ShowToast($"--{cmd.Name} {newVal}");
     }
@@ -697,8 +706,15 @@
     private async Task ConfirmSendAsync()
     {
         if (_confirmCmd is null) return;
-        await ExecuteActionAsync(_confirmCmd);
+        var cmd = _confirmCmd;
         _confirmCmd = null;
+        if (cmd.ConfirmOff)
+        {
+            await CmdHelper.SendCommandAsync(cmd.Name, "off");
+            ShowToast($"--{cmd.Name} off");
+        }
+        else
+            await ExecuteActionAsync(cmd);
     }
 
     private async Task ExecuteActionAsync(ConsoleCommandDef cmd)

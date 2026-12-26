@@ -766,6 +766,10 @@
 
         var esc = System.Net.WebUtility.HtmlEncode(raw);
 
+        // ── Structured log (firmware 4.41a.12.24+) ──────────────────────
+        if (MeshcomWebDesk.Helpers.MeshLogClassifier.Classify(raw) is { } log)
+            return new(log.Css, HighlightKv(esc), log.Event);
+
         // ── State Machine ───────────────────────────────────────────────
         if (raw.StartsWith("[MC-SM]"))
         {

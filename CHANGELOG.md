@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.20.4] – unreleased
+
+### Improvements
+- **Firmware 4.41a.12.24**: the console's **📻 LoRa** highlighting knows the new log format (`~1 … rx.pkt …`); older firmware is still coloured as before. New command cards `--beep dm`, `--beep group`, `--beep melody dm|group|alarm` and `--rxamp`.
+- **`--wifi`**: the card applies to all boards and asks before switching WiFi off.
+
+---
+
 ## [1.20.3] – 2026-12-23
 
 ### Bugfixes
