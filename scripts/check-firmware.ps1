@@ -33,6 +33,7 @@ $watched = @(
     'src/extudp_functions.cpp', 'src/extudp_functions.h',   # ext-UDP JSON wire format
     'src/udp_functions.cpp',
     'src/command_functions.cpp',                            # --info lines, console commands
+    'src/commands',                                         # console commands and replies (since v4.41a.12.24)
     'src/mheard_functions.cpp', 'src/mheard_functions.h',   # [MH] format (older versions: hardware table)
     'src/nbr_views.cpp', 'src/nbr_views.h',                 # hardware table (newer versions)
     'src/aprs_functions.cpp',                               # message / ACK / position handling
@@ -70,10 +71,15 @@ function Get-Variants($ref) { @(Invoke-Git ls-tree -d --name-only $ref 'variants
 function Get-Commands($ref) {
     # Console commands = every  commandCheck(msg_text+2, (char*)"name")  rung plus every "--name" line the firmware
     # prints in its --help text (a few commands are handled outside the commandCheck ladder).
-    $src = (Invoke-Git show "${ref}:src/command_functions.cpp") -join "`n"
+    # Since v4.41a.12.24 the commands live in src/commands/, so read those files as well.
+    $files = @('src/command_functions.cpp') + @(Invoke-Git ls-tree -r --name-only $ref 'src/commands')
+    $src = ($files | ForEach-Object { (Invoke-Git show "${ref}:$_") -join "`n" }) -join "`n"
+    $src = $src -replace '\\t', ' '   # help lines separate name and text with \t there
     $names = @()
     $names += [regex]::Matches($src, 'commandCheck\([^,()]+,\s*\(char\s*\*\)\s*"([A-Za-z0-9_-]+) ?"') | ForEach-Object { $_.Groups[1].Value }
-    $names += [regex]::Matches($src, '(?:print(?:ln|f)?deb\("|\n)--([A-Za-z][A-Za-z0-9_-]+)') | ForEach-Object { $_.Groups[1].Value }
+    $names += [regex]::Matches($src, '(?:print(?:ln|f)?deb\("|printhelp\("|\\n|\n)--([A-Za-z][A-Za-z0-9_-]+)') | ForEach-Object { $_.Groups[1].Value }
+    # command tables of src/commands/:  {"name", cmdX}  and  { "--name on", &flag, ...}
+    $names += [regex]::Matches($src, '\{\s*"(?:--)?([a-z0-9][A-Za-z0-9_-]*)(?: [^"]*)?"\s*,\s*(?:cmd[A-Za-z0-9_]|&)') | ForEach-Object { $_.Groups[1].Value }
     $names | ForEach-Object { $_.ToLowerInvariant() } | Sort-Object -Unique
 }
 function Get-WebDeskCommands {
